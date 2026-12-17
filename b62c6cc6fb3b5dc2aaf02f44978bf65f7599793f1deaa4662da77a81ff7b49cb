@@ -1,0 +1,28 @@
+From cce2f043650bafd56769da29afd882c3634f811d Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sat, 12 Dec 2026 12:23:33 +0100
+Subject: [PATCH 1/2] Larp8: no NVIDIA profile write at start
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ crates/larp-gpu/src/host.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/crates/larp-gpu/src/host.rs b/crates/larp-gpu/src/host.rs
+index 7411276..c8ec9fe 100644
+--- a/crates/larp-gpu/src/host.rs
++++ b/crates/larp-gpu/src/host.rs
+@@ -1742,7 +1742,9 @@ fn create() -> windows::core::Result<Host> {
+     crate::aftermath::enable();
+     // And NVIDIA's driver applies this program's profile to the process,
+     // which has the shader heap setting from here on.
+-    crate::nvprofile::apply();
++    // Larp8 local edit: no write of the NVIDIA profile at start (driver settings are left to the user;
++    // `larp nvprofile` still writes them when asked).
++    // crate::nvprofile::apply();
+     // SAFETY: plain D3D12 object creation with valid descriptions.
+     unsafe {
+         // The debug layer under its switch, in every build: a fault that
+-- 
+2.53.0.windows.1
+

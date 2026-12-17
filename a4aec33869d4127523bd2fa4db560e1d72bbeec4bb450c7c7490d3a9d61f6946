@@ -1,0 +1,217 @@
+// Les mises a jour des testeurs. Le launcher lit une liste signee (maj.json) a l'adresse donnee par adresse-maj.txt, et ne prend
+// que les fichiers qui changent. Sans adresse-maj.txt, rien n'est jamais demande a Internet. Rien n'est envoye : que des lectures.
+// La signature est verifiee avec cle-publique.xml, integree au programme : une liste ou un fichier remplace chez l'hebergeur est refuse.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+namespace Moutier69
+{
+    /// Une liste signee : son numero, ce qu'elle change et l'empreinte de chaque fichier.
+    class ListeMaj
+    {
+        public long Numero;
+        public string Notes, Brut;
+        public readonly Dictionary<string, Piece> Fichiers = new Dictionary<string, Piece>(StringComparer.OrdinalIgnoreCase);
+
+        public class Piece { public string Chemin, Sha; public long Taille; }
+
+        /// Lit et verifie. Une signature fausse ou un chemin interdit : exception, et rien n'est change.
+        public static ListeMaj Lire(string brut)
+        {
+            var enveloppe = new JavaScriptSerializer { MaxJsonLength = 1 << 24 }.Deserialize<Dictionary<string, object>>(brut);
+            byte[] contenu = Convert.FromBase64String(Json.Texte(enveloppe, "contenu")), signature = Convert.FromBase64String(Json.Texte(enveloppe, "signature"));
+            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("cle-publique.xml"))
+            using (var rsa = new RSACryptoServiceProvider())
+            {
+                rsa.PersistKeyInCsp = false;
+                rsa.FromXmlString(new StreamReader(s).ReadToEnd());
+                if (!rsa.VerifyData(contenu, "SHA256", signature)) throw new InvalidDataException("la mise à jour n'a pas la bonne signature, elle est refusée.");
+            }
+            var d = new JavaScriptSerializer { MaxJsonLength = 1 << 24 }.Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(contenu));
+            var l = new ListeMaj { Brut = brut, Numero = Convert.ToInt64(d["numero"]), Notes = Json.Texte(d, "notes") };
+            foreach (Dictionary<string, object> f in (System.Collections.IEnumerable)d["fichiers"])
+            {
+                var p = new Piece { Chemin = Json.Texte(f, "chemin"), Sha = Json.Texte(f, "sha256"), Taille = Convert.ToInt64(f["taille"]) };
+                if (!Permis(p.Chemin) || !Regex.IsMatch(p.Sha, "^[0-9a-f]{64}$") || p.Taille < 0) throw new InvalidDataException("fichier interdit dans la mise à jour : " + p.Chemin);
+                l.Fichiers.Add(p.Chemin, p);
+            }
+            return l;
+        }
+
+        static readonly string[] Racine = { "Moutier69.exe", "versions.json", "LISEZMOI.txt", "adresse-maj.txt" };
+
+        /// Seulement dans le dossier du launcher, et jamais ce qui appartient au joueur (sauvegardes, journaux, shaders, choix).
+        public static bool Permis(string c)
+        {
+            if (Racine.Contains(c)) return true;
+            if (!Regex.IsMatch(c, @"^(versions|sources)(/[A-Za-z0-9_+()][A-Za-z0-9 ._+()-]*)+$")) return false;
+            string[] m = c.Split('/');
+            if (m.Any(x => x.EndsWith(".") || x.EndsWith(" ") || Regex.IsMatch(x, @"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", RegexOptions.IgnoreCase))) return false;
+            return !(m[0] == "versions" && m.Length > 2 && (new[] { "home", "journaux", "fsr" }.Contains(m[2].ToLowerInvariant()) || m[2].StartsWith("shader-replace", StringComparison.OrdinalIgnoreCase) || m[2].StartsWith("prepare-", StringComparison.OrdinalIgnoreCase)));
+        }
+
+        /// Les touches, que chacun peut changer : celles modifiees a la main sont gardees.
+        public static bool AuJoueur(string c) { return Regex.IsMatch(c, @"^versions/[^/]+/(bindings|controls)[^/]*\.ini$", RegexOptions.IgnoreCase); }
+    }
+
+    class MiseAJour
+    {
+        readonly string dossier, reserve, marque;
+        public readonly string Adresse;
+        public ListeMaj Installee, Nouvelle;
+        public List<ListeMaj.Piece> APrendre = new List<ListeMaj.Piece>();
+        public long Octets { get { return APrendre.GroupBy(p => p.Sha).Sum(g => g.First().Taille); } }
+        /// Octets deja recus, lus par la fenetre pendant le telechargement.
+        public long Recus;
+
+        public MiseAJour(string d)
+        {
+            dossier = d;
+            reserve = Path.Combine(d, "_maj");
+            marque = Path.Combine(d, "maj-installee.json");
+            string a = Path.Combine(d, "adresse-maj.txt");
+            Adresse = File.Exists(a) ? (File.ReadAllLines(a).Select(l => l.Trim()).FirstOrDefault(l => l != "" && l[0] != '#') ?? "").TrimEnd('/') : "";
+            if (Adresse != "" && !Sure(new Uri(Adresse))) Adresse = "";
+            try { if (File.Exists(marque)) Installee = ListeMaj.Lire(File.ReadAllText(marque)); } catch (Exception) { }
+        }
+
+        public bool Active { get { return Adresse != ""; } }
+
+        /// Reste d'une mise a jour finie : l'ancien launcher tournait encore, il n'a pas pu l'effacer lui-meme.
+        public void Ranger()
+        {
+            string ancien = Path.Combine(reserve, "ancien");
+            try { if (Directory.Exists(ancien)) Directory.Delete(ancien, true); if (Directory.Exists(reserve) && !Directory.EnumerateFileSystemEntries(reserve).Any()) Directory.Delete(reserve); }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+
+        /// HTTPS, ou ce PC (pour les essais).
+        static bool Sure(Uri u) { return u.Scheme == "https" || u.Scheme == "http" && u.IsLoopback; }
+
+        static HttpWebResponse Demander(string url)
+        {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            var r = (HttpWebRequest)WebRequest.Create(url);
+            r.UserAgent = "Moutier69"; r.Timeout = 20000; r.ReadWriteTimeout = 30000;
+            r.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
+            var rep = (HttpWebResponse)r.GetResponse();
+            if (Sure(rep.ResponseUri)) return rep;
+            rep.Dispose();
+            throw new WebException("adresse non sécurisée : " + rep.ResponseUri.Host);
+        }
+
+        string Ici(string chemin) { return Path.Combine(dossier, chemin.Replace('/', '\\')); }
+
+        static string Empreinte(string fichier)
+        {
+            using (var f = new FileStream(fichier, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var s = SHA256.Create())
+                return BitConverter.ToString(s.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
+        }
+
+        /// Hors de la fenetre. Vrai s'il y a une version plus recente ; une plus ancienne n'est jamais proposee.
+        public bool Chercher()
+        {
+            string brut;
+            using (var rep = Demander(Adresse + "/maj.json")) using (var s = rep.GetResponseStream()) using (var m = new MemoryStream())
+            {
+                var t = new byte[65536]; int n;
+                while ((n = s.Read(t, 0, t.Length)) > 0) { m.Write(t, 0, n); if (m.Length > 4 << 20) throw new InvalidDataException("liste de mise à jour trop grosse."); }
+                brut = Encoding.UTF8.GetString(m.ToArray());
+            }
+            var l = ListeMaj.Lire(brut);
+            if (Installee != null && l.Numero <= Installee.Numero) return false;
+            var prendre = new List<ListeMaj.Piece>();
+            foreach (var p in l.Fichiers.Values)
+            {
+                string ici = Ici(p.Chemin), sha = File.Exists(ici) ? Empreinte(ici) : null;
+                if (sha == p.Sha) continue;
+                if (sha != null && ListeMaj.AuJoueur(p.Chemin))
+                {
+                    ListeMaj.Piece avant;
+                    if (Installee == null || !Installee.Fichiers.TryGetValue(p.Chemin, out avant) || avant.Sha != sha) continue;
+                }
+                prendre.Add(p);
+            }
+            APrendre = prendre;
+            Nouvelle = l;
+            return true;
+        }
+
+        /// Hors de la fenetre. Ce qui est deja recu et juste n'est pas repris.
+        public void Telecharger()
+        {
+            Directory.CreateDirectory(reserve);
+            System.Threading.Interlocked.Exchange(ref Recus, 0);
+            long libre = new DriveInfo(Path.GetPathRoot(dossier)).AvailableFreeSpace;
+            if (libre < Octets + (200 << 20)) throw new IOException("il n'y a pas assez de place sur le disque.");
+            foreach (var p in APrendre.GroupBy(x => x.Sha).Select(g => g.First()))
+            {
+                string cible = Path.Combine(reserve, p.Sha);
+                if (File.Exists(cible) && Empreinte(cible) == p.Sha) { System.Threading.Interlocked.Add(ref Recus, p.Taille); continue; }
+                using (var rep = Demander(Adresse + "/" + p.Sha)) using (var s = rep.GetResponseStream()) using (var f = File.Create(cible + ".part"))
+                {
+                    var t = new byte[131072]; int n; long total = 0;
+                    while ((n = s.Read(t, 0, t.Length)) > 0)
+                    {
+                        total += n;
+                        if (total > p.Taille) break;
+                        f.Write(t, 0, n);
+                        System.Threading.Interlocked.Add(ref Recus, n);
+                    }
+                }
+                if (Empreinte(cible + ".part") != p.Sha) { File.Delete(cible + ".part"); throw new InvalidDataException("le fichier reçu n'est pas celui attendu : " + p.Chemin); }
+                if (File.Exists(cible)) File.Delete(cible);
+                File.Move(cible + ".part", cible);
+            }
+        }
+
+        /// Met les fichiers en place. En cas d'erreur, tout est remis comme avant.
+        public void Installer()
+        {
+            string ancien = Path.Combine(reserve, "ancien", DateTime.Now.ToString("yyyyMMddHHmmssfff"));
+            var faits = new List<string[]>(); // { en place, mis de cote ou null, neuf }
+            try
+            {
+                foreach (var p in APrendre) Remplacer(p.Chemin, Path.Combine(reserve, p.Sha), ancien, faits);
+                // Ce que l'ancienne liste avait pose et que la nouvelle n'a plus. Un fichier change par le joueur reste.
+                if (Installee != null)
+                    foreach (var p in Installee.Fichiers.Values.Where(x => !Nouvelle.Fichiers.ContainsKey(x.Chemin) && File.Exists(Ici(x.Chemin)) && Empreinte(Ici(x.Chemin)) == x.Sha).ToList())
+                        Remplacer(p.Chemin, null, ancien, faits);
+                Fichiers.Ecrire(marque, Nouvelle.Brut);
+            }
+            catch (Exception)
+            {
+                faits.Reverse();
+                foreach (var f in faits)
+                    try { if (f[2] != null && File.Exists(f[0])) File.Delete(f[0]); if (f[1] != null) File.Move(f[1], f[0]); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                throw;
+            }
+            foreach (string f in Directory.GetFiles(reserve)) try { File.Delete(f); } catch (IOException) { }
+        }
+
+        void Remplacer(string chemin, string neuf, string ancien, List<string[]> faits)
+        {
+            string ici = Ici(chemin), cote = null;
+            if (File.Exists(ici))
+            {
+                cote = Path.Combine(ancien, chemin.Replace('/', '\\'));
+                Directory.CreateDirectory(Path.GetDirectoryName(cote));
+                // Windows laisse deplacer un programme ouvert (le launcher lui-meme), pas l'ecraser.
+                File.Move(ici, cote);
+            }
+            faits.Add(new[] { ici, cote, neuf });
+            if (neuf == null) return;
+            Directory.CreateDirectory(Path.GetDirectoryName(ici));
+            // Copie : deux fichiers de la liste peuvent avoir le meme contenu.
+            File.Copy(neuf, ici);
+        }
+    }
+}

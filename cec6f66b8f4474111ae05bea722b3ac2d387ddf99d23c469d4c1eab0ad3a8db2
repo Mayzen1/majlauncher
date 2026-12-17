@@ -1,0 +1,256 @@
+// Les parties deja jouees, mesurees dans leurs journaux, et le rapport qu'un testeur peut donner.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Moutier69
+{
+    /// Cinq secondes de jeu, comme le journal les compte.
+    class Tranche
+    {
+        public DateTime Quand;
+        public double Fps, Prep, Longue;
+        public int Dessins, Pipelines;
+    }
+
+    class Partie
+    {
+        public Version V;
+        public string Nom, Journal, Sortie, Options = "", Rendu = "", Ecran = "", Modele = "", Plantage = "", Fin = "";
+        public DateTime Debut, Dernier;
+        public bool SansMenu;
+        /// Seulement en jeu : menus, chargements et pause (peu d'objets dessines) ne comptent pas.
+        public List<Tranche> Jeu = new List<Tranche>();
+        long taille;
+
+        public double Minutes { get { return Jeu.Count * 5 / 60.0; } }
+        public double Fps { get { return Mediane(Jeu.Select(t => t.Fps)); } }
+        public double Charge { get { return Mediane(Jeu.Select(t => (double)t.Dessins)); } }
+        public double Prep { get { return Mediane(Jeu.Select(t => t.Prep)); } }
+        public double Pire { get { return Jeu.Count == 0 ? 0 : Jeu.Max(t => t.Longue); } }
+        public IEnumerable<Tranche> Coupures { get { return Jeu.Where(t => t.Longue > Seuil); } }
+        public double Acoups { get { return Jeu.Count == 0 ? 0 : 100.0 * Coupures.Count() / Jeu.Count; } }
+        public bool Plantee { get { return Plantage != "" || Fin.StartsWith("Arrêt"); } }
+        public const double Seuil = 100;
+        const int EnJeu = 1500;
+
+        static double Mediane(IEnumerable<double> x)
+        {
+            var t = x.OrderBy(y => y).ToArray();
+            return t.Length == 0 ? 0 : (t[(t.Length - 1) / 2] + t[t.Length / 2]) / 2;
+        }
+
+        static readonly Dictionary<string, Partie> Lues = new Dictionary<string, Partie>();
+        static readonly Regex NomFichier = new Regex(@"^(.+)-(\d{8}-\d{6})\.log$");
+        static readonly Regex Images = new Regex(@"([\d.]+) fps, [\d.]+ ms/frame \(([\d.]+) ms preparing.*? (\d+) draws/frame(?:.*?\((\d+) being made)?");
+        static readonly Regex Longue_ = new Regex(@"over \d+ frames: shortest .*?longest ([\d.]+)");
+        static readonly Regex Dlss = new Regex("feature made render=(\\S+) output=(\\S+).*?preset=\"?(\\w+)");
+        static readonly Regex Couleurs = new Regex("\x1b\\[[0-9;]*m");
+
+        /// Toutes les parties de ces versions, la plus recente d'abord. Un journal deja lu et inchange n'est pas relu.
+        public static List<Partie> Toutes(IEnumerable<Version> versions)
+        {
+            var liste = new List<Partie>();
+            foreach (var v in versions.Where(x => Directory.Exists(x.Journaux)))
+                foreach (string f in Directory.GetFiles(v.Journaux, v.Prefixe + "-*.log"))
+                {
+                    string nom = Path.GetFileName(f);
+                    var m = NomFichier.Match(nom);
+                    DateTime quand;
+                    if (!m.Success || m.Groups[1].Value == v.Prefixe + "-warmup" || m.Groups[1].Value == v.Prefixe + "-preparation" || !DateTime.TryParseExact(m.Groups[2].Value, "yyyyMMdd-HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out quand)) continue;
+                    string sortie = f.Substring(0, f.Length - 4) + "-sortie.log";
+                    long taille = new FileInfo(f).Length + (File.Exists(sortie) ? new FileInfo(sortie).Length : 0);
+                    Partie p;
+                    if (!Lues.TryGetValue(f, out p) || p.taille != taille)
+                    {
+                        p = new Partie { V = v, Journal = f, Sortie = sortie, Debut = quand, Dernier = quand, Nom = m.Groups[1].Value.Substring(v.Prefixe.Length + 1), taille = taille };
+                        try { p.Lire(); } catch (IOException) { continue; }
+                        Lues[f] = p;
+                    }
+                    liste.Add(p);
+                }
+            return liste.OrderByDescending(p => p.Debut).ToList();
+        }
+
+        static IEnumerable<string> Lignes(string chemin)
+        {
+            using (var f = new FileStream(chemin, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var r = new StreamReader(f, Encoding.UTF8))
+                for (string l = r.ReadLine(); l != null; l = r.ReadLine()) yield return l.IndexOf('\x1b') < 0 ? l : Couleurs.Replace(l, "");
+        }
+
+        static double N(string t) { return double.Parse(t, CultureInfo.InvariantCulture); }
+
+        static bool Heure(string ligne, out DateTime quand)
+        {
+            int fin = ligne.IndexOf('Z');
+            quand = DateTime.MinValue;
+            return fin > 18 && fin < 32 && DateTime.TryParse(ligne.Substring(0, fin + 1), CultureInfo.InvariantCulture, DateTimeStyles.None, out quand);
+        }
+
+        void Lire()
+        {
+            double longue = 0;
+            var dernieres = new Queue<string>();
+            foreach (string l in Lignes(Journal))
+            {
+                DateTime quand;
+                if (Heure(l, out quand)) Dernier = quand;
+                dernieres.Enqueue(l);
+                if (dernieres.Count > 12) dernieres.Dequeue();
+                Match m;
+                if (l.Contains("times between presents")) { m = Longue_.Match(l); if (m.Success) longue = N(m.Groups[1].Value); }
+                else if (l.Contains("draws/frame"))
+                {
+                    m = Images.Match(l);
+                    if (!m.Success) continue;
+                    int dessins = int.Parse(m.Groups[3].Value);
+                    if (dessins > EnJeu) Jeu.Add(new Tranche { Quand = Dernier, Fps = N(m.Groups[1].Value), Prep = N(m.Groups[2].Value), Longue = longue, Dessins = dessins, Pipelines = m.Groups[4].Success ? int.Parse(m.Groups[4].Value) : 0 });
+                    longue = 0;
+                }
+                else if (l.Contains("feature made")) { m = Dlss.Match(l); if (m.Success) { Rendu = m.Groups[1].Value; Ecran = m.Groups[2].Value; Modele = m.Groups[3].Value; } }
+                else if (l.Contains("mods: off")) SansMenu = true;
+            }
+            string code = null;
+            if (File.Exists(Sortie))
+                foreach (string l in Lignes(Sortie))
+                {
+                    int i = l.IndexOf(" options set: ");
+                    if (i > 0 && l.StartsWith("settings")) Options = l.Substring(i + 14).Trim();
+                    if (l.StartsWith(Marque)) code = l.Substring(Marque.Length).Split(' ')[0];
+                }
+            bool fermee = dernieres.Any(l => l.Contains("title: ending") || l.Contains("suspending (window closed)") || l.Contains("game window handle is no longer valid"));
+            // Apres une fermeture normale, un plantage note plus tard est celui de la partie suivante.
+            Plantage = Plantages(Dernier.AddSeconds(fermee || code == "0x00000000" ? 2 : 60));
+            Fin = Plantage != "" ? "Plantage" : fermee || code == "0x00000000" ? "Fermée normalement" : code != null ? "Arrêt imprévu, code " + code : "Fin pas notée dans le journal";
+        }
+
+        const string Marque = "launcher       fin, code ";
+
+        /// Note le code de fin dans le journal de sortie, que le jeu n'ecrit plus.
+        public static void NoterFin(string sortie, uint code, TimeSpan duree)
+        {
+            File.AppendAllText(sortie, Marque + "0x" + code.ToString("X8") + " après " + (int)duree.TotalSeconds + " s\r\n", new UTF8Encoding(false));
+        }
+
+        /// Les plantages que le jeu a notes pendant cette partie (crashes.log garde aussi les anciens).
+        string Plantages(DateTime limite)
+        {
+            string f = Path.Combine(Path.GetDirectoryName(V.ReglagesIni), "crashes.log");
+            if (!File.Exists(f)) return "";
+            var gardes = new List<string>();
+            foreach (string bloc in Regex.Split(string.Join("\n", Lignes(f)), @"(?m)^(?=unix time \d+)"))
+            {
+                var m = Regex.Match(bloc, @"^unix time (\d+)");
+                if (!m.Success) continue;
+                var quand = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(long.Parse(m.Groups[1].Value)).ToLocalTime();
+                if (quand >= Debut && quand <= limite) gardes.Add(bloc.Trim());
+            }
+            return string.Join("\n\n", gardes);
+        }
+
+        /// Les reglages de cette partie, avec les mots du launcher.
+        public List<string> Reglages()
+        {
+            var l = new List<string>();
+            if (Ecran != "") l.Add("Image : " + Rendu.Replace('x', '×') + " agrandie en " + Ecran.Replace('x', '×') + ", DLSS modèle " + Modele);
+            foreach (Match m in Regex.Matches(Options, @"(\w+)=([^,;(]+)"))
+            {
+                var r = Reglage.Tous.FirstOrDefault(x => x.Cle == m.Groups[1].Value);
+                string valeur = m.Groups[2].Value.Trim();
+                int i = r == null ? -1 : Array.IndexOf(r.Valeurs, valeur);
+                l.Add((r == null ? m.Groups[1].Value : r.Nom) + " : " + (i < 0 ? valeur : r.Textes[i]));
+            }
+            if (SansMenu) l.Add("Menu Chiev VI : Non");
+            return l;
+        }
+    }
+
+    static class Rapport
+    {
+        static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
+        public static string Un(double x) { return x.ToString("0.0", Fr); }
+        public static string Quand(DateTime d) { return d.ToString("d MMMM à HH:mm", Fr); }
+
+        /// Le texte que le testeur voit avant de creer le fichier : c'est exactement resume.txt.
+        public static string Resume(Partie p, string probleme, string mot, string jeu)
+        {
+            var t = new StringBuilder();
+            Action<string, string> l = (nom, valeur) => { if (valeur != "") t.Append(nom).Append(" : ").Append(valeur).Append("\r\n"); };
+            l("Avis", probleme);
+            l("Message", mot.Trim());
+            t.Append("\r\n");
+            var s = new StringBuilder();
+            var fini = t; t = s;
+            l("Version", p.V.Nom + " (" + p.V.Description + ")");
+            l("Essai", p.Nom + ", " + Quand(p.Debut));
+            l("Fin", p.Fin);
+            if (p.Jeu.Count == 0) l("Mesures", "aucune, le jeu n'est pas arrivé en ville");
+            else
+            {
+                l("Temps en jeu", Un(p.Minutes) + " min");
+                l("FPS rendus", Un(p.Fps) + " en médiane, " + Un(p.Jeu.Min(x => x.Fps)) + " au plus bas (images générées non comptées)");
+                l("À-coups", Un(p.Acoups) + " % des moments, pire image " + p.Pire.ToString("0", Fr) + " ms");
+                l("Charge", p.Charge.ToString("0", Fr) + " objets par image, préparation " + Un(p.Prep) + " ms");
+            }
+            foreach (string r in p.Reglages()) s.Append(r).Append("\r\n");
+            s.Append("\r\n");
+            foreach (string r in Pc.Fiche()) s.Append(r).Append("\r\n");
+            // Le message du testeur reste tel qu'il l'a ecrit.
+            return fini + Nettoyer(s.ToString(), p.V, jeu);
+        }
+
+        /// Cree le zip et rend son chemin. Rien n'est envoye.
+        public static string Creer(Partie p, string resume, string jeu, string dossier)
+        {
+            Directory.CreateDirectory(dossier);
+            string zip = Path.Combine(dossier, "rapport-" + p.V.Nom + "-" + p.Nom + "-" + p.Debut.ToString("yyyyMMdd-HHmmss") + ".zip");
+            string neuf = zip + ".nouveau";
+            File.Delete(neuf);
+            using (var z = ZipFile.Open(neuf, ZipArchiveMode.Create))
+            {
+                Ajouter(z, "resume.txt", resume);
+                foreach (string f in new[] { p.Journal, p.Sortie }.Where(File.Exists))
+                    using (var lu = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                        Ajouter(z, Path.GetFileName(f), Nettoyer(Regex.Replace(new StreamReader(lu, Encoding.UTF8).ReadToEnd(), "\x1b\\[[0-9;]*m", ""), p.V, jeu));
+                if (p.Plantage != "") Ajouter(z, "plantage.txt", Nettoyer(p.Plantage, p.V, jeu));
+            }
+            File.Delete(zip);
+            File.Move(neuf, zip);
+            return zip;
+        }
+
+        static void Ajouter(ZipArchive z, string nom, string texte)
+        {
+            using (var f = new StreamWriter(z.CreateEntry(nom, CompressionLevel.Optimal).Open(), new UTF8Encoding(false))) f.Write(texte);
+        }
+
+        /// Enleve ce qui designe la personne : ses dossiers, son nom Windows, le nom du PC.
+        public static string Nettoyer(string t, Version v, string jeu)
+        {
+            string profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var dossiers = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>(v.Base, "<version>"), new KeyValuePair<string, string>(v.Sl, "<streamline>"),
+                new KeyValuePair<string, string>(AppDomain.CurrentDomain.BaseDirectory, "<launcher>"), new KeyValuePair<string, string>(profil, "<utilisateur>")
+            };
+            if (jeu != "") dossiers.Add(new KeyValuePair<string, string>(Path.GetDirectoryName(jeu), "<jeu>"));
+            foreach (var d in dossiers.OrderByDescending(x => x.Key.Length))
+            {
+                var morceaux = d.Key.Split(new[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
+                // Une racine de disque seule (E:) ne dit rien de personne.
+                if (morceaux.Length > 1) t = Regex.Replace(t, string.Join(@"[\\/]+", morceaux.Select(Regex.Escape)) + @"(?![\w-])", d.Value, RegexOptions.IgnoreCase);
+            }
+            t = Regex.Replace(t, @"(?i)([\\/]Users[\\/]+)[^\\/""'\r\n]+", "$1<utilisateur>");
+            foreach (string nom in new[] { Environment.UserName, Path.GetFileName(profil), Environment.MachineName }.Where(n => !string.IsNullOrEmpty(n) && n.Length > 2).Distinct())
+                t = Regex.Replace(t, "(?i)(?<![A-Za-z0-9])" + Regex.Escape(nom) + "(?![A-Za-z0-9])", "<nom>");
+            return t;
+        }
+    }
+}

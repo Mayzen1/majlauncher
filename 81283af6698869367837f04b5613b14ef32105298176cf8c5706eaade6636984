@@ -1,0 +1,25 @@
+From 0ce34c9517761b40bdc38cca3279679b12c8d10b Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sun, 6 Dec 2026 01:24:53 +0100
+Subject: [PATCH 1/4] Larp2: keep the previous cheat vehicle by default
+
+---
+ samples/trainer/trainer.hpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/samples/trainer/trainer.hpp b/samples/trainer/trainer.hpp
+index cc8b814..b534030 100644
+--- a/samples/trainer/trainer.hpp
++++ b/samples/trainer/trainer.hpp
+@@ -796,7 +796,7 @@ struct Settings {
+     bool runBlocked = false;         // run features marked blocked anyway: for tests and for retrying them in a run, not in the menu
+     bool getIn = false;              // Vehicles: seat the player in a vehicle once it has spawned (off by default;
+                                      // kept in trainer_settings.txt: get_in)
+-    bool keepPrevious = false;       // Vehicles: a new cheat vehicle does not remove the last one
++    bool keepPrevious = true;        // Vehicles: a new cheat vehicle does not remove the last one (Larp2: on by default, the removal crashed the game twice on the 2nd spawn)
+     bool menuBlur = true;            // Settings > Blur behind the menu: the game's pause-menu blur and a dark layer (menu_blur)
+     int menuBlurStrength = 100;      // Settings > Blur strength: 10..100 % of the blur and the dark layer (menu_blur_strength)
+     int menuSlow = 0;                // Settings > While the menu is open: 0 normal, 1 slow 50%, 2 slow 25%, 3 paused (menu_slow)
+-- 
+2.53.0.windows.1
+

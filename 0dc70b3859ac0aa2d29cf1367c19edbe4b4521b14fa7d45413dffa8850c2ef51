@@ -1,0 +1,685 @@
+# Chiev VI menu, zh. English<TAB>translation
+Settings	设置
+Language	语言
+The menu's language. Vehicle names follow it in English; in other languages they are the game's own.	菜单语言。车辆名称使用游戏自身的名称。
+Menu size	菜单大小
+0.6 to 1.6 times the normal size. Kept for the next sessions.	正常大小的 0.6 到 1.6 倍。下次启动时保留。
+Keyboard while the menu is open	菜单打开时的键盘
+The game gets every key	游戏接收所有按键
+Menu keys stay in the menu	菜单按键只用于菜单
+Whole keyboard stays in the menu	整个键盘只用于菜单
+Menu keys: the numpad no longer works the car (turn signals) while the menu is open. A controller is never blocked.	菜单按键：菜单打开时小键盘不再控制车辆（转向灯）。手柄永远不会被屏蔽。
+Type to search vehicle lists	输入以搜索车辆列表
+Off: the numpad only moves. On: letters and digits search the list (and may move you).	关闭：小键盘只用于移动。开启：字母和数字用于搜索列表（也可能让你移动）。
+Re-apply interval (ms)	重新应用间隔（毫秒）
+How often held toggles are applied again	保持开启的选项多久重新应用一次
+Status line	状态栏
+Position, heading and speed at the top left	左上角显示位置、朝向和速度
+Log feature availability	记录功能可用性
+Writes every feature's state to shvi.log	将每个功能的状态写入 shvi.log
+Menu size, re-apply interval, status line	菜单大小、重新应用间隔、状态栏
+Player	玩家
+Appearance	外观
+Weapons	武器
+Vehicle	载具
+Vehicles	载具
+Spawn vehicle	生成载具
+Teleport	传送
+Time	时间
+Weather	天气
+World	世界
+Misc	杂项
+PLAYER	玩家
+APPEARANCE	外观
+WEAPONS	武器
+VEHICLE	载具
+SPAWN	生成
+TELEPORT	传送
+TIME	时间
+WEATHER	天气
+WORLD	世界
+MISC	杂项
+SETTINGS	设置
+EXPERIMENTAL	实验性
+Experimental	实验性
+Health, wanted level, abilities, movement	生命、通缉等级、能力、移动
+Change your look: people around you, the other character, saved looks	改变外观：周围的人、另一个角色、已保存的外观
+Ammo, weapon collections, equip	弹药、武器组合、装备
+The vehicle you are in: repair, driving, lights, doors	你所在的载具：修理、驾驶、灯光、车门
+Story characters, models, nearby entities	剧情角色、模型、附近实体
+Waypoint, slots, coordinates, no-clip	路径点、位置槽、坐标、穿墙
+Clock, presets, game speed	时钟、预设、游戏速度
+Weather type, rain and wind	天气类型、雨和风
+Traffic, pedestrians, nearby actions, gravity	交通、行人、附近操作、重力
+Camera, screen effects, radio, logging	镜头、屏幕效果、电台、日志
+Health	生命
+Invincible	无敌
+Cannot be damaged	不会受到伤害
+Heal	治疗
+Keep health full	保持满血
+Max health	最大生命值
+Health recharge multiplier	生命恢复倍率
+Restore all vitals (health, armour, ...)	恢复所有状态（生命、护甲……）
+Keep all vitals full	保持所有状态满值
+Vital index	状态编号
+Set that vital (fraction of max)	设置该状态（最大值比例）
+Wanted level	通缉等级
+Never wanted	永不通缉
+Clear wanted level	清除通缉
+Set wanted level	设置通缉等级
+Max wanted level	最高通缉等级
+Disable wanted system	关闭通缉系统
+Police ignore player	警察无视玩家
+Everyone ignores player	所有人无视玩家
+Everyone flees from player	所有人逃离玩家
+Abilities	能力
+Charge special ability	充满特殊能力
+Keep special ability charged	保持特殊能力充满
+Reset special ability	重置特殊能力
+Infinite stamina	无限耐力
+Unlimited breath underwater	水下无限呼吸
+Movement	移动
+Move rate	移动速度
+Hold move rate	保持移动速度
+Jump	跳跃
+No ragdoll	不会摔倒
+Never fall off or fly out	永不摔落或被甩出
+Invisible	隐身
+Freeze position	冻结位置
+Put out fire on player	扑灭玩家身上的火
+Clean blood and water	清除血迹和水
+Sweat	汗水
+Suicide	自杀
+All damage proofs	免疫所有伤害
+Only damaged by player	只受玩家伤害
+Keep weapons when dead	死亡时保留武器
+Auto-walk forward	自动向前走
+Story	剧情
+current character	当前角色
+character	角色
+Log current character	记录当前角色
+Bring the second character here	把第二个角色带到这里
+Teleport to the second character	传送到第二个角色
+Money	金钱
+Cash: fill up to 20 000 $ (Jason)	现金：补满到 20 000 $（Jason）
+Cash: fill up to 20 000 $ (Lucia)	现金：补满到 20 000 $（Lucia）
+Bank: your BuckMe limit	银行：你的 BuckMe 上限
+Bank: fill up to that limit	银行：补满到该上限
+At 0 $ the game removes cash: then this fills the bank. Withdraw at an ATM, then fill cash again.	现金为 0 $ 时游戏会清除现金：此时会补满银行。去 ATM 取款，然后再补满现金。
+Cash to put on nearby peds	给附近行人的现金
+Log cash carried (me and nearest ped)	记录携带现金（我和最近的行人）
+Outfit	服装
+Outfits	服装
+Show my current outfit	显示我当前的服装
+Save my current outfit	保存我当前的服装
+Collect outfits of story characters	收集剧情角色的服装
+Wear that outfit	穿上该服装
+(save or collect outfits first)	（请先保存或收集服装）
+Appearance only, not a switch. Go back to your own look before you save.	仅改变外观，不是切换角色。保存游戏前请换回自己的外观。
+Pistols	手枪
+Revolvers	左轮手枪
+SMGs	冲锋枪
+Rifles	步枪
+Shotguns	霰弹枪
+Snipers	狙击枪
+Heavy	重武器
+Launchers	发射器
+Thrown	投掷武器
+Special	特殊
+Melee	近战
+Tools and sports	工具和运动
+Unknown	未知
+Handguns.	手枪类。
+Submachine guns.	冲锋枪类。
+Assault, battle and marksman rifles.	突击步枪、战斗步枪和精确射手步枪。
+Long range rifles.	远程步枪。
+Machine guns.	机枪。
+Rocket and grenade launchers.	火箭和榴弹发射器。
+Grenades, molotovs, sticky bombs, flash grenades.	手雷、燃烧瓶、粘弹、闪光弹。
+Stun gun and flare gun.	电击枪和信号枪。
+Knives, bats, machete, hammer...	刀、球棒、砍刀、锤子……
+Golf clubs, flashlight, camera, metal detector.	高尔夫球杆、手电筒、相机、金属探测器。
+Hashes the game's scripts give that are not weapon specs. Tell us what you get.	游戏脚本提供的、未识别为武器的代码。告诉我们你得到了什么。
+Enter: open the list.	Enter：打开列表。
+Enter: gives it to you, in your hands and loaded.	Enter：交给你，拿在手中并已装弹。
+Give every weapon	给予所有武器
+Empty my weapon slots	清空我的武器栏
+Ammo	弹药
+Ammo type	弹药类型
+Raise ammo of that type to	将该类型弹药提高到
+Refill all ammo	补满所有弹药
+Keep all ammo full	保持弹药全满
+Remove all ammo	移除所有弹药
+Infinite ammo (no reload)	无限弹药（无需换弹）
+Hide carried weapons	隐藏携带的武器
+Accuracy	精准度
+Baseball Bat	棒球棒
+Brass Knuckles	指虎
+Flash Grenade	闪光弹
+Frag Grenade	破片手雷
+Hammer	锤子
+Hunting Knife	猎刀
+Machete	砍刀
+Metal Detector	金属探测器
+Molotov	燃烧瓶
+Pipewrench	管钳
+Pool Cue	台球杆
+Sticky Bomb	粘弹
+Switchblade	弹簧刀
+Flashlight	手电筒
+Camera	镜头
+Stun gun	电击枪
+Flare gun	信号枪
+Mini golf putter	迷你高尔夫推杆
+Golfclub	高尔夫球杆
+Golf Club (golf driver)	高尔夫球杆（一号木）
+Golf Club (golf iron)	高尔夫球杆（铁杆）
+Golf Club (golf putter)	高尔夫球杆（推杆）
+Golf Club (golf wedge)	高尔夫球杆（挖起杆）
+Repair	修理
+Auto repair	自动修理
+Wash	清洗
+Condition	车况
+Indestructible	不可摧毁
+Fix tyres	修复轮胎
+Burst tyres	爆胎
+Break off doors	拆掉车门
+Explode	爆炸
+Driving	驾驶
+Boost	加速
+Boost speed (m/s)	加速速度（米/秒）
+Engine power boost	引擎功率提升
+Top speed limit (m/s)	最高速度限制（米/秒）
+Steering bias	转向偏移
+Handbrake	手刹
+Burnout	原地烧胎
+Stop dead	立即停下
+Set on wheels	摆正车身
+Launch upwards	向上弹射
+Engine running	引擎运转
+Invisible vehicle	载具隐身
+No collision	无碰撞
+No gravity	无重力
+No gravity (entity)	无重力（实体）
+Physics	物理
+Opacity	不透明度
+Visibility and state	可见性与状态
+Put out fire on vehicle	扑灭载具上的火
+Lights and doors	灯光与车门
+Headlights on	打开车灯
+Headlights off	关闭车灯
+Headlights back to the game's control	车灯交还游戏控制
+Full beam	远光灯
+Hazard lights	双闪灯
+Interior light on	打开车内灯
+Interior light off	关闭车内灯
+Open all doors	打开所有车门
+Close all doors	关闭所有车门
+Door locks	车门锁
+Locked	已上锁
+Unlocked	已解锁
+Locked for player	对玩家上锁
+Locked (player inside)	上锁（玩家在内）
+Delete	删除
+Enter nearest vehicle	进入最近的载具
+Personal vehicle	个人载具
+Replace Jason's personal vehicle	替换 Jason 的个人载具
+Replacing Jason's vehicle can remove his previous car from the garage.	替换 Jason 的载具可能会让他之前的车从车库消失。
+Enter the vehicle you want to register as Jason.	请进入你想登记给 Jason 的载具。
+Checking Jason's personal vehicle...	正在检查 Jason 的个人载具……
+Mark the vehicle I'm in as mine	将我所在的载具标记为我的
+Reading the game's vehicle list...	正在读取游戏载具列表……
+It appears once the game has loaded.	游戏加载完成后显示。
+Every vehicle of the game: cars, bikes, boats, aircraft...	游戏中的所有载具：汽车、摩托、船、飞机……
+Favorites	收藏
+Your favourite vehicles. Right on any vehicle adds or removes it.	你收藏的载具。在任意载具上按右键添加或移除。
+No favourites yet	还没有收藏
+On a vehicle, press Right (D-pad right on a controller) to add it here.	在载具上按右（手柄方向键右）即可添加到这里。
+All vehicles	所有载具
+Every vehicle, by make. Type to search.	所有载具，按品牌排列。输入以搜索。
+Cars by class	按类别分的汽车
+Super, sports, muscle, classics, SUVs, vans...	超级跑车、跑车、肌肉车、经典车、SUV、厢式车……
+By make.	按品牌排列。
+Cars the menu could not sort yet.	菜单尚未能分类的汽车。
+Trailers and vehicles of a type the trainer does not know.	拖车以及修改器不认识类型的载具。
+Enter: spawns it.  Right: favourite.  Type to search, Backspace erases.	Enter：生成。  右：收藏。  输入以搜索，退格删除。
+Enter: spawns it.  Right: removes it from the favourites.	Enter：生成。  右：从收藏中移除。
+Spawning	生成
+Get in after spawning	生成后上车
+Puts you in the driver's seat once the vehicle appears. From another vehicle, it is left next to you.	载具出现后让你坐上驾驶座。若你在其他载具中，它会停在你旁边。
+Keep the previous vehicle	保留上一辆载具
+Bring it to me, on its wheels	带到我身边并摆正
+Spawned on foot: the vehicle comes to where you stood (in it) or in front of you (further for big ones: trucks, planes), on the ground.	步行时生成：载具出现在你站的位置（你在车内）或你前方（大型载具如卡车、飞机会更远），落在地面上。
+Mark it as mine (no tracker, not stolen)	标记为我的（无追踪器，不算偷窃）
+Cars	汽车
+Motorbikes	摩托车
+Bicycles	自行车
+Quad bikes	四轮摩托
+Helicopters	直升机
+Planes	飞机
+Boats	船
+Trains	火车
+Other	其他
+Unnamed models	未命名模型
+Super	超级跑车
+Sports	跑车
+Muscle	肌肉车
+Classics	经典车
+Coupes	轿跑车
+Sedans	轿车
+Compacts	小型车
+SUVs	SUV
+Off-road	越野车
+Vans	厢式车
+Trucks and work	卡车和工程车
+Emergency	紧急车辆
+Buses and taxis	公交和出租车
+Military	军用
+Trailers	拖车
+Other cars	其他汽车
+Saved positions	已保存的位置
+To map waypoint	传送到地图路径点
+Remove map waypoint	移除地图路径点
+Cancel engine teleport	取消引擎传送
+Slot	位置槽
+Save position to slot	保存位置到槽
+Go to slot	前往该槽位置
+Coordinates	坐标
+Copy current position to X Y Z	复制当前位置到 X Y Z
+Heading (degrees)	朝向（度）
+Go to X Y Z	前往 X Y Z
+Go to X Y Z (engine teleport, loads the area)	前往 X Y Z（引擎传送，会加载区域）
+No-clip (walk direction, frozen)	穿墙（按行走方向，冻结）
+Step (m)	步长（米）
+Step forward	向前一步
+Step up	向上一步
+Step down	向下一步
+Hour	小时
+Minute	分钟
+Preset	预设
+Dawn 06:00	黎明 06:00
+Morning 09:00	上午 09:00
+Noon 12:00	中午 12:00
+Afternoon 16:00	下午 16:00
+Dusk 19:30	黄昏 19:30
+Midnight 00:00	午夜 00:00
+Forward one hour	快进一小时
+Back one hour	倒退一小时
+Freeze clock	冻结时钟
+Follow system clock	跟随系统时钟
+Game speed	游戏速度
+Hold game speed	保持游戏速度
+Pause game	暂停游戏
+Weather type	天气类型
+Hold selected weather	保持所选天气
+Random weather	随机天气
+Clear weather override	取消天气覆盖
+SUNNY	晴天
+OVERCAST	阴天
+FOG	雾
+HURRICANE	飓风
+THUNDERSTORM	雷暴
+Population	人口
+Traffic density	交通密度
+Pedestrian density	行人密度
+Apply traffic density	应用交通密度
+Apply pedestrian density	应用行人密度
+Apply pedestrian density to ambient peds too	也应用到环境行人
+No random police	无随机警察
+No random boats	无随机船只
+No random trains	无随机火车
+Nearby	附近
+Radius (m)	半径（米）
+Clear area	清理区域
+Repair nearby vehicles	修理附近载具
+Explode nearby vehicles	炸毁附近载具
+Launch nearby vehicles	弹飞附近载具
+Kill nearby pedestrians	杀死附近行人
+Stop nearby pedestrians	让附近行人停下
+Put out fires nearby	扑灭附近的火
+Explosion ahead	前方爆炸
+Explosion type	爆炸类型
+Map	地图
+Reveal the whole map (fog)	揭开整张地图（迷雾）
+Map reveal: fog id to try	揭开地图：要尝试的迷雾编号
+Screen and sound	画面与声音
+Camera shake	镜头抖动
+Stop camera shake	停止镜头抖动
+Clear screen effects	清除屏幕效果
+Colour filter strength	色彩滤镜强度
+Next radio station	下一个电台
+Logging	日志
+Log position	记录位置
+Log entity counts	记录实体数量
+Log model of player and vehicle	记录玩家和载具的模型
+Log a read-only probe of the player	记录对玩家的只读探测
+Quick	快捷
+More	更多
+None	无
+Not confirmed in this game: may do nothing. The result shows at the bottom left.	在本游戏中尚未确认：可能没有效果。结果显示在左下角。
+Experimental: an argument is assumed	实验性：参数是推测的
+Experimental: native names are unconfirmed	实验性：函数名称未确认
+Experimental: switched off for this run	实验性：本次运行已关闭
+Not available in this build	此版本不可用
+Needs %s	需要 %s
+Blocked: %s	已屏蔽：%s
+[blocked] %s	[已屏蔽] %s
+[locked] %s	[已锁定] %s
+[exp] %s	[实验] %s
+[n/a] %s	[不可用] %s
+%s: on	%s：开启
+%s: off	%s：关闭
+%s: set	%s：已设置
+Done: %s	完成：%s
+%s (experimental: check that it changed)	%s（实验性：请确认是否生效）
+No player character right now	当前没有玩家角色
+Got the %s	已获得 %s
+You already have the %s	你已经有 %s
+The game refused the %s (see shvi.log)	游戏拒绝了 %s（见 shvi.log）
+The game did not give the %s: your slots may be full. Use Empty my weapon slots, then try again	游戏没有给予 %s：你的武器栏可能已满。请使用“清空我的武器栏”后重试
+Weapons given: %d of %d	已给予武器：%d / %d
+Giving %d weapons...	正在给予 %d 件武器……
+Still giving the last weapon	仍在给予上一件武器
+Weapons need SHVI_EXPERIMENTAL_ITEM=1 in the launcher	武器功能需要在启动器中设置 SHVI_EXPERIMENTAL_ITEM=1
+Weapons need ScriptHook VI 1.7 (task pin)	武器功能需要 ScriptHook VI 1.7（task pin）
+Weapon slots emptied (melee only): now give the weapons you want	武器栏已清空（仅保留近战）：现在给予你想要的武器
+Outfit saved: %s	服装已保存：%s
+This outfit is already saved	该服装已保存过
+Save or collect an outfit first	请先保存或收集服装
+The game did not say which outfit you wear	游戏没有告知你穿的是哪套服装
+%d new outfit(s), %d saved	新增 %d 套服装，共保存 %d 套
+SEARCH	搜索
+Type a name or a make	输入名称或品牌
+No match	无匹配结果
+Enter  switch on / off	Enter  开启 / 关闭
+Left / Right  change	左 / 右  调整
+Enter  open      Backspace  back	Enter  打开      退格  返回
+Enter  run	Enter  执行
+%s, saved %d	%s，已保存 %d
+For a vehicle you took or spawned before: not stolen, no tracker, no police for it. Kept that way while you drive it.	用于之前抢到或生成的载具：不算偷窃，没有追踪器，不会因它招来警察。驾驶期间一直保持。
+Delete my last spawned vehicle	删除我上一次生成的载具
+Removes the last vehicle the menu spawned, if you are not in it.	移除菜单上一次生成的载具（你不在车内时）。
+Off: a new vehicle replaces the last one the menu spawned (unless you sit in it). On: they all stay; too many can stop new ones appearing.	关闭：新载具会替换菜单上一次生成的载具（你在车内时除外）。开启：全部保留；数量太多可能导致新载具无法出现。
+A spawned vehicle is yours: no wanted level for taking it, no tracker, alarm off. Kept that way while you drive it.	生成的载具属于你：开走不会被通缉，没有追踪器，警报关闭。驾驶期间一直保持。
+No spawned vehicle to delete	没有可删除的生成载具
+Get out of it first, or use Vehicle > Delete	请先下车，或使用“载具 > 删除”
+Deleting your last spawned vehicle	正在删除你上一次生成的载具
+Your look changed	你的外观已改变
+The game did not change your look (see shvi.log)	游戏没有改变你的外观（见 shvi.log）
+The game refused the new look (see shvi.log)	游戏拒绝了新外观（见 shvi.log）
+Look like the nearest person	变成最近的人的样子
+Look like the other character	变成另一个角色的样子
+Back to my own look	恢复我自己的外观
+Save looks of people around me	保存周围人的外观
+Saved look (shvi\\trainer_looks.txt)	已保存的外观（shvi\\trainer_looks.txt）
+Wear the saved look	使用已保存的外观
+(walk near people, then save)	（走近人群，然后保存）
+Look like	变成
+Saved looks	已保存的外观
+Become someone	变成别人
+Any person or animal of the game. Your look only: you stay yourself for the story.	游戏中的任何人或动物。仅改变外观：在剧情中你仍是你自己。
+Enter: you take this look. Appearance > Back to my own look undoes it.	Enter：变成这个外观。外观 > 恢复我自己的外观 可撤销。
+Type to search.	输入以搜索。
+Story characters	主角
+Characters	角色
+Men	男性
+Women	女性
+Mammals	哺乳动物
+Birds	鸟类
+Fish and sea life	鱼类和海洋生物
+Reptiles and frogs	爬行动物和蛙类
+Insects	昆虫
+Story character A	主角 A
+Story character B	主角 B
+Become the nearest person	变成最近的人
+Go back to my character	回到我的角色
+Nobody within 30 m	30 米内没有人
+You are already your own character	你已经是你自己的角色
+You are someone else now	你现在是别人了
+The game refused the switch (see shvi.log)	游戏拒绝了切换（见 shvi.log）
+The switch did not happen (see shvi.log)	切换没有发生（见 shvi.log）
+Switching is off (SHVI_EXPERIMENTAL_BECOME)	切换已关闭（SHVI_EXPERIMENTAL_BECOME）
+Wet clothes	湿衣服
+Drunk	醉酒
+Dirt level	脏污程度
+Bulletproof tyres	防弹轮胎
+Revive dead pedestrians nearby	复活附近死亡的行人
+Revived nearby people	已复活附近的人
+Nobody dead nearby	附近没有死者
+Paint and neon	喷漆与霓虹灯
+Gun modes	枪械模式
+Mission	任务
+One-shot kills (what you shoot at)	一枪毙命（射击目标）
+Explosive bullets (what you shoot at)	爆炸子弹（射击目标）
+Remove tracker	移除追踪器
+Primary colour	主颜色
+Secondary colour	副颜色
+Apply paint	应用喷漆
+Neon lights	霓虹灯
+Neon colour	霓虹灯颜色
+Skip this mission stage	跳过此任务阶段
+Restart this mission stage	重新开始此阶段
+Restart the mission	重新开始任务
+Quit the mission	退出任务
+Unchanged	不变
+Black	黑色
+Graphite	石墨灰
+Silver	银色
+White	白色
+Red	红色
+Orange	橙色
+Yellow	黄色
+Green	绿色
+Blue	蓝色
+Navy	海军蓝
+Purple	紫色
+Pink	粉色
+Get in the car first.	请先上车。
+No tracker on this car.	这辆车没有追踪器。
+Pick a primary or a secondary colour first.	请先选择主颜色或副颜色。
+Paint written (read back). If the car keeps its old look, it changes once the game loads the car again.	喷漆已写入（已读回）。如果车辆外观未变，游戏重新加载车辆后会改变。
+Tracker removed (read back: none left). Back up your save before you save the game.	追踪器已移除（读回：已无）。保存游戏前请先备份存档。
+Changes the car for good: a car you keep is saved without its tracker. Back up your save first.	永久改变车辆：保留的车辆将不带追踪器保存。请先备份存档。
+Writes the car's colours directly; the next save may keep them. Back up your save first.	直接写入车辆颜色；下次存档可能会保留。请先备份存档。
+Sends the pause menu's own mission command; the mission may checkpoint or autosave.	发送暂停菜单自身的任务指令；任务可能会设检查点或自动存档。
+Writes the car's paint (third colour); the next save may keep it.	写入车辆喷漆（第三颜色）；下次存档可能会保留。
+This person can't be played: the game only lets you play its own characters	无法扮演此人：游戏只允许扮演自己的角色
+Outfits by name	按名称选择服装
+Body	身体
+Size	大小
+Scenery	场景
+Random outfit	随机服装
+Wear this outfit	穿上这套服装
+Body part	身体部位
+Value	数值
+Apply to that part	应用到该部位
+Reset the body (the model's own shape)	重置身体（模型原本形状）
+Height (cm)	身高（厘米）
+Size (scale, visual only)	大小（比例，仅外观）
+Apply size	应用大小
+Unlimited ammo (never goes down)	无限弹药（永不减少）
+Jam everyone else's guns	让其他人的枪卡壳
+Day cycle speed	昼夜循环速度
+Game's own	游戏默认
+Slow (15 s a minute)	慢（每分钟 15 秒）
+Real time (60 s a minute)	实时（每分钟 60 秒）
+Fast (1 s a minute)	快（每分钟 1 秒）
+Timelapse (0.15 s a minute)	延时（每分钟 0.15 秒）
+Draw distance (detail scale)	绘制距离（细节比例）
+Apply draw distance	应用绘制距离
+Reveal the whole map (no fog)	显示整张地图（无迷雾）
+Outfit on.	已换上服装。
+Random outfit on.	已换上随机服装。
+Wait a second between two outfits.	两次换装之间请等待一秒。
+That outfit is not one of this character's.	这套服装不属于该角色。
+No outfit found for this character.	未找到该角色的服装。
+Body reset.	身体已重置。
+Changes clothes; the next save may keep them.	更换衣服；下次存档可能会保留。
+Unlimited ammo: the clip and reserve of your own weapons no longer go down	无限弹药：你武器的弹匣和备弹不再减少
+Jam their guns: every other gun runs dry at its next shot, mission allies' too	枪械卡壳：其他所有枪在下一发时打空，包括任务盟友的
+Map fog revealed.	地图迷雾已清除。
+Map fog put back.	地图迷雾已恢复。
+Jason's outfits	Jason 的服装
+Lucia's outfits	Lucia 的服装
+Jason's outfit	Jason 的服装
+Lucia's outfit	Lucia 的服装
+Wear it (as Jason)	穿上（Jason）
+Wear it (as Lucia)	穿上（Lucia）
+Random outfit (the character you play)	随机服装（当前角色）
+Switch to Jason to wear Jason's outfits.	切换到 Jason 才能穿他的服装。
+Switch to Lucia to wear Lucia's outfits.	切换到 Lucia 才能穿她的服装。
+Chest	胸部
+Belly	腹部
+Hips and waist	臀围与腰部
+Buttocks	臀部
+Back and shoulders	背部与肩膀
+Neck	颈部
+Arms	手臂
+Legs	腿部
+Clear area works up to 80 m: cleared 80 m around you.	清理区域最多 80 米：已清理你周围 80 米。
+Gym	健身房
+Body shape: muscle and weight, part by part	体型：肌肉与体重，逐部位调整
+Skill ranks	技能等级
+Max health rank	最大生命等级
+Max stamina rank	最大耐力等级
+Max melee stamina rank	最大近战耐力等级
+Max focus rank	最大专注等级
+Apply skill ranks (changes the save)	应用技能等级（会修改存档）
+Skill ranks: play as Jason or Lucia.	技能等级：请使用 Jason 或 Lucia。
+Skill ranks: the game refused a stat; see the log.	技能等级：游戏拒绝了一项数据；请查看日志。
+Changes the save: the skill ranks of the character you play. Back up your save first.	会修改存档：当前角色的技能等级。请先备份存档。
+Hands up (15 s)	举起双手（15 秒）
+Stop the emote	停止动作
+Cower (10 s)	蜷缩（10 秒）
+Use the nearest scenario (sit, lean...)	使用最近的场景（坐下、倚靠……）
+Skydive (180 m up)	高空跳伞（180 米）
+Shockwave (push everything away)	冲击波（推开周围一切）
+Force field	力场
+No key needed (immobilizers off)	无需钥匙（关闭防盗锁）
+Uses no fuel	不耗油
+Hop	小跳
+Dash forward	向前冲刺
+Big jump	大跳跃
+Side jump	侧跳
+Autopilot speed (m/s)	自动驾驶速度（米/秒）
+Autopilot: drive to the map waypoint	自动驾驶：开往地图标记点
+Autopilot: drive around	自动驾驶：随意行驶
+Autopilot: stop	自动驾驶：停止
+Handcuff the nearest pedestrian	给最近的行人戴手铐
+Release the handcuffed pedestrian	释放被铐的行人
+Nearby pedestrians surrender	附近行人投降
+Launch nearby pedestrians	把附近行人抛向空中
+Orbital strike ahead (explosion type above)	前方轨道打击（使用上方的爆炸类型）
+Sea state	海况
+Night vision	夜视
+Thermal vision	热成像
+Squad model	小队模型
+Bodyguards cannot be killed	保镖无法被杀死
+Spawn a bodyguard	生成一名保镖
+Spawn an attacker	生成一名袭击者
+Gang war (3 bodyguards against 3 attackers)	帮派战争（3 名保镖对 3 名袭击者）
+Zombie horde (5)	僵尸群（5 个）
+Survival waves	生存波次
+Bodyguards attack the attackers	保镖攻击袭击者
+Delete the squad (bodyguards, attackers, zombies)	删除小队（保镖、袭击者、僵尸）
+Gym: body weight level (1 to 5)	健身：体重等级（1 到 5）
+Gym: muscle level (1 to 5)	健身：肌肉等级（1 到 5）
+Gym: cardio level (1 to 5)	健身：有氧等级（1 到 5）
+Gym: focus level (1 to 5)	健身：专注等级（1 到 5）
+Read the gym levels	读取健身等级
+Apply gym levels (changes the save)	应用健身等级（会改变存档）
+Wardrobe slot	衣柜部位
+Item	物品
+List this slot's items for the character played	列出当前角色在此部位的物品
+Wear this item	穿上此物品
+Tattoo zone	纹身部位
+Tattoo	纹身
+List this zone's tattoos	列出此部位的纹身
+Add this tattoo	添加此纹身
+Remove all tattoos	移除所有纹身
+Bag	包
+Wear this bag	背上此包
+Take the bags off	取下包
+Lock criminal record (keeps its level)	锁定犯罪记录（保持等级）
+Fun gun	趣味枪
+Off	关闭
+Delete what you shoot	删除你射中的东西
+Freeze what you shoot	冻结你射中的东西
+Slingshot what you shoot	弹射你射中的东西
+Teleport to what you shoot	传送到你射中的东西
+Gravity gun (aim to grab, shoot to throw)	重力枪（瞄准抓取，射击投掷）
+Sea level (m, 0 normal)	海平面（米，0 为正常）
+Apply sea level	应用海平面
+Siren (any vehicle)	警笛（任何载具）
+Lights brightness	车灯亮度
+Apply lights brightness	应用车灯亮度
+Vehicle gravity (m/s2, 9.8 normal)	载具重力（米/秒²，9.8 为正常）
+Apply vehicle gravity	应用载具重力
+Max upgrade (engine, brakes, gearbox, suspension, body)	满级改装（引擎、刹车、变速箱、悬挂、车身）
+Part category	部件类别
+List this car's parts in that category	列出这辆车在该类别的部件
+Part	部件
+Fit that part	安装该部件
+Remove that part	移除该部件
+Extra (1 to 13)	附加件（1 到 13）
+Extra on	开启附加件
+Extra off	关闭附加件
+Tyre smoke colour	轮胎烟雾颜色
+Underwear	内衣
+Default outfit	默认服装
+Undress	脱衣
+Undress nearby pedestrians	让附近行人脱衣
+Kind of place	地点类型
+Place	地点
+Go there	前往
+Weapon in hand never wears out	手中武器永不磨损
+Clean the weapon in hand (soot, dirt, rust)	清洁手中武器（烟灰、污垢、锈迹）
+Set the map waypoint there	在那里设置地图标记点
+Set the map waypoint 500 m ahead	在前方 500 米设置地图标记点
+Set the map waypoint at X Y Z above	在上方的 X Y Z 设置地图标记点
+Freeze the world around you	冻结你周围的世界
+Calm	平静
+Light	轻浪
+Choppy	波浪起伏
+Storm	风暴
+Hurricane	飓风
+A copy of you	你的复制体
+The model listed above	上方列出的模型
+(none)	（无）
+(list the parts first)	（请先列出部件）
+Basics and undress	基础服装与脱衣
+Wardrobe	衣柜
+Tattoos	纹身
+Bags	包
+Gym levels	健身等级
+Emotes	动作
+Fun	娱乐
+Criminal record	犯罪记录
+Wear	磨损
+Customs	改装
+Stunts	特技
+Lights and gravity	车灯与重力
+Tuning	改装件
+Autopilot	自动驾驶
+Squad	小队
+Places	地点
+Waypoint	标记点
+Water	水
+Vision	视觉
+Apply size (on foot)	应用体型（步行时）
+Bullet time while aiming	瞄准时子弹时间
+TUNING	改装
+Parts, upgrades, extras and tyre smoke for the car you are in	你所在车辆的部件、升级、附加件和轮胎烟雾
+Upgrades	升级
+Parts	部件
+Extras	附加件
+(spoilers are blocked for now)	（尾翼暂时被禁用）
+Spoilers are blocked for now: fitting one crashed the game.	尾翼暂时被禁用：安装尾翼导致游戏崩溃。
+(blocked: it made the character disappear)	（已禁用：会让角色消失）
+Performance parts, paint, extras and tyre smoke for the car you are in	你所在车辆的性能部件、喷漆、附加件和轮胎烟雾
+Performance	性能
+Max engine	引擎升满
+Max brakes	刹车升满
+Max gearbox	变速箱升满
+Max suspension	悬挂升满
+Tyre smoke and lights	轮胎烟雾与车灯

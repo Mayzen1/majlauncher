@@ -1,0 +1,65 @@
+﻿MOUTIER69 - launcher de test pour GTA VI (build Xbox Series, version 1.0.2.1)
+=============================================================================
+
+Le jeu n'est PAS fourni : il faut ta propre copie (game_scarlett_master.exe et son dossier).
+
+POUR COMMENCER
+  1. Extrais TOUT le zip dans un dossier, par exemple C:\Jeux\Moutier69.
+     Évite Program Files, Documents, le Bureau, OneDrive et le dossier du jeu. Prévois 20 Go libres, sur un SSD.
+  2. Ouvre Moutier69.exe. Windows peut dire « éditeur inconnu » : le programme n'est pas signé.
+     Clique sur « Informations complémentaires », puis « Exécuter quand même ».
+  3. Le launcher reconnaît ta carte et montre les étapes à faire une seule fois :
+     - ton jeu : choisis game_scarlett_master.exe ;
+     - shaders : il télécharge ce qu'il faut (GitHub, Microsoft, et AMD pour les cartes AMD) et les compile chez toi ;
+     - pilote NVIDIA (carte NVIDIA seulement) : Windows demande une autorisation ;
+     - ancien pack (facultatif) : reprend tes sauvegardes.
+  4. Carte NVIDIA : fais ensuite le Warm-up. Il est long (20 minutes ou plus), mais le jeu saccade moins après.
+     Carte AMD : pas de warm-up. Au premier lancement, reste dans le menu jusqu'à la fin de la préparation.
+  5. Clique sur Jouer. F9 : compteurs. F10 : réglages. Alt+F4 : quitter.
+
+APRÈS CHAQUE PARTIE
+  Page Rapport : choisis un avis, écris ce que tu as vu, crée le fichier et envoie-le toi-même.
+  Rien ne part tout seul. Ton nom Windows, le nom du PC et tes dossiers en sont enlevés.
+  Joue au moins 15 minutes en ville : avant, la mesure ne veut pas dire grand-chose.
+
+MISES À JOUR
+  Quand une mise à jour existe, le launcher l'affiche en haut : clique sur Installer. Il ne prend que ce qui a changé, puis se rouvre.
+  Tes sauvegardes, tes réglages et tes touches sont gardés. Il ne fait que lire une adresse (adresse-maj.txt) : rien n'est envoyé.
+  Chaque mise à jour est signée : un fichier modifié par quelqu'un d'autre est refusé.
+  Le numéro installé est affiché en bas à gauche du launcher, dans ÉTAT.
+
+LES VERSIONS
+  Larp11 (NVIDIA RTX) : Vodka 0.7.3, avec menus violets. Testée sur RTX 5080, environ 10 % plus rapide que Larp8.
+      Regarde surtout : carrés noirs sur RTX 40 (corrigés en principe), et mémoire pleine sur une longue partie.
+      Touches changées : klaxon N. En avion, Z/S gaz, Maj/Ctrl nez, G train d'atterrissage.
+  Larp12 (NVIDIA RTX) : Vodka 0.7.4, la plus récente, À ESSAYER. Mêmes menus et mêmes touches que Larp11.
+      Elle promet moins de travail pour le processeur. Des joueurs signalent parfois : ombres du soleil qui clignotent,
+      reflets noirs dans les miroirs, plus d'à-coups. Dis-moi si tu les vois, et compare avec Larp11.
+      Pour garder ta partie : choisis Larp12, puis le bouton « Reprendre » (sauvegardes de Larp11), AVANT de jouer.
+      Les deux versions avancent ensuite chacune de leur côté. Premier démarrage long, une seule fois.
+  Larp8 (NVIDIA RTX) : Vodka 0.6.3, celle d'avant. À reprendre si Larp11 marche mal chez toi.
+      Tu jouais déjà sur Larp8 ? Ses sauvegardes y restent. Pour continuer ta partie dans Larp11, AVANT de la lancer la première fois :
+      copie le dossier versions\Larp8\home\data dans versions\Larp11\home (crée home s'il n'existe pas).
+      Carte de 12 Go ou moins : si ça rame, essaie Réglages > Mods et panneaux > Console imitée > Series S.
+  LarpAMD (Radeon) : LarpCity 1.3.1 AMD, réglée pour une RX 9070 XT. JAMAIS ESSAYÉE sur une carte AMD : tu es le premier.
+      Avant de jouer : pilote à jour, et coupe AFMF, Boost, Chill et RSR. Pas d'OptiScaler ni d'autre mod.
+      Si les FPS s'effondrent après un moment, relance le jeu : ça suffit souvent.
+      Si la carte se bloque : active Réglages > Mods et panneaux > Journal de la carte, rejoue, puis fais un rapport.
+      N'active les images générées que si le jeu tient déjà 30 minutes.
+
+TOUCHES
+  Clavier AZERTY (ZQSD) par défaut. QWERTY : Réglages > Mods et panneaux > Clavier. Une manette marche aussi.
+
+À NE PAS PARTAGER
+  Une fois le launcher utilisé, ne donne plus ce dossier : shader-replace et home viennent du jeu. Donne le zip d'origine.
+
+LICENCES
+  Moutier69.exe, vodka.exe, larp.exe, outils\darner.exe et le menu Chiev VI : GPL-3. Les textes sont dans chaque dossier,
+  les sources et nos changements dans « sources » :
+    Vodka     https://github.com/skuza-oss/vodka      (Larp12 : v0.7.4, 18b1fcf3b8c035ccab46975557cbe4fde0d71f6b)
+                                                      (Larp11 : v0.7.3, 8ae22b02f19c15bf0da60a8f0d4fb076004e88f7)
+                                                      (Larp8 : v0.6.3, b41937665944205050d39aca516887a53b2796c9)
+    LarpCity  https://github.com/larpcity/larp        (release/amd-v1.3.1, 87f901788e88df0760a3dc486fed022a2755e2e5, sans changement)
+    Chiev VI  https://github.com/Lechefdev/chiev-vi   (Larp11 et Larp12 : v0.7.3, f46a23f ; Larp8 : v0.4, c47be13)
+    Darner    https://git.gtahub.st/TrustNo1/Darner   (c8258f95)
+  D3D12 : Microsoft Agility SDK 1.620.2. streamline : NVIDIA Streamline, DLSS et Reflex (licences dans le dossier).

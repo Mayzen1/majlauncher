@@ -1,0 +1,78 @@
+// Les sauvegardes d'une version, lues sans jamais rien ecrire. C# 5 : compile avec le csc.exe fourni avec Windows.
+// Le jeu range chaque emplacement dans saves\<id>\<id>\SARCnnnn~<empreinte>\v<N>\ ; le fichier "1" du plus grand v<N>
+// est l'en-tete : le nom de la mission en UTF-16 a partir de l'octet 0x24. "(Auto) " devant : la sauvegarde automatique.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Moutier69
+{
+    class Sauvegarde
+    {
+        public int Numero;
+        public string Nom;
+        public bool Auto;
+        public DateTime Date;
+        public string Dossier;
+
+        /// "Emplacement 6", ou "Sauvegarde auto".
+        public string Place { get { return Auto ? "Sauvegarde auto" : "Emplacement " + (Numero + 1); } }
+
+        const int DebutNom = 0x24, LongueurNom = 128;
+        static readonly Regex Emplacement = new Regex(@"^SARC(\d{4})~", RegexOptions.IgnoreCase);
+        static readonly Regex Etat = new Regex(@"^v(\d+)$", RegexOptions.IgnoreCase);
+
+        /// Le dossier des sauvegardes de `donnees` (LARP_DATA_DIR de la version).
+        public static string DossierDe(string donnees) { return Path.Combine(donnees, "7952987A", "saves"); }
+
+        /// Les emplacements trouves, le plus recent d'abord. Un emplacement illisible est montre sans nom plutot qu'oublie.
+        public static List<Sauvegarde> Lire(string donnees) { return LireDans(DossierDe(donnees)); }
+
+        /// Les emplacements d'un dossier "saves" (celui du jeu, ou celui d'une copie de securite).
+        public static List<Sauvegarde> LireDans(string racine)
+        {
+            var liste = new List<Sauvegarde>();
+            if (!Directory.Exists(racine)) return liste;
+            foreach (string d in Directory.EnumerateDirectories(racine, "SARC*", SearchOption.AllDirectories))
+            {
+                var m = Emplacement.Match(Path.GetFileName(d));
+                if (!m.Success) continue;
+                var s = new Sauvegarde { Numero = int.Parse(m.Groups[1].Value), Dossier = d, Nom = "" };
+                try { Remplir(s); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+                if (s.Date == DateTime.MinValue) s.Date = Directory.GetLastWriteTime(d);
+                liste.Add(s);
+            }
+            return liste.OrderByDescending(x => x.Date).ToList();
+        }
+
+        static void Remplir(Sauvegarde s)
+        {
+            // Le plus grand v<N> est l'etat actuel de l'emplacement.
+            string etat = Directory.EnumerateDirectories(s.Dossier)
+                .Select(x => new { x, m = Etat.Match(Path.GetFileName(x)) })
+                .Where(x => x.m.Success)
+                .OrderByDescending(x => long.Parse(x.m.Groups[1].Value))
+                .Select(x => x.x).FirstOrDefault();
+            if (etat == null) return;
+            var fichiers = Directory.GetFiles(etat);
+            if (fichiers.Length > 0) s.Date = fichiers.Max(f => File.GetLastWriteTime(f));
+            string entete = Path.Combine(etat, "1");
+            if (!File.Exists(entete)) return;
+            byte[] o = File.ReadAllBytes(entete);
+            if (o.Length < DebutNom + 2) return;
+            string nom = Encoding.Unicode.GetString(o, DebutNom, Math.Min(LongueurNom, (o.Length - DebutNom) / 2 * 2));
+            int fin = nom.IndexOf('\0');
+            if (fin >= 0) nom = nom.Substring(0, fin);
+            // Un nom qui ne ressemble pas a du texte : l'en-tete n'a pas le format attendu.
+            if (nom.Any(c => char.IsControl(c))) return;
+            nom = nom.Trim();
+            if (nom.StartsWith("(Auto)")) { s.Auto = true; nom = nom.Substring(6).Trim(); }
+            s.Nom = nom;
+        }
+    }
+}

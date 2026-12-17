@@ -1,0 +1,1291 @@
+// La fenetre du launcher. Le dessin est dans ui.xaml ; ici, ce qui change.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+[assembly: AssemblyTitle("Moutier69"), AssemblyProduct("Moutier69"), AssemblyVersion("1.0.0.0")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2", FrameworkDisplayName = ".NET Framework 4.7.2")]
+
+namespace Moutier69
+{
+    class Launcher
+    {
+        static readonly string[] Pages = { "Versions", "Reglages", "Warm", "Tests", "Sauvegardes", "Rapport" };
+        readonly string dossier = AppDomain.CurrentDomain.BaseDirectory;
+        readonly Window w;
+        readonly Choix choix;
+        readonly List<Version> versions;
+        readonly string carte;
+        readonly long memoire;
+        Version v, warmVersion;
+        /// La version dont la page Sauvegardes montre les emplacements (au debut, la version choisie).
+        string sauvVue;
+        FichierReglages fichier;
+        DateTime lu;
+        string page = Reglage.Upscaling, jeuOuvert, journalMessage;
+        Lancement partie, warm, prepa;
+        Version prepaVersion;
+        TextBlock prepaTexte;
+        /// Reglage du pilote NVIDIA de chaque version qui en demande un : vrai, faux, ou absent tant qu'on ne sait pas.
+        readonly Dictionary<string, bool> pilotes = new Dictionary<string, bool>();
+        bool arretVoulu;
+        List<Partie> parties = new List<Partie>();
+        Partie choisie;
+        string avis = "Tout va bien";
+        double part;
+        readonly MiseAJour maj;
+        /// "" : rien a dire ; cherche, prete, prend.
+        string majEtat = "";
+        DateTime majCherchee;
+
+        T E<T>(string nom) where T : class { return (T)w.FindName(nom); }
+        Brush B(string nom) { return (Brush)w.Resources[nom]; }
+        string Jeu { get { return choix.Lire("jeu", ""); } }
+        bool Occupe { get { return jeuOuvert != null || partie != null || warm != null || prepa != null || majEtat == "prend"; } }
+
+        public Launcher()
+        {
+            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("ui.xaml")) w = (Window)XamlReader.Load(s);
+            choix = new Choix(Path.Combine(dossier, "mes-reglages.json"));
+            string note, liste = Path.Combine(dossier, "versions.json");
+            if (!File.Exists(liste)) throw new FileNotFoundException("versions.json n'est pas à côté de Moutier69.exe.\n\nSi tu l'as ouvert depuis le zip : extrais d'abord tout le zip dans un dossier, puis ouvre Moutier69.exe dans ce dossier.");
+            try { string t = Path.Combine(dossier, "essai-ecriture.tmp"); File.WriteAllText(t, ""); File.Delete(t); }
+            catch (UnauthorizedAccessException) { throw new IOException("Windows refuse d'écrire dans " + dossier + "\n\nDéplace tout le dossier ailleurs, par exemple C:\\Jeux\\Moutier69. Évite Program Files, Documents, le Bureau et OneDrive."); }
+            versions = Version.Charger(liste, out note);
+            E<TextBlock>("NoteVersions").Text = note;
+            carte = Pc.Carte(out memoire);
+            v = versions.FirstOrDefault(x => x.Nom == choix.Lire("version", "")) ?? versions.FirstOrDefault(x => x.Va(carte)) ?? versions[0];
+            foreach (var x in versions) FichierReglages.Commencer(x);
+            maj = new MiseAJour(dossier);
+            maj.Ranger();
+            E<Button>("MajBouton").Click += delegate { Essayer(PrendreMaj); };
+
+            E<Button>("Reduire").Click += delegate { w.WindowState = WindowState.Minimized; };
+            E<Button>("Agrandir").Click += delegate { w.WindowState = w.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; };
+            E<Button>("Fermer").Click += delegate { w.Close(); };
+            // Agrandie, une fenetre sans cadre depasse de l'ecran de l'epaisseur de ses bords.
+            w.StateChanged += delegate { E<Grid>("Racine").Margin = new Thickness(w.WindowState == WindowState.Maximized ? 7 : 0); };
+            foreach (string p in Pages) { string q = p; E<RadioButton>("Nav" + p).Checked += delegate { Page(q); }; }
+            E<Button>("BoutonJouer").Click += delegate { Essayer(Jouer); };
+            E<Button>("ChoisirJeu").Click += delegate { Essayer(ChoisirJeu); };
+            E<Button>("ToutConseil").Click += delegate { Essayer(ToutConseil); };
+            E<Button>("Copier").Click += delegate { Essayer(Copier); };
+            E<Button>("WarmBouton").Click += delegate { Essayer(BoutonWarm); };
+            E<Button>("MessageFermer").Click += delegate { E<Border>("Message").Visibility = Visibility.Collapsed; };
+            E<Button>("MessageJournal").Click += delegate { Ouvrir(journalMessage); };
+            E<Button>("RapportCreer").Click += delegate { Essayer(CreerRapport); };
+            E<Button>("RapportCopier").Click += delegate { Essayer(() => { Clipboard.SetDataObject(Resume(), true); Dire("Résumé copié. Tu peux le coller dans un message.", null); }); };
+            E<TextBox>("RapportMot").TextChanged += delegate { ApercuRapport(); };
+            var test = E<TextBox>("NomTest");
+            test.Text = choix.Lire("test", "partie");
+            test.LostKeyboardFocus += delegate { test.Text = NomDeTest(); Essayer(() => choix.Mettre("test", test.Text)); };
+            E<Grid>("WarmBarre").SizeChanged += delegate { Barre(); };
+            Placer();
+            w.Closing += Fermeture;
+            // Des reglages ont pu changer avec F10 pendant que la fenetre etait derriere.
+            w.Activated += delegate { if (Ecrit() != lu) Tout(); };
+            var horloge = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+            horloge.Tick += delegate { Essayer(Surveiller); };
+            horloge.Start();
+
+            OptionWarm("Puissance utilisée", "Moins de cœurs : plus lent, mais le PC reste utilisable.", "puissance", "normale", "legere=Légère|normale=Normale|maximum=Maximum");
+            OptionWarm("Lancer le jeu à la fin", "Démarre la version préparée dès que c'est fini.", "enchainer", "non", "non=Non|oui=Oui");
+            Tout();
+            E<RadioButton>("NavVersions").IsChecked = true;
+            foreach (var x in versions) VoirPilote(x);
+            ChercherMaj();
+        }
+
+        /// La ou elle etait la derniere fois, sinon au milieu de l'ecran principal. Donnee avant l'ouverture :
+        /// CenterScreen l'ouvre puis la deplace, et sur un second ecran d'une autre echelle WPF en laissait le haut noir.
+        void Placer()
+        {
+            w.Left = Math.Max(0, (SystemParameters.PrimaryScreenWidth - w.Width) / 2);
+            w.Top = Math.Max(0, (SystemParameters.PrimaryScreenHeight - w.Height) / 2);
+            Rect r;
+            try { r = Rect.Parse(choix.Lire("place", "")); } catch (Exception) { return; }
+            var tout = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+            if (r.IsEmpty || r.Width < w.MinWidth || r.Height < w.MinHeight || !tout.Contains(new Point(r.Left + r.Width / 2, r.Top + 20))) return;
+            w.Left = r.Left; w.Top = r.Top; w.Width = r.Width; w.Height = r.Height;
+        }
+
+        void Essayer(Action a)
+        {
+            try { a(); }
+            catch (Exception e) { Dire("Ça n'a pas marché : " + e.Message, null); }
+        }
+
+        void Dire(string texte, string journal)
+        {
+            journalMessage = journal;
+            E<TextBlock>("MessageTexte").Text = texte;
+            var b = E<Button>("MessageJournal");
+            b.Visibility = journal == null ? Visibility.Collapsed : Visibility.Visible;
+            b.Content = journal != null && journal.EndsWith(".zip") ? "Montrer le fichier" : "Ouvrir le journal";
+            E<Border>("Message").Visibility = Visibility.Visible;
+        }
+
+        static void Ouvrir(string fichier)
+        {
+            if (fichier.EndsWith(".zip")) Process.Start("explorer.exe", "/select,\"" + fichier + "\"");
+            else Process.Start("notepad.exe", "\"" + fichier + "\"");
+        }
+
+        void Page(string nom)
+        {
+            if (nom == "Tests" || nom == "Rapport") Essayer(() => { LireParties(); PageTests(); PageRapport(); });
+            if (nom == "Sauvegardes") Essayer(PageSauvegardes);
+            foreach (string p in Pages) E<FrameworkElement>("Page" + p).Visibility = p == nom ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        void Fermeture(object qui, System.ComponentModel.CancelEventArgs e)
+        {
+            Essayer(() => choix.Mettre("place", w.RestoreBounds.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            if (prepa != null)
+            {
+                if (MessageBox.Show(w, "La préparation est en cours. L'arrêter et fermer ?\nTu pourras la relancer plus tard.", "Moutier69", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) e.Cancel = true;
+                else if (prepa != null) prepa.Arreter();
+                return;
+            }
+            if (warm == null) return;
+            var r = MessageBox.Show(w, "Le warm-up est en cours. L'arrêter et fermer ?\nCe qui est déjà préparé est gardé.", "Moutier69", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (r != MessageBoxResult.Yes) e.Cancel = true;
+            else if (warm != null) warm.Arreter();
+        }
+
+        // ---- Ce qui est affiche ----
+
+        DateTime Ecrit() { return File.GetLastWriteTimeUtc(v.ReglagesIni); }
+
+        void Tout()
+        {
+            lu = Ecrit();
+            fichier = new FichierReglages(v.ReglagesIni);
+            jeuOuvert = Pc.JeuOuvert();
+            LireParties();
+            ListeVersions(); Etapes(); Onglets(); ListeReglages(); Entete(); PageWarm(); PageTests(); PageRapport(); PageSauvegardes();
+        }
+
+        TextBlock T(string texte, double taille, string couleur, bool gras)
+        {
+            return new TextBlock { Text = texte, FontSize = taille, Foreground = B(couleur), FontWeight = gras ? FontWeights.SemiBold : FontWeights.Normal, TextWrapping = TextWrapping.Wrap };
+        }
+
+        Button Bouton(string texte, string style, Action clic)
+        {
+            var b = new Button { Content = texte, Style = (Style)w.Resources[style], VerticalAlignment = VerticalAlignment.Center };
+            b.Click += delegate { Essayer(clic); };
+            return b;
+        }
+
+        void Entete()
+        {
+            string probleme = !v.Preparee ? "Suis d'abord les étapes de la page Versions." : v.Manque() ?? (Jeu == "" ? "Choisis d'abord le programme du jeu, dans la page Versions." : !File.Exists(Jeu) ? "Le programme du jeu est introuvable." : null);
+            E<TextBlock>("TitreVersion").Text = v.Nom;
+            E<TextBlock>("Resume").Text = probleme ?? string.Join(" · ", new[] { "resolution", "upscaler_mode", "frame_generation", "menu" }
+                .Select(c => Reglage.Tous.First(r => r.Cle == c)).Where(Connu).Select(r => r.Nom + " : " + Nom(r, Valeur(r)).ToLower()));
+            var b = E<Button>("BoutonJouer");
+            b.IsEnabled = !Occupe && probleme == null;
+            b.Content = prepa != null ? "Préparation…" : warm != null ? "Warm-up…" : partie != null || jeuOuvert != null ? "Jeu ouvert" : "Jouer";
+            E<TextBlock>("CheminJeu").Text = Jeu == "" ? "Pas encore choisi" : Jeu;
+
+            var etat = E<StackPanel>("Etat");
+            etat.Children.Clear();
+            Ligne(etat, File.Exists(Jeu) ? "Jeu trouvé" : "Jeu à choisir", File.Exists(Jeu));
+            Ligne(etat, v.Nom + (v.Manque() == null ? " prête" : " incomplète"), v.Manque() == null);
+            if (maj != null && maj.Installee != null) Ligne(etat, "Mise à jour " + maj.Installee.Numero, true);
+            if (carte != null) Ligne(etat, Regex.Replace(carte, "NVIDIA |GeForce |AMD |Radeon ", "") + (memoire > 0 ? " · " + Math.Round(memoire / 1073741824.0) + " Go" : ""), true);
+        }
+
+        void Ligne(Panel ou, string texte, bool bon)
+        {
+            var l = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
+            l.Children.Add(Carre(bon ? "Ok" : "Alerte"));
+            l.Children.Add(T(texte, 13, "Texte", false));
+            ou.Children.Add(l);
+        }
+
+        FrameworkElement Carre(string couleur)
+        {
+            return new System.Windows.Shapes.Rectangle { Width = 8, Height = 8, Fill = B(couleur), Margin = new Thickness(0, 0, 9, 0) };
+        }
+
+        void ListeVersions()
+        {
+            var liste = E<StackPanel>("ListeVersions");
+            liste.Children.Clear();
+            foreach (var x in versions)
+            {
+                var la = x;
+                bool choisie = x == v;
+                var g = new Grid();
+                foreach (var l in new[] { new GridLength(1.1, GridUnitType.Star), new GridLength(1.6, GridUnitType.Star), new GridLength(130), new GridLength(100), new GridLength(104) })
+                    g.ColumnDefinitions.Add(new ColumnDefinition { Width = l });
+                var nom = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                nom.Children.Add(T(x.Nom, 17, "Texte", true));
+                string plaque = x.Carte == "" ? x.Note : carte != null && x.Va(carte) ? "Pour ta carte" : "";
+                if (plaque != "") nom.Children.Add(new Border { Background = B("Plaque"), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Child = T(plaque, 12, "Clair", false) });
+                string manque = x.Preparee ? x.Manque() : null;
+                var derniere = parties.FirstOrDefault(p => p.V == la && p.Minutes >= 3);
+                var desc = T(manque ?? x.Description, 14, manque == null ? "Pale" : "Alerte", false);
+                desc.VerticalAlignment = VerticalAlignment.Center;
+                desc.Margin = new Thickness(0, 0, 14, 0);
+                var bouton = Bouton(choisie ? "Choisie" : "Choisir", "Bouton", () => { v = la; choix.Mettre("version", la.Nom); Tout(); });
+                System.Windows.Automation.AutomationProperties.SetName(bouton, (choisie ? "Choisie : " : "Choisir ") + x.Nom);
+                bouton.IsEnabled = !choisie && warm == null && prepa == null;
+                int c = 0;
+                foreach (var e in new FrameworkElement[] { nom, desc, Mesure(derniere == null ? "" : Rapport.Un(derniere.Fps), "FPS médian"), Mesure(derniere == null ? "" : derniere.Acoups.ToString("0") + " %", "à-coups"), bouton }) { Grid.SetColumn(e, c++); g.Children.Add(e); }
+                liste.Children.Add(new Border
+                {
+                    Child = g, Padding = new Thickness(choisie ? 17 : 20, 13, 20, 13), Background = choisie ? B("Choisi") : Brushes.Transparent,
+                    BorderBrush = B(choisie ? "Violet" : "Trait"), BorderThickness = new Thickness(choisie ? 3 : 0, 0, 0, choisie || x == versions.Last() ? 0 : 1)
+                });
+            }
+        }
+
+        FrameworkElement Mesure(string valeur, string quoi)
+        {
+            var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            p.Children.Add(T(valeur == "" ? "–" : valeur, 18, valeur == "" ? "Pale" : "Texte", true));
+            p.Children.Add(T(valeur == "" ? "pas mesuré" : quoi, 12, "Pale", false));
+            return p;
+        }
+
+        // ---- Mises a jour (versions partagees) ----
+
+        /// A l'ouverture puis toutes les heures. Sans connexion, rien n'est dit : le launcher marche comme avant.
+        void ChercherMaj()
+        {
+            if (!maj.Active || majEtat != "") return;
+            majEtat = "cherche";
+            majCherchee = DateTime.Now;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                bool neuve = false; string refus = null;
+                try { neuve = maj.Chercher(); }
+                catch (System.Net.WebException) { }
+                catch (Exception e) { refus = e.Message; }
+                w.Dispatcher.BeginInvoke((Action)(() => Essayer(() =>
+                {
+                    majEtat = neuve ? "prete" : "";
+                    if (refus != null) Dire("Mise à jour : " + refus, null);
+                    VoirMaj(null);
+                })));
+            });
+        }
+
+        void VoirMaj(string texte)
+        {
+            E<Border>("Maj").Visibility = majEtat == "prete" || majEtat == "prend" ? Visibility.Visible : Visibility.Collapsed;
+            if (maj.Nouvelle == null) return;
+            E<TextBlock>("MajTitre").Text = "Mise à jour " + maj.Nouvelle.Numero;
+            E<TextBlock>("MajTexte").Text = texte ?? maj.Nouvelle.Notes + "\n" + Math.Max(1, maj.Octets >> 20) + " Mo à télécharger. Tes sauvegardes et tes réglages sont gardés.";
+            E<Button>("MajBouton").IsEnabled = majEtat == "prete" && !Occupe;
+        }
+
+        void PrendreMaj()
+        {
+            jeuOuvert = Pc.JeuOuvert();
+            if (Occupe || majEtat != "prete") { Tout(); return; }
+            majEtat = "prend";
+            E<Border>("Message").Visibility = Visibility.Collapsed;
+            Tout();
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                Exception erreur = null;
+                try { maj.Telecharger(); } catch (Exception e) { erreur = e; }
+                w.Dispatcher.BeginInvoke((Action)(() => FinirMaj(erreur)));
+            });
+        }
+
+        void FinirMaj(Exception erreur)
+        {
+            if (erreur == null)
+                try
+                {
+                    string jeu = Pc.JeuOuvert();
+                    if (jeu != null) throw new IOException("ferme d'abord le jeu (" + jeu + ").");
+                    maj.Installer();
+                }
+                catch (Exception e) { erreur = e; }
+            majEtat = erreur == null ? "" : "prete";
+            if (erreur != null) { Tout(); VoirMaj(null); Dire("Mise à jour pas installée : " + erreur.Message + "\nRien n'a été changé. Tu peux réessayer.", null); return; }
+            // Le nouveau launcher attend que celui-ci soit ferme.
+            Process.Start(new ProcessStartInfo(Path.Combine(dossier, "Moutier69.exe"), "--apres-maj " + Process.GetCurrentProcess().Id) { WorkingDirectory = dossier, UseShellExecute = false });
+            w.Close();
+        }
+
+        // ---- Premier demarrage (versions partagees) ----
+
+        void Etapes()
+        {
+            var ou = E<StackPanel>("DepartEtapes");
+            // Refaire les boutons deplace le focus, et la page suivrait : elle reste ou elle etait.
+            var page = E<ScrollViewer>("PageVersions"); double ici = page.VerticalOffset;
+            w.Dispatcher.BeginInvoke((Action)(() => page.ScrollToVerticalOffset(ici)), DispatcherPriority.ContextIdle);
+            ou.Children.Clear();
+            prepaTexte = null;
+            bool jeu = File.Exists(Jeu), pilote = v.Profil == "" || pilotes.ContainsKey(v.Nom) && pilotes[v.Nom];
+            string systeme = Environment.SystemDirectory;
+            bool cpp = new[] { "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll" }.All(x => File.Exists(Path.Combine(systeme, x)));
+            var voisine = versions.FirstOrDefault(x => x.Nom == v.Reprendre && x != v);
+            bool reprise = voisine != null && !DejaJoue(v) && DejaJoue(voisine);
+            E<Border>("Depart").Visibility = v.Preparation == "" || jeu && pilote && cpp && v.Preparee && prepa == null && !reprise ? Visibility.Collapsed : Visibility.Visible;
+            if (v.Preparation == "") return;
+            bool carteOk = v.Va(carte);
+            E<TextBlock>("DepartTitre").Text = carteOk ? "Avant de jouer avec " + v.Nom + ", une seule fois" : v.Nom + " n'est pas faite pour ta carte (" + carte + ")";
+            if (!carteOk) { ou.Children.Add(Haut(T("Choisis plutôt la version marquée « Pour ta carte » dans la liste.", 13, "Pale", false), 2)); ou.Children.Add(new Border { Height = 12 }); return; }
+            Etape(ou, "Ton jeu", jeu ? "Trouvé." : "Choisis game_scarlett_master.exe, dans le dossier de ta copie du jeu (version 1.0.2.1).", jeu, "Choisir", ChoisirJeu, true);
+            if (!cpp) Etape(ou, "Visual C++ de Microsoft", "Il manque à Windows. Le bouton ouvre la page de Microsoft : installe la version X64, puis rouvre le launcher.", false, "Ouvrir la page", () => Process.Start("https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist"), true);
+            var t = Etape(ou, "Shaders", prepa != null ? "Démarrage…" : v.Preparee ? "Prêts." : v.PreparationAide, v.Preparee, prepa != null ? "Arrêter" : "Préparer", BoutonPrepa, prepa != null || !Occupe);
+            if (prepa != null) prepaTexte = t;
+            if (v.Profil != "") Etape(ou, "Pilote NVIDIA", pilote ? "Réglé." : "Donne 2 Go à la mémoire des shaders, pour ce jeu seulement. Sans ça, il peut planter après une dizaine de minutes. Windows te demandera une autorisation.", pilote, "Régler", ReglerPilote, !Occupe);
+            if (reprise)
+                Etape(ou, "Sauvegardes de " + voisine.Nom, "Facultatif. Copie ici tes sauvegardes et tes réglages de " + voisine.Nom + ", pour continuer ta partie. " + voisine.Nom + " n'est pas modifiée.", false, "Reprendre", () => ReprendreDe(voisine), !Occupe);
+            else if (!DejaJoue(v)) Etape(ou, "Ancien pack", "Facultatif. Si tu jouais déjà avec le pack d'avant, choisis son fichier JOUER.bat : tes sauvegardes et tes réglages seront copiés ici.", false, "Reprendre", Reprendre, !Occupe);
+        }
+
+        static string Donnees(string dossierVersion) { return Path.Combine(dossierVersion, @"home\data"); }
+
+        /// Des sauvegardes sont deja la : rien ne doit passer par-dessus.
+        static bool DejaJoue(Version x)
+        {
+            string d = Donnees(x.Base);
+            return Directory.Exists(d) && Directory.GetFiles(d, "*", SearchOption.AllDirectories).Any(f => f.IndexOf(@"\saves\", StringComparison.OrdinalIgnoreCase) > 0);
+        }
+
+        void Reprendre()
+        {
+            if (!Ferme() || DejaJoue(v)) return;
+            var d = new Microsoft.Win32.OpenFileDialog { Title = "Choisis JOUER.bat dans l'ancien pack", Filter = "Ancien pack|JOUER.bat", CheckFileExists = true };
+            if (d.ShowDialog(w) != true) return;
+            string de = Donnees(Path.GetDirectoryName(d.FileName)), vers = Donnees(v.Base);
+            var fichiers = Directory.Exists(de) ? Directory.GetFiles(de, "*", SearchOption.AllDirectories) : new string[0];
+            if (fichiers.Length == 0) { Dire("Pas de sauvegarde dans ce pack.", null); return; }
+            foreach (string f in fichiers)
+            {
+                string cible = Path.Combine(vers, f.Substring(de.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(cible));
+                File.Copy(f, cible, true);
+            }
+            Tout();
+            Dire("Sauvegardes et réglages repris. L'ancien pack n'a pas été modifié.", null);
+        }
+
+        void ReprendreDe(Version de)
+        {
+            if (!Ferme() || DejaJoue(v)) return;
+            string source = Donnees(de.Base), vers = Donnees(v.Base);
+            foreach (string f in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+            {
+                string cible = Path.Combine(vers, f.Substring(source.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(cible));
+                File.Copy(f, cible, true);
+            }
+            Tout();
+            Dire("Sauvegardes et réglages de " + de.Nom + " repris dans " + v.Nom + ". " + de.Nom + " n'a pas été modifiée : chaque version avance maintenant de son côté.", null);
+        }
+
+        TextBlock Etape(Panel ou, string nom, string texte, bool fait, string bouton, Action clic, bool possible)
+        {
+            var g = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 20, 0) };
+            var titre = new StackPanel { Orientation = Orientation.Horizontal };
+            titre.Children.Add(Carre(fait ? "Ok" : texte.StartsWith("Facultatif") ? "Trait2" : "Alerte"));
+            titre.Children.Add(T(nom, 15, "Texte", true));
+            g.Children.Add(titre);
+            var t = T(texte, 13, "Pale", false);
+            g.Children.Add(t);
+            Button b = null;
+            if (!fait) { b = Bouton(bouton, "Bouton", clic); b.IsEnabled = possible; System.Windows.Automation.AutomationProperties.SetName(b, bouton + " : " + nom); }
+            Rangee(ou, g, b, ou.Children.Count > 0);
+            return t;
+        }
+
+        void BoutonPrepa()
+        {
+            if (prepa != null) { arretVoulu = true; prepa.Arreter(); return; }
+            jeuOuvert = Pc.JeuOuvert();
+            if (Occupe) { Tout(); return; }
+            arretVoulu = false;
+            prepaVersion = v;
+            prepa = Lancement.Preparer(v);
+            E<Border>("Message").Visibility = Visibility.Collapsed;
+            Tout();
+        }
+
+        void SuivrePrepa()
+        {
+            bool fini = prepa.Fini;
+            string ligne = Lancement.Fin(prepa.Sortie, 8192).LastOrDefault() ?? "";
+            if (!fini)
+            {
+                var m = Regex.Match(ligne, @"^PROGRESS (\d+)/(\d+)");
+                if (prepaTexte != null && ligne != "") prepaTexte.Text = m.Success ? "Compilation des shaders : " + m.Groups[1].Value + " sur " + m.Groups[2].Value + "…" : ligne;
+                return;
+            }
+            var p = prepa;
+            prepa = null;
+            if (p.Code == 0) Dire("Les shaders de " + prepaVersion.Nom + " sont prêts.", null);
+            else if (arretVoulu) Dire("Préparation arrêtée. Tu peux la relancer quand tu veux.", null);
+            else Dire("La préparation s'est arrêtée. " + (ligne.StartsWith("ERREUR : ") ? ligne.Substring(9) : ligne) + "\nVérifie ta connexion, puis relance-la.", p.Journal);
+            p.Dispose();
+            Tout();
+            VoirPilote(v);
+        }
+
+        /// Lit (sans rien changer) le reglage du pilote, hors de la fenetre : l'outil met un instant a repondre.
+        void VoirPilote(Version x)
+        {
+            if (x.Profil == "" || !File.Exists(x.Profil) || !x.Va(carte)) return;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                bool bon = false;
+                try
+                {
+                    var s = new ProcessStartInfo(x.Profil, "nv-profile --status --exe " + Path.GetFileName(x.Exe)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
+                    using (var p = Process.Start(s)) { var m = Regex.Match(p.StandardOutput.ReadToEnd(), @"shader heap (\d+) MiB"); bon = m.Success && int.Parse(m.Groups[1].Value) >= 2048; }
+                }
+                catch (System.ComponentModel.Win32Exception) { }
+                w.Dispatcher.BeginInvoke((Action)(() => Essayer(() => { pilotes[x.Nom] = bon; Etapes(); })));
+            });
+        }
+
+        void ReglerPilote()
+        {
+            var x = v;
+            try
+            {
+                // Windows demande l'autorisation : ce reglage du pilote n'est ecrit que par un administrateur.
+                var s = new ProcessStartInfo(x.Profil, "nv-profile --exe " + Path.GetFileName(x.Exe)) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+                using (var p = Process.Start(s)) if (p != null && p.WaitForExit(20000) && p.ExitCode != 0) Dire("Le pilote n'a pas accepté le réglage (code " + p.ExitCode + ").", null);
+            }
+            catch (System.ComponentModel.Win32Exception e) { if (e.NativeErrorCode != 1223) throw; Dire("Autorisation refusée : le pilote n'a pas été changé.", null); }
+            VoirPilote(x);
+        }
+
+        // ---- Reglages ----
+
+        bool Connu(Reglage r)
+        {
+            if (!r.DuLauncher) return v.Reglages.ContainsKey(r.Cle);
+            if (r.Page == Reglage.Avance) return v.Options.Contains(r.Cle);
+            if (r.Cle == "menu") return v.EnvMenu.Count > 0;
+            if (r.Cle == "dlss_preset") return !v.Reglages.ContainsKey("upscaler") || v.Reglages["upscaler"].Contains("dlss");
+            return r.Cle != "clavier" && r.Cle != "diagnostic" || v.EnvChoix.Keys.Any(x => x.StartsWith(r.Cle + "="));
+        }
+
+        string Conseil(Reglage r) { string c; return v.Conseils.TryGetValue(r.Cle, out c) ? c : r.Conseil; }
+        bool Accepte(Reglage r, string valeur) { return r.DuLauncher || valeur == "default" || v.Reglages[r.Cle].Contains(valeur); }
+
+        string Valeur(Reglage r)
+        {
+            return r.DuLauncher ? choix.Lire(r.Cle, Conseil(r) ?? r.Valeurs[0]) : fichier.Valeur(r.Cle);
+        }
+
+        static string Nom(Reglage r, string valeur)
+        {
+            int i = Array.FindIndex(r.Valeurs, x => x.Equals(valeur, StringComparison.OrdinalIgnoreCase));
+            return i < 0 ? valeur : r.Textes[i];
+        }
+
+        /// Differe du conseil : seulement la ou il y en a un, et que cette version l'accepte.
+        bool Ecart(Reglage r)
+        {
+            string c = Conseil(r);
+            return c != null && Connu(r) && Accepte(r, c) && !Valeur(r).Equals(c, StringComparison.OrdinalIgnoreCase);
+        }
+
+        bool Ferme()
+        {
+            if (Pc.JeuOuvert() == null) return true;
+            Tout();
+            Dire("Le jeu est ouvert : change ce réglage en jeu avec F10, ou ferme le jeu d'abord.", null);
+            return false;
+        }
+
+        void Regler(Reglage r, string valeur)
+        {
+            if (!r.DuLauncher && !Ferme()) return;
+            if (r.DuLauncher) choix.Mettre(r.Cle, valeur); else fichier.Mettre(r.Cle, valeur);
+            lu = Ecrit();
+            Onglets(); Entete();
+            var actif = ListeReglages(r.Cle);
+            if (actif != null) w.Dispatcher.BeginInvoke((Action)(() => actif.Focus()), DispatcherPriority.Input);
+        }
+
+        void Onglets()
+        {
+            var o = E<StackPanel>("Onglets");
+            o.Children.Clear();
+            if (page == Reglage.Avance && v.Options.Count == 0) page = Reglage.Image;
+            foreach (string p in new[] { Reglage.Image, Reglage.Upscaling, Reglage.Qualite, Reglage.Outils, Reglage.Avance })
+            {
+                if (p == Reglage.Avance && v.Options.Count == 0) continue;
+                string q = p;
+                int n = Reglage.Tous.Count(r => r.Page == p && Ecart(r));
+                var ligne = new DockPanel();
+                if (n > 0) { var t = T(n.ToString(), 13, "Alerte", true); t.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(t, Dock.Right); ligne.Children.Add(t); }
+                ligne.Children.Add(new TextBlock { Text = p, TextWrapping = TextWrapping.Wrap });
+                var b = new RadioButton { Style = (Style)w.Resources["Nav"], GroupName = "onglets", IsChecked = p == page, Content = ligne };
+                System.Windows.Automation.AutomationProperties.SetName(b, p);
+                b.Checked += delegate { page = q; ListeReglages(); };
+                o.Children.Add(b);
+            }
+        }
+
+        /// Redessine la page de reglages ; rend le choix coche de `cle`, pour y remettre le clavier.
+        RadioButton ListeReglages(string cle = null)
+        {
+            bool ouvert = jeuOuvert != null;
+            E<TextBlock>("SousReglages").Text = ouvert ? "Le jeu est ouvert : utilise F10 pour changer les réglages en jeu."
+                : "Pour " + v.Nom + ", au prochain lancement. F10 montre les mêmes en jeu. Auto laisse la version décider.";
+            E<Button>("ToutConseil").IsEnabled = !ouvert && Reglage.Tous.Any(Ecart);
+            E<Button>("Copier").IsEnabled = !ouvert && versions.Count > 1;
+            // Des versions pour des cartes differentes ne partagent pas leurs reglages.
+            E<Button>("Copier").Visibility = versions.Any(x => x.Carte != "") ? Visibility.Collapsed : Visibility.Visible;
+            var liste = E<StackPanel>("ListeReglages");
+            liste.Children.Clear();
+            RadioButton actif = null;
+            foreach (var r in Reglage.Tous.Where(r => r.Page == page && Connu(r)))
+            {
+                var la = r;
+                bool ecart = Ecart(r), modifiable = r.DuLauncher || !ouvert;
+                var textes = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 20, 0) };
+                var titre = new StackPanel { Orientation = Orientation.Horizontal };
+                if (ecart) titre.Children.Add(Carre("Alerte"));
+                titre.Children.Add(T(r.Nom, 15, "Texte", true));
+                textes.Children.Add(titre);
+                textes.Children.Add(T(r.Aide, 13, "Pale", false));
+                if (ecart)
+                {
+                    var conseil = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 0) };
+                    conseil.Children.Add(T("Conseillé : " + Nom(r, Conseil(r)), 13, "Texte", false));
+                    var appliquer = Bouton("Appliquer", "Lien", () => Regler(la, Conseil(la)));
+                    appliquer.IsEnabled = modifiable;
+                    conseil.Children.Add(appliquer);
+                    textes.Children.Add(conseil);
+                }
+                var ok = r.Valeurs.Where(x => Accepte(la, x)).ToList();
+                string a = Valeur(r);
+                // Une valeur choisie avec F10 qui n'est pas dans la liste courte reste visible.
+                if (!ok.Any(x => x.Equals(a, StringComparison.OrdinalIgnoreCase))) ok.Add(a);
+                RadioButton coche;
+                var droite = Segments(ok.Select(x => new KeyValuePair<string, string>(x, Nom(la, x))), a, r.Nom, x => Regler(la, x), out coche);
+                droite.IsEnabled = modifiable;
+                if (r.Cle == cle) actif = coche;
+                Rangee(liste, textes, droite, liste.Children.Count > 0);
+            }
+            var absents = Reglage.Tous.Where(r => r.Page == page && !Connu(r) && r.Cle != "clavier" && r.Cle != "diagnostic").Select(r => r.Nom).ToArray();
+            if (absents.Length > 0) Rangee(liste, T("Pas disponible dans " + v.Nom + " : " + string.Join(", ", absents) + ".", 13, "Pale", false), null, true);
+            return actif;
+        }
+
+        void Rangee(Panel ou, FrameworkElement gauche, FrameworkElement droite, bool trait)
+        {
+            var g = new Grid { Margin = new Thickness(0, 13, 0, 13) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { MinWidth = 190 });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.Children.Add(gauche);
+            if (droite != null) { Grid.SetColumn(droite, 1); g.Children.Add(droite); }
+            ou.Children.Add(new Border { Child = g, BorderBrush = B("Trait"), BorderThickness = new Thickness(0, trait ? 1 : 0, 0, 0) });
+        }
+
+        FrameworkElement Segments(IEnumerable<KeyValuePair<string, string>> valeurs, string actuelle, string groupe, Action<string> choisir, out RadioButton coche)
+        {
+            coche = null;
+            var p = new WrapPanel { MaxWidth = 500 };
+            foreach (var x in valeurs)
+            {
+                string valeur = x.Key;
+                var b = new RadioButton { Content = x.Value, GroupName = groupe, Style = (Style)w.Resources["Segment"], IsChecked = x.Key.Equals(actuelle, StringComparison.OrdinalIgnoreCase) };
+                System.Windows.Automation.AutomationProperties.SetName(b, groupe + " : " + x.Value);
+                if (b.IsChecked == true) coche = b;
+                // Apres le clic : choisir redessine la liste.
+                b.Checked += delegate { w.Dispatcher.BeginInvoke((Action)(() => Essayer(() => choisir(valeur)))); };
+                p.Children.Add(b);
+            }
+            return new Border { Child = p, Background = B("Creux"), BorderBrush = B("Trait"), BorderThickness = new Thickness(1), Padding = new Thickness(2), VerticalAlignment = VerticalAlignment.Center };
+        }
+
+        void ToutConseil()
+        {
+            if (!Ferme()) return;
+            foreach (var r in Reglage.Tous.Where(Ecart).ToList()) Regler(r, Conseil(r));
+        }
+
+        void Copier()
+        {
+            if (!Ferme()) return;
+            var faites = new List<string>();
+            foreach (var autre in versions.Where(x => x != v && x.Manque() == null))
+            {
+                var f = new FichierReglages(autre.ReglagesIni);
+                foreach (var r in Reglage.Tous.Where(r => !r.DuLauncher && Connu(r) && autre.Reglages.ContainsKey(r.Cle)))
+                {
+                    string valeur = Valeur(r);
+                    if ((valeur == "default" || autre.Reglages[r.Cle].Contains(valeur)) && f.Valeur(r.Cle) != valeur) f.Mettre(r.Cle, valeur);
+                }
+                faites.Add(autre.Nom);
+            }
+            Dire("Réglages de " + v.Nom + " copiés vers " + string.Join(", ", faites) + ". Ce qu'une version ne connaît pas est laissé tel quel.", null);
+        }
+
+        // ---- Jouer ----
+
+        string NomDeTest()
+        {
+            string n = Regex.Replace(E<TextBox>("NomTest").Text.Trim(), "[^A-Za-z0-9_-]+", "-").Trim('-');
+            return n == "" ? "partie" : n;
+        }
+
+        void ChoisirJeu()
+        {
+            var d = new Microsoft.Win32.OpenFileDialog { Title = "Choisis le programme du jeu", Filter = "Programme du jeu|game_scarlett_master.exe|Tous les programmes|*.exe", CheckFileExists = true };
+            if (File.Exists(Jeu)) d.InitialDirectory = Path.GetDirectoryName(Jeu);
+            if (d.ShowDialog(w) != true) return;
+            using (File.OpenRead(d.FileName)) { }
+            choix.Mettre("jeu", d.FileName);
+            Tout();
+        }
+
+        void Jouer()
+        {
+            jeuOuvert = Pc.JeuOuvert();
+            if (Occupe || v.Manque() != null || !File.Exists(Jeu)) { Tout(); return; }
+            // Avant chaque partie : une copie des sauvegardes de cette version (sautee si rien n'a change depuis la derniere).
+            try { Copie.Creer(DonneesDe(v), Copie.Auto, "Avant la partie du " + DateTime.Now.ToString("d MMMM 'à' HH:mm", Francais)); }
+            catch (Exception e)
+            {
+                if (!(e is IOException || e is UnauthorizedAccessException)) throw;
+                if (MessageBox.Show(w, "La copie de sécurité des sauvegardes de " + v.Nom + " n'a pas pu être faite :\n" + e.Message + "\n\nJouer quand même ?", "Moutier69", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            }
+            string nom = NomDeTest();
+            choix.Mettre("test", nom);
+            partie = Lancement.Jouer(v, choix, Jeu, nom);
+            E<Border>("Message").Visibility = Visibility.Collapsed;
+            Tout();
+            Dire(v.Nom + " démarre. Sa fenêtre s'ouvre dans quelques secondes.", null);
+        }
+
+        void Surveiller()
+        {
+            if (partie != null && partie.Fini)
+            {
+                var p = partie;
+                partie = null;
+                var duree = DateTime.Now - p.Debut;
+                string temps = duree.TotalMinutes < 2 ? (int)duree.TotalSeconds + " s" : (int)duree.TotalMinutes + " min";
+                // Alt+F4 : la fenetre disparait avant la derniere image, et le jeu rend 1.
+                bool voulu = p.Code == 0 || p.Code == 1 && Lancement.Fin(p.Journal, 4096).Any(l => l.Contains("game window handle is no longer valid"));
+                string erreur = voulu ? null : Erreur(p);
+                Partie.NoterFin(p.Sortie, p.Code, duree);
+                p.Dispose();
+                choisie = null;
+                LireParties();
+                var faite = parties.FirstOrDefault(x => x.Journal == p.Journal);
+                Dire(!voulu ? "Le jeu s'est arrêté après " + temps + erreur + "\nLa page Rapport prépare un fichier à donner."
+                    : "Partie terminée, " + temps + (faite != null && faite.Minutes >= 1 ? " : " + Rapport.Un(faite.Fps) + " FPS rendus en médiane, " + Rapport.Un(faite.Acoups) + " % d'à-coups." : "."), p.Journal);
+                if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+                Tout();
+            }
+            if (partie != null && partie.FenetreOuverte()) { E<Border>("Message").Visibility = Visibility.Collapsed; w.WindowState = WindowState.Minimized; }
+            if (warm != null) SuivreWarm();
+            if (prepa != null) SuivrePrepa();
+            if (majEtat == "prend") VoirMaj("Téléchargement : " + (System.Threading.Interlocked.Read(ref maj.Recus) >> 20) + " Mo sur " + Math.Max(1, maj.Octets >> 20) + "…");
+            else if (majEtat == "prete") E<Button>("MajBouton").IsEnabled = !Occupe;
+            else if (maj.Active && DateTime.Now - majCherchee > TimeSpan.FromHours(1)) ChercherMaj();
+            string avant = jeuOuvert;
+            jeuOuvert = Pc.JeuOuvert();
+            if ((avant == null) != (jeuOuvert == null)) Tout();
+        }
+
+        static string Erreur(Lancement l)
+        {
+            // Les lignes INFO ne disent pas pourquoi il s'est arrete ; le journal complet reste a un clic.
+            var fin = Lancement.Fin(l.Journal, 4096).Where(x => !x.Contains(" INFO ")).ToArray();
+            return " (code 0x" + l.Code.ToString("X8") + ")." + string.Concat(fin.Skip(Math.Max(0, fin.Length - 3)).Select(x => "\n" + (x.Length > 220 ? x.Substring(0, 220) + "…" : x)));
+        }
+
+        // ---- Tests ----
+
+        void LireParties()
+        {
+            parties = Partie.Toutes(versions);
+            // Une partie relue est un autre objet : on garde le meme journal.
+            var avant = choisie == null ? null : parties.FirstOrDefault(p => p.Journal == choisie.Journal);
+            if (avant != null) choisie = avant; else Prendre(parties.FirstOrDefault());
+        }
+
+        void Prendre(Partie p)
+        {
+            choisie = p;
+            avis = p != null && p.Plantee ? "Plantage" : "Tout va bien";
+        }
+
+        static string Jour(DateTime d)
+        {
+            return (d.Date == DateTime.Today ? "aujourd'hui" : d.Date == DateTime.Today.AddDays(-1) ? "hier" : d.ToString("d MMM", Francais)) + " " + d.ToString("HH:mm");
+        }
+        static readonly System.Globalization.CultureInfo Francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+
+        bool EnCours(Partie p) { return partie != null && partie.Journal == p.Journal; }
+
+        void PageTests()
+        {
+            E<TextBlock>("SousTests").Text = parties.Count == 0 ? "Aucune partie pour l'instant. Elles apparaissent ici après avoir joué."
+                : "Tes parties, mesurées dans leurs journaux. Choisis-en une : les autres sont comparées à elle.";
+            E<StackPanel>("CorpsTests").Visibility = parties.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (choisie == null) return;
+            DetailTest();
+            var liste = E<StackPanel>("ListeTests");
+            liste.Children.Clear();
+            liste.Children.Add(new Border { Child = Colonnes(new[] { "Essai", "Version", "En jeu", "FPS médian", "Écart", "À-coups", "Pire image" }.Select(x => (FrameworkElement)T(x, 12, "Pale", false))), Padding = new Thickness(20, 12, 20, 8), BorderBrush = B("Trait"), BorderThickness = new Thickness(0, 0, 0, 1) });
+            foreach (var x in parties)
+            {
+                var p = x;
+                var nom = new StackPanel();
+                nom.Children.Add(T(p.Nom, 15, "Texte", true));
+                nom.Children.Add(T(Jour(p.Debut) + (EnCours(p) ? " · en cours" : p.Plantee ? " · plantage" : ""), 12, p.Plantee ? "Alerte" : "Pale", false));
+                bool jeu = p.Jeu.Count > 0;
+                var rang = new RadioButton
+                {
+                    Style = (Style)w.Resources["Rang"], GroupName = "tests", IsChecked = p == choisie,
+                    Content = Colonnes(new FrameworkElement[] { nom, T(p.V.Nom, 14, "Texte", false), T(jeu ? Rapport.Un(p.Minutes) + " min" : "pas en ville", 14, jeu ? "Texte" : "Pale", false),
+                        T(jeu ? Rapport.Un(p.Fps) : "–", 15, jeu ? "Texte" : "Pale", true), Ecart(p), T(jeu ? Rapport.Un(p.Acoups) + " %" : "–", 14, jeu ? "Texte" : "Pale", false), T(jeu ? p.Pire.ToString("0") + " ms" : "–", 14, jeu ? "Texte" : "Pale", false) })
+                };
+                System.Windows.Automation.AutomationProperties.SetName(rang, "Essai " + p.Nom + ", " + p.V.Nom + ", " + Jour(p.Debut));
+                // Le detail est en haut : on y remonte, sinon un clic en bas de la liste semble ne rien faire.
+                rang.Checked += delegate { Prendre(p); w.Dispatcher.BeginInvoke((Action)(() => Essayer(() => { PageTests(); PageRapport(); E<ScrollViewer>("PageTests").ScrollToTop(); }))); };
+                liste.Children.Add(rang);
+            }
+        }
+
+        Grid Colonnes(IEnumerable<FrameworkElement> quoi)
+        {
+            var g = new Grid();
+            int c = 0;
+            foreach (var e in quoi)
+            {
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = c == 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(c == 4 ? 150 : 100) });
+                e.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetColumn(e, c++);
+                g.Children.Add(e);
+            }
+            return g;
+        }
+
+        /// L'ecart de FPS n'a de sens qu'a travail egal : meme taille d'image et a peu pres autant d'objets dessines.
+        FrameworkElement Ecart(Partie p)
+        {
+            if (p == choisie) return T("référence", 13, "Clair", false);
+            if (p.Jeu.Count == 0 || choisie.Jeu.Count == 0) return T("–", 14, "Pale", false);
+            if (p.Minutes < 1 || choisie.Minutes < 1) return T("trop court", 13, "Pale", false);
+            if (p.Rendu != choisie.Rendu || p.Ecran != choisie.Ecran) return T("autre résolution", 13, "Pale", false);
+            double charge = p.Charge / choisie.Charge, e = p.Fps - choisie.Fps;
+            if (charge > 1.15 || charge < 1 / 1.15) return T(charge > 1 ? "ville plus chargée" : "ville moins chargée", 13, "Pale", false);
+            return T((e >= 0 ? "+" : "−") + Rapport.Un(Math.Abs(e)) + " FPS", 14, Math.Abs(e) < 1 ? "Texte" : e > 0 ? "Ok" : "Alerte", true);
+        }
+
+        void DetailTest()
+        {
+            var d = E<StackPanel>("DetailTest");
+            d.Children.Clear();
+            var p = choisie;
+            var haut = new DockPanel();
+            var boutons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+            boutons.Children.Add(Bouton("Ouvrir le journal", "Bouton", () => Ouvrir(p.Journal)));
+            var rapport = Bouton("Faire un rapport", "Bouton", () => { E<RadioButton>("NavRapport").IsChecked = true; });
+            rapport.Margin = new Thickness(10, 0, 0, 0);
+            boutons.Children.Add(rapport);
+            DockPanel.SetDock(boutons, Dock.Right);
+            haut.Children.Add(boutons);
+            var titre = new StackPanel();
+            titre.Children.Add(T(p.Nom + " · " + p.V.Nom, 17, "Texte", true));
+            titre.Children.Add(T(Jour(p.Debut) + " · " + (EnCours(p) ? "en cours" : p.Fin.ToLower()), 13, p.Plantee ? "Alerte" : "Pale", false));
+            haut.Children.Add(titre);
+            d.Children.Add(haut);
+            if (p.Jeu.Count == 0) d.Children.Add(Haut(T("Le jeu n'est pas arrivé en ville : rien à mesurer.", 14, "Pale", false), 14));
+            else
+            {
+                var m = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new Thickness(0, 16, 0, 14) };
+                foreach (var x in new[] { Mesure(Rapport.Un(p.Fps), "FPS rendus, médiane"), Mesure(Rapport.Un(p.Minutes) + " min", "en jeu"), Mesure(Rapport.Un(p.Acoups) + " %", "à-coups"), Mesure(p.Pire.ToString("0") + " ms", "pire image"), Mesure(p.Charge.ToString("N0", Francais), "objets par image") }) m.Children.Add(x);
+                d.Children.Add(m);
+                var courbe = new Canvas { Height = 130, ClipToBounds = true };
+                courbe.SizeChanged += delegate { Courbe(courbe, p); };
+                System.Windows.Automation.AutomationProperties.SetName(courbe, "FPS pendant la partie");
+                d.Children.Add(courbe);
+                var legende = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(30, 4, 0, 0) };
+                legende.Children.Add(Carre("Violet")); legende.Children.Add(T("FPS rendus", 12, "Pale", false));
+                var c2 = Carre("Alerte"); c2.Margin = new Thickness(18, 0, 9, 0);
+                legende.Children.Add(c2); legende.Children.Add(T("à-coup de plus de 100 ms", 12, "Pale", false));
+                d.Children.Add(legende);
+            }
+            var reglages = p.Reglages();
+            if (reglages.Count > 0) d.Children.Add(Haut(T(string.Join(" · ", reglages), 13, "Pale", false), 12));
+        }
+
+        static FrameworkElement Haut(FrameworkElement e, double marge) { e.Margin = new Thickness(0, marge, 0, 0); return e; }
+
+        void Courbe(Canvas c, Partie p)
+        {
+            c.Children.Clear();
+            const double gauche = 30, bas = 18;
+            double large = c.ActualWidth - gauche, haut = c.ActualHeight - bas - 6;
+            if (large < 50) return;
+            DateTime debut = p.Jeu[0].Quand;
+            double duree = Math.Max(5, (p.Jeu.Last().Quand - debut).TotalSeconds), max = Math.Max(60, p.Jeu.Max(t => t.Fps));
+            Func<DateTime, double> x = t => gauche + (t - debut).TotalSeconds / duree * (large - 2);
+            Func<double, double> y = f => 6 + haut * (1 - f / max);
+            foreach (int f in new[] { 0, 30, 60 })
+            {
+                c.Children.Add(new System.Windows.Shapes.Line { X1 = gauche, X2 = gauche + large, Y1 = y(f), Y2 = y(f), Stroke = B("Trait"), StrokeThickness = 1, SnapsToDevicePixels = true });
+                var n = T(f.ToString(), 11, "Pale", false); Canvas.SetLeft(n, 0); Canvas.SetTop(n, y(f) - 8); c.Children.Add(n);
+            }
+            foreach (var t in p.Coupures)
+            {
+                var trait = new System.Windows.Shapes.Rectangle { Width = 3, Height = haut, Fill = B("Alerte"), Opacity = 0.75, ToolTip = t.Quand.ToString("HH:mm:ss") + " : image de " + t.Longue.ToString("0") + " ms" };
+                Canvas.SetLeft(trait, Math.Min(gauche + large - 3, x(t.Quand) - 1)); Canvas.SetTop(trait, 6); c.Children.Add(trait);
+            }
+            // Un trou dans la courbe : le menu ou la carte etait ouvert.
+            System.Windows.Shapes.Polyline ligne = null;
+            DateTime avant = DateTime.MinValue;
+            foreach (var t in p.Jeu)
+            {
+                if ((t.Quand - avant).TotalSeconds > 12) { ligne = new System.Windows.Shapes.Polyline { Stroke = B("Violet"), StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round }; c.Children.Add(ligne); }
+                ligne.Points.Add(new Point(x(t.Quand), y(t.Fps)));
+                avant = t.Quand;
+            }
+            var a = T("début", 11, "Pale", false); Canvas.SetLeft(a, gauche); Canvas.SetBottom(a, 0); c.Children.Add(a);
+            var z = T((duree / 60).ToString("0") + " min", 11, "Pale", false); Canvas.SetRight(z, 0); Canvas.SetBottom(z, 0); c.Children.Add(z);
+        }
+
+        // ---- Rapport ----
+
+        // ---- Sauvegardes : les lire, en garder des copies, restaurer une copie ----
+
+        static string DonneesDe(Version x)
+        {
+            string d;
+            return x.Env.TryGetValue("LARP_DATA_DIR", out d) && d != "" ? d : Donnees(x.Base);
+        }
+
+        void PageSauvegardes()
+        {
+            var vue = versions.FirstOrDefault(x => x.Nom == sauvVue) ?? v;
+            sauvVue = vue.Nom;
+            RadioButton coche;
+            E<ContentControl>("SauvVersions").Content = Segments(versions.Select(x => new KeyValuePair<string, string>(x.Nom, x.Nom)), vue.Nom, "Version des sauvegardes",
+                nom => { sauvVue = nom; PageSauvegardes(); }, out coche);
+            // Cette page est dessinee au demarrage : un dossier illisible ne doit pas empecher le launcher de s'ouvrir.
+            List<Sauvegarde> liste;
+            try { liste = Sauvegarde.Lire(DonneesDe(vue)); }
+            catch (IOException) { liste = new List<Sauvegarde>(); }
+            catch (UnauthorizedAccessException) { liste = new List<Sauvegarde>(); }
+            E<TextBlock>("SousSauvegardes").Text = "Chaque version a ses propres sauvegardes. Voici celles de " + vue.Nom + ", la plus récente en premier." + (jeuOuvert != null ? " Le jeu est ouvert : ferme-le pour mettre de côté ou restaurer." : "");
+            E<TextBlock>("SauvTitreListe").Text = ("Emplacements de " + vue.Nom).ToUpper(Francais);
+
+            var haut = E<DockPanel>("SauvDerniere");
+            haut.Children.Clear();
+            var dossier = Bouton("Ouvrir le dossier", "Bouton", () => Process.Start("explorer.exe", "\"" + Sauvegarde.DossierDe(DonneesDe(vue)) + "\""));
+            dossier.VerticalAlignment = VerticalAlignment.Center;
+            dossier.IsEnabled = Directory.Exists(Sauvegarde.DossierDe(DonneesDe(vue)));
+            var cote = Bouton("Mettre de côté…", "Bouton", () => MettreDeCote(vue));
+            cote.VerticalAlignment = VerticalAlignment.Center;
+            cote.Margin = new Thickness(10, 0, 0, 0);
+            cote.IsEnabled = !Occupe && liste.Count > 0;
+            var tout = Bouton("Copier toute la progression vers…", "Bouton", () => CopierVers(vue, null));
+            tout.VerticalAlignment = VerticalAlignment.Center;
+            tout.Margin = new Thickness(10, 0, 0, 0);
+            tout.Background = new SolidColorBrush(Color.FromRgb(0x74, 0x29, 0xDB));
+            tout.IsEnabled = !Occupe && liste.Count > 0 && Autres(vue).Any();
+            var boutons = new StackPanel { Orientation = Orientation.Horizontal };
+            boutons.Children.Add(dossier);
+            boutons.Children.Add(cote);
+            boutons.Children.Add(tout);
+            DockPanel.SetDock(boutons, Dock.Right);
+            haut.Children.Add(boutons);
+            var titre = new StackPanel { Margin = new Thickness(0, 0, 20, 0) };
+            if (liste.Count == 0)
+            {
+                titre.Children.Add(T("Aucune sauvegarde", 17, "Texte", true));
+                titre.Children.Add(T(vue.Nom + " n'a pas encore de sauvegarde. Elles apparaissent ici dès que le jeu en écrit une.", 13, "Pale", false));
+            }
+            else
+            {
+                var d = liste[0];
+                titre.Children.Add(T("DERNIÈRE SAUVEGARDE", 11, "Pale", false));
+                titre.Children.Add(T(Mission(d), 19, "Texte", true));
+                titre.Children.Add(T(d.Place + " · " + Jour(d.Date), 13, "Pale", false));
+            }
+            haut.Children.Add(titre);
+
+            var l = E<StackPanel>("SauvListe");
+            l.Children.Clear();
+            l.Visibility = liste.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            ((FrameworkElement)l.Parent).Visibility = l.Visibility;
+            E<TextBlock>("SauvTitreListe").Visibility = l.Visibility;
+            foreach (var s in liste.OrderBy(x => x.Auto).ThenBy(x => x.Numero))
+            {
+                var g = new Grid { Margin = new Thickness(0, 11, 0, 11) };
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+                g.ColumnDefinitions.Add(new ColumnDefinition());
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var numero = new Border { Width = 36, Height = 36, Background = B("Creux"), BorderBrush = B("Trait2"), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left,
+                    Child = new TextBlock { Text = s.Auto ? "A" : (s.Numero + 1).ToString(), Foreground = B("Clair"), FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+                g.Children.Add(numero);
+                var nom = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                var ligne = new WrapPanel();
+                ligne.Children.Add(T(Mission(s), 15, s.Nom == "" ? "Pale" : "Texte", true));
+                if (s == liste[0]) ligne.Children.Add(Etiquette("la plus récente", "Ok"));
+                if (s.Auto) ligne.Children.Add(Etiquette("auto", "Clair"));
+                nom.Children.Add(ligne);
+                nom.Children.Add(T(s.Place, 12, "Pale", false));
+                Grid.SetColumn(nom, 1);
+                g.Children.Add(nom);
+                var droite = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                var quand = T(Jour(s.Date), 13, "Pale", false);
+                quand.VerticalAlignment = VerticalAlignment.Center;
+                quand.Margin = new Thickness(0, 0, 18, 0);
+                droite.Children.Add(quand);
+                var la = s;
+                var copier = Bouton("Copier vers…", "Bouton", () => CopierVers(vue, la));
+                copier.IsEnabled = !Occupe && Autres(vue).Any();
+                System.Windows.Automation.AutomationProperties.SetName(copier, "Copier " + s.Place + " vers une autre version");
+                droite.Children.Add(copier);
+                Grid.SetColumn(droite, 2);
+                g.Children.Add(droite);
+                System.Windows.Automation.AutomationProperties.SetName(g, s.Place + ", " + Mission(s) + ", " + Jour(s.Date));
+                l.Children.Add(new Border { Child = g, BorderBrush = B("Trait"), BorderThickness = new Thickness(0, l.Children.Count > 0 ? 1 : 0, 0, 0) });
+            }
+            ListeCopies(vue);
+        }
+
+        void ListeCopies(Version vue)
+        {
+            List<Copie> copies;
+            try { copies = Copie.Lister(DonneesDe(vue)); }
+            catch (IOException) { copies = new List<Copie>(); }
+            catch (UnauthorizedAccessException) { copies = new List<Copie>(); }
+            E<TextBlock>("SauvTitreCopies").Text = ("Copies de sécurité de " + vue.Nom).ToUpper(Francais);
+            var l = E<StackPanel>("SauvCopies");
+            l.Children.Clear();
+            if (copies.Count == 0)
+            {
+                Rangee(l, T("Pas encore de copie. La première sera faite au prochain clic sur Jouer avec " + vue.Nom + ", ou avec « Mettre de côté… ».", 13, "Pale", false), null, false);
+                return;
+            }
+            foreach (var c in copies)
+            {
+                var la = c;
+                var g = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 20, 0) };
+                var ligne = new WrapPanel();
+                ligne.Children.Add(T(c.Nom == "" ? "Copie sans nom" : c.Nom, 15, "Texte", true));
+                if (c.Type == Copie.Cote) ligne.Children.Add(Etiquette("mise de côté", "Clair"));
+                g.Children.Add(ligne);
+                string qui = c.Type == Copie.Auto ? "automatique" : c.Type == Copie.Cote ? "mise de côté par toi" : "faite par le lanceur";
+                Sauvegarde derniere = null;
+                try { derniere = Sauvegarde.LireDans(c.Saves).FirstOrDefault(); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+                g.Children.Add(T(Jour(c.Date) + " · " + qui + (derniere != null ? " · dernière sauvegarde dedans : " + Mission(derniere) : ""), 12, "Pale", false));
+                var b = Bouton("Restaurer…", "Bouton", () => RestaurerCopie(vue, la));
+                b.IsEnabled = !Occupe;
+                b.VerticalAlignment = VerticalAlignment.Center;
+                System.Windows.Automation.AutomationProperties.SetName(b, "Restaurer " + c.Nom);
+                Rangee(l, g, b, l.Children.Count > 0);
+            }
+        }
+
+        void MettreDeCote(Version vue)
+        {
+            jeuOuvert = Pc.JeuOuvert();
+            if (Occupe) { Tout(); Dire("Ferme le jeu d'abord : il pourrait écrire ses sauvegardes pendant la copie.", null); return; }
+            string nom = DemanderNom("Mettre de côté les sauvegardes de " + vue.Nom, "Donne-lui un nom pour la retrouver :", "Avant la mission du " + DateTime.Now.ToString("d MMMM", Francais));
+            if (nom == null) return;
+            var c = Copie.Creer(DonneesDe(vue), Copie.Cote, nom);
+            PageSauvegardes();
+            Dire(c == null ? vue.Nom + " n'a pas de sauvegarde à mettre de côté." : "Mis de côté : « " + nom + " ». Le jeu ne voit pas cette copie tant que tu ne la restaures pas.", null);
+        }
+
+        void RestaurerCopie(Version vue, Copie c)
+        {
+            jeuOuvert = Pc.JeuOuvert();
+            if (Occupe) { Tout(); Dire("Ferme le jeu d'abord : il pourrait réécrire ses sauvegardes pendant la restauration.", null); return; }
+            if (MessageBox.Show(w, "Remettre les sauvegardes de " + vue.Nom + " comme dans « " + c.Nom + " » (" + Jour(c.Date) + ") ?\n\n"
+                + "Les sauvegardes actuelles de " + vue.Nom + " sont d'abord mises de côté dans « Avant la restauration » : tu pourras revenir en arrière.\n"
+                + "Les réglages du jeu ne changent pas.", "Moutier69", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            Copie.Restaurer(DonneesDe(vue), c, "Avant la restauration de « " + c.Nom + " »");
+            PageSauvegardes();
+            Dire("Sauvegardes de " + vue.Nom + " restaurées comme dans « " + c.Nom + " ». L'état d'avant est en haut des copies de sécurité.", null);
+        }
+
+        /// Les versions vers lesquelles on peut copier : celles qui ont un autre dossier de sauvegardes.
+        IEnumerable<Version> Autres(Version de)
+        {
+            string d = Path.GetFullPath(DonneesDe(de)).TrimEnd('\\');
+            return versions.Where(x => !string.Equals(Path.GetFullPath(DonneesDe(x)).TrimEnd('\\'), d, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// Copie un emplacement (ou toute la progression si `s` est null) de `de` vers une version choisie dans une petite fenetre.
+        void CopierVers(Version de, Sauvegarde s)
+        {
+            jeuOuvert = Pc.JeuOuvert();
+            if (Occupe) { Tout(); Dire("Ferme le jeu d'abord : il pourrait écrire ses sauvegardes pendant la copie.", null); return; }
+            var cibles = Autres(de).ToList();
+            if (cibles.Count == 0) return;
+            var source = Sauvegarde.Lire(DonneesDe(de));
+            var montree = s ?? source.FirstOrDefault();
+            if (montree == null) { Dire(de.Nom + " n'a pas de sauvegarde à copier.", null); return; }
+            Version vers = cibles.FirstOrDefault(x => x == v) ?? cibles[0];
+
+            var f = new Window { Title = "Moutier69", Owner = w, Width = 600, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Background = (Brush)w.Background, Foreground = B("Texte"), FontFamily = w.FontFamily, FontSize = 14, ShowInTaskbar = false };
+            var p = new StackPanel { Margin = new Thickness(22, 18, 22, 18) };
+            p.Children.Add(T(s == null ? "Copier toute la progression de " + de.Nom : "Copier " + Mission(s) + " de " + de.Nom, 17, "Texte", true));
+            var q = T("Vers quelle version ?", 13, "Pale", false);
+            q.Margin = new Thickness(0, 14, 0, 6);
+            p.Children.Add(q);
+            var choixVersion = new ContentControl { Focusable = false };
+            p.Children.Add(choixVersion);
+            var explication = T("", 13, "Pale", false);
+            explication.Margin = new Thickness(0, 14, 0, 6);
+            p.Children.Add(explication);
+            var comparaison = new Grid();
+            comparaison.ColumnDefinitions.Add(new ColumnDefinition());
+            comparaison.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) });
+            comparaison.ColumnDefinitions.Add(new ColumnDefinition());
+            p.Children.Add(comparaison);
+            var alerte = T("", 13, "Alerte", false);
+            alerte.Margin = new Thickness(0, 10, 0, 0);
+            p.Children.Add(alerte);
+            var sur = T("", 13, "Ok", false);
+            sur.Margin = new Thickness(0, 10, 0, 0);
+            p.Children.Add(sur);
+            var bas = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) };
+            var non = Bouton("Annuler", "Bouton", () => f.DialogResult = false);
+            non.IsCancel = true;
+            var oui = Bouton("Copier", "Bouton", () => f.DialogResult = true);
+            oui.Background = new SolidColorBrush(Color.FromRgb(0x74, 0x29, 0xDB));
+            oui.Margin = new Thickness(10, 0, 0, 0);
+            bas.Children.Add(non);
+            bas.Children.Add(oui);
+            p.Children.Add(bas);
+            f.Content = p;
+
+            Func<string, string, string, Border> carte = (haut, milieu, dessous) =>
+            {
+                var c = new StackPanel();
+                c.Children.Add(T(haut, 12, "Pale", false));
+                c.Children.Add(T(milieu, 15, "Texte", true));
+                if (dessous != "") c.Children.Add(T(dessous, 12, "Pale", false));
+                return new Border { Child = c, Background = B("Creux"), BorderBrush = B("Trait"), BorderThickness = new Thickness(1), Padding = new Thickness(12, 9, 12, 10) };
+            };
+            Action dessiner = null;
+            dessiner = () =>
+            {
+                RadioButton coche;
+                choixVersion.Content = Segments(cibles.Select(x => new KeyValuePair<string, string>(x.Nom, x.Nom)), vers.Nom, "Version qui reçoit", nom => { vers = cibles.First(x => x.Nom == nom); dessiner(); }, out coche);
+                var la = Sauvegarde.Lire(DonneesDe(vers));
+                Sauvegarde remplacee = s == null ? la.FirstOrDefault() : la.FirstOrDefault(x => x.Numero == s.Numero);
+                explication.Text = s == null
+                    ? "Toutes les sauvegardes de " + de.Nom + " remplacent celles de " + vers.Nom + " (" + la.Count + " emplacement" + (la.Count > 1 ? "s" : "") + "). Les plus récentes de chaque côté :"
+                    : "Seul cet emplacement change dans " + vers.Nom + ". Ses autres sauvegardes restent.";
+                comparaison.Children.Clear();
+                var g = carte(de.Nom + " · " + montree.Place, Mission(montree), Jour(montree.Date));
+                var fleche = T("→", 18, "Clair", true);
+                fleche.HorizontalAlignment = HorizontalAlignment.Center;
+                fleche.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetColumn(fleche, 1);
+                var d = remplacee == null ? carte(vers.Nom + " · " + montree.Place, "Emplacement vide", "")
+                    : carte(vers.Nom + " · " + remplacee.Place, Mission(remplacee) + " sera remplacée", Jour(remplacee.Date));
+                if (remplacee != null) d.BorderBrush = B("Alerte");
+                Grid.SetColumn(d, 2);
+                comparaison.Children.Add(g);
+                comparaison.Children.Add(fleche);
+                comparaison.Children.Add(d);
+                alerte.Text = remplacee != null && remplacee.Date > montree.Date ? "Attention : ce qui sera remplacé dans " + vers.Nom + " est plus récent que ce que tu copies." : "";
+                alerte.Visibility = alerte.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+                sur.Text = "✓ Une copie de sécurité de " + vers.Nom + " est faite avant : tu pourras revenir en arrière. " + de.Nom + " n'est pas modifiée.";
+                System.Windows.Automation.AutomationProperties.SetName(oui, "Copier vers " + vers.Nom);
+            };
+            dessiner();
+            if (f.ShowDialog() != true) return;
+            jeuOuvert = Pc.JeuOuvert();
+            if (Occupe) { Tout(); Dire("Le jeu s'est ouvert entre-temps : rien n'a été copié.", null); return; }
+            Copie.CopierVers(DonneesDe(de), DonneesDe(vers), s, "Avant la copie depuis " + de.Nom);
+            sauvVue = vers.Nom;
+            PageSauvegardes();
+            Dire((s == null ? "Toute la progression de " + de.Nom : Mission(s)) + " copiée dans " + vers.Nom + ". L'état d'avant de " + vers.Nom + " est en haut de ses copies de sécurité.", null);
+        }
+
+        /// Une petite fenetre qui demande un nom ; null si on annule.
+        string DemanderNom(string titre, string question, string propose)
+        {
+            var f = new Window { Title = "Moutier69", Owner = w, Width = 480, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Background = (Brush)w.Background, Foreground = B("Texte"), FontFamily = w.FontFamily, FontSize = 14, ShowInTaskbar = false };
+            var p = new StackPanel { Margin = new Thickness(22, 18, 22, 18) };
+            p.Children.Add(T(titre, 17, "Texte", true));
+            var q = T(question, 13, "Pale", false);
+            q.Margin = new Thickness(0, 12, 0, 6);
+            p.Children.Add(q);
+            var champ = new TextBox { Text = propose, MaxLength = 80, Padding = new Thickness(8, 6, 8, 6), Background = B("Creux"), Foreground = B("Texte"), BorderBrush = B("Trait2"), CaretBrush = B("Clair") };
+            System.Windows.Automation.AutomationProperties.SetName(champ, "Nom de la copie");
+            p.Children.Add(champ);
+            var bas = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
+            var non = Bouton("Annuler", "Bouton", () => f.DialogResult = false);
+            non.IsCancel = true;
+            var oui = Bouton("Mettre de côté", "Bouton", () => { if (champ.Text.Trim() != "") f.DialogResult = true; });
+            oui.IsDefault = true;
+            oui.Background = new SolidColorBrush(Color.FromRgb(0x74, 0x29, 0xDB));
+            oui.Margin = new Thickness(10, 0, 0, 0);
+            bas.Children.Add(non);
+            bas.Children.Add(oui);
+            p.Children.Add(bas);
+            f.Content = p;
+            f.Loaded += delegate { champ.Focus(); champ.SelectAll(); };
+            return f.ShowDialog() == true ? champ.Text.Trim() : null;
+        }
+
+        static string Mission(Sauvegarde s) { return s.Nom == "" ? "Nom illisible" : "« " + s.Nom + " »"; }
+
+        Border Etiquette(string texte, string couleur)
+        {
+            return new Border { Background = B("Plaque"), Padding = new Thickness(7, 1, 7, 2), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = texte, FontSize = 11, Foreground = B(couleur) } };
+        }
+
+        void PageRapport()
+        {
+            E<TextBlock>("SousRapport").Text = choisie == null ? "Joue d'abord une partie : le rapport se fait à partir de son journal."
+                : "Un fichier à donner à la personne qui suit les tests. Il reste sur ton PC : rien n'est envoyé.";
+            E<StackPanel>("CorpsRapport").Visibility = choisie == null ? Visibility.Collapsed : Visibility.Visible;
+            if (choisie == null) return;
+            var ou = E<StackPanel>("RapportChoix");
+            ou.Children.Clear();
+            var quelle = new StackPanel();
+            quelle.Children.Add(T("Partie", 15, "Texte", true));
+            quelle.Children.Add(T(choisie.Nom + " · " + choisie.V.Nom + " · " + Jour(choisie.Debut), 13, "Pale", false));
+            Rangee(ou, quelle, Bouton("Choisir une autre partie", "Bouton", () => { E<RadioButton>("NavTests").IsChecked = true; }), false);
+            var q = T("Comment ça s'est passé ?", 15, "Texte", true);
+            q.VerticalAlignment = VerticalAlignment.Center;
+            RadioButton coche;
+            Rangee(ou, q, Segments(new[] { "Tout va bien", "À-coups", "FPS bas", "Image abîmée", "Plantage", "Ne démarre pas", "Autre" }.Select(x => new KeyValuePair<string, string>(x, x)), avis, "Avis", x => { avis = x; ApercuRapport(); }, out coche), true);
+            ApercuRapport();
+        }
+
+        string Resume() { return Rapport.Resume(choisie, avis, E<TextBox>("RapportMot").Text, Jeu); }
+
+        void ApercuRapport()
+        {
+            if (choisie == null) return;
+            E<TextBlock>("RapportTexte").Text = Resume().Trim();
+            E<TextBlock>("RapportContenu").Text = "Le fichier contient ce texte" + (choisie.Plantage != "" ? ", les journaux de la partie et le détail du plantage." : " et les journaux de la partie.") + " Ton nom Windows, le nom du PC et tes dossiers en sont enlevés.";
+            E<Button>("RapportCreer").IsEnabled = !EnCours(choisie);
+        }
+
+        void CreerRapport()
+        {
+            string zip = Rapport.Creer(choisie, Resume(), Jeu, Path.Combine(dossier, "rapports"));
+            Dire("Rapport créé : " + Path.GetFileName(zip) + " (" + Math.Max(1, new FileInfo(zip).Length / 1024) + " Ko).", zip);
+        }
+
+        // ---- Warm-up ----
+
+        void Barre() { E<System.Windows.Shapes.Rectangle>("WarmPlein").Width = Math.Max(0, E<Grid>("WarmBarre").ActualWidth * part); }
+
+        void OptionWarm(string nom, string aide, string cle, string sinon, string valeurs)
+        {
+            var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 20, 0) };
+            t.Children.Add(T(nom, 15, "Texte", true));
+            t.Children.Add(T(aide, 13, "Pale", false));
+            RadioButton coche;
+            var paires = valeurs.Split('|').Select(x => x.Split('=')).Select(x => new KeyValuePair<string, string>(x[0], x[1]));
+            Rangee(E<StackPanel>("WarmOptions"), t, Segments(paires, choix.Lire(cle, sinon), nom, x => choix.Mettre(cle, x), out coche), true);
+        }
+
+        void PageWarm()
+        {
+            E<StackPanel>("WarmOptions").IsEnabled = warm == null;
+            var b = E<Button>("WarmBouton");
+            b.Content = warm != null ? "Arrêter" : "Démarrer";
+            b.IsEnabled = warm != null || v.Warmup && !Occupe && v.Manque() == null && File.Exists(Jeu);
+            if (warm != null) return;
+            E<TextBlock>("WarmTitre").Text = v.Nom;
+            string fait = choix.Lire("warmup-" + v.Nom, "");
+            E<TextBlock>("WarmTexte").Text = !v.Warmup ? "Cette version n'a pas de warm-up : elle prépare ses shaders en jouant."
+                : jeuOuvert != null ? "Ferme le jeu avant de démarrer." : fait != "" ? "Dernier warm-up terminé le " + fait + "." : "Prêt à démarrer.";
+            part = 0;
+            Barre();
+            E<TextBlock>("WarmChiffre").Text = "";
+        }
+
+        void BoutonWarm()
+        {
+            if (warm != null) { arretVoulu = true; warm.Arreter(); return; }
+            jeuOuvert = Pc.JeuOuvert();
+            if (Occupe) { Tout(); return; }
+            arretVoulu = false;
+            warmVersion = v;
+            warm = Lancement.WarmUp(v, choix, Jeu);
+            E<TextBlock>("WarmTexte").Text = "Recherche des shaders du jeu…";
+            Tout();
+        }
+
+        void SuivreWarm()
+        {
+            // Vu avant de lire : sinon sa derniere ligne pourrait manquer.
+            bool fini = warm.Fini;
+            var lignes = Lancement.Fin(warm.Sortie, 8192);
+            var m = Regex.Match(lignes.LastOrDefault(l => l.StartsWith("PROGRESS ")) ?? "", @"^PROGRESS (\d+)/(\d+)");
+            if (m.Success && m.Groups[2].Value != "0")
+            {
+                double fait = double.Parse(m.Groups[1].Value), total = double.Parse(m.Groups[2].Value);
+                part = Math.Min(1, fait / total);
+                Barre();
+                E<TextBlock>("WarmTexte").Text = "Préparation des shaders…";
+                E<TextBlock>("WarmChiffre").Text = string.Format("{0:0} % · {1:N0} shaders sur {2:N0} · {3} min", Math.Floor(part * 100), fait, total, (int)(DateTime.Now - warm.Debut).TotalMinutes);
+            }
+            if (!fini) return;
+            var w0 = warm;
+            warm = null;
+            string fin = lignes.LastOrDefault(l => l.StartsWith("prepared "));
+            bool bon = w0.Code == 0 && fin != null;
+            if (bon)
+            {
+                choix.Mettre("warmup-" + warmVersion.Nom, DateTime.Now.ToString("dd/MM/yyyy à HH:mm"));
+                var n = Regex.Match(fin, @"(\d+)/(\d+) shaders \((\d+) cached, (\d+) newly");
+                Dire("Warm-up de " + warmVersion.Nom + " terminé en " + (int)(DateTime.Now - w0.Debut).TotalMinutes + " min" + (n.Success ? " : " + n.Groups[1].Value + " shaders prêts, dont " + n.Groups[4].Value + " nouveaux." : "."), w0.Sortie);
+            }
+            else if (arretVoulu) Dire("Warm-up arrêté. Ce qui est déjà préparé est gardé.", null);
+            else Dire("Le warm-up s'est arrêté" + Erreur(w0), w0.Journal);
+            w0.Dispose();
+            Tout();
+            if (bon && choix.Lire("enchainer", "non") == "oui" && warmVersion == v) Jouer();
+        }
+
+        [STAThread]
+        static void Main(string[] args)
+        {
+            bool seul;
+            int ancien;
+            if (args.Length == 2 && args[0] == "--apres-maj" && int.TryParse(args[1], out ancien))
+                try { using (var p = Process.GetProcessById(ancien)) p.WaitForExit(20000); } catch (ArgumentException) { }
+            // Un seul par dossier : un launcher copie ailleurs a ses propres choix.
+            using (new System.Threading.Mutex(true, "Moutier69-launcher-" + AppDomain.CurrentDomain.BaseDirectory.ToLowerInvariant().GetHashCode().ToString("x8"), out seul))
+            {
+                if (!seul) { MessageBox.Show("Le launcher est déjà ouvert.", "Moutier69"); return; }
+                try { new Application().Run(new Launcher().w); }
+                catch (Exception e) { MessageBox.Show("Le launcher ne peut pas démarrer :\n" + e.Message, "Moutier69", MessageBoxButton.OK, MessageBoxImage.Error); }
+            }
+        }
+    }
+}

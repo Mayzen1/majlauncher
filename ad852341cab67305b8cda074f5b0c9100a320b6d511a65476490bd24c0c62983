@@ -1,0 +1,51 @@
+From 49aff7040fb301b0f0c95242487160433c203800 Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Mon, 7 Dec 2026 14:12:28 +0100
+Subject: [PATCH 4/4] Larp5: SHVI_HOME moves the shvi folder out of the game
+ folder (mods-folder start)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/core/core_main.cpp | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/src/core/core_main.cpp b/src/core/core_main.cpp
+index 69ff84d..eb802cc 100644
+--- a/src/core/core_main.cpp
++++ b/src/core/core_main.cpp
+@@ -909,6 +909,9 @@ std::wstring TitleExePath() {
+ 
+ // The exe path must outlive the start: hosted Start keeps a copy, but keep ours too.
+ std::wstring g_exePath;
++// Local edit (Larp5): SHVI_HOME=<folder> puts <folder>\shvi\ in place of <game folder>\shvi\ (the game
++// folder stays untouched); only the shvi folder moves, the title file is still read from the game folder.
++std::wstring g_homePath;
+ 
+ DWORD WINAPI Waiter(void*) {
+     g_exePath = TitleExePath();
+@@ -928,6 +931,13 @@ DWORD WINAPI Waiter(void*) {
+         ReleaseSRWLockShared(&g_lock);
+         if (!found) continue;
+         Unregister();
++        g_homePath = g_exePath;
++        {
++            wchar_t home[MAX_PATH * 2];
++            DWORD hn = GetEnvironmentVariableW(L"SHVI_HOME", home, static_cast<DWORD>(std::size(home)));
++            if (hn > 0 && hn < std::size(home))
++                g_homePath = std::wstring(home, hn) + L"\\" + g_exePath.substr(g_exePath.find_last_of(L"\\/") + 1);
++        }
+         // larp binds the title's import slots right after mapping it; start once they are bound
+         // (the patch's moment), or after 60 s regardless.
+         if (title.slotRva) {
+@@ -936,7 +946,7 @@ DWORD WINAPI Waiter(void*) {
+         }
+         return static_cast<DWORD>(StartOnce(
+             [](const void* p) {
+-                return Start(HostInfoFromTitle(static_cast<HMODULE>(const_cast<void*>(p)), g_exePath), StartKind::Hosted);
++                return Start(HostInfoFromTitle(static_cast<HMODULE>(const_cast<void*>(p)), g_homePath), StartKind::Hosted);
+             },
+             found));
+     }
+-- 
+2.53.0.windows.1
+
