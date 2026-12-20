@@ -1,0 +1,36 @@
+{
+ "nom": "LarpCity 1.3.1 AMD",
+ "depot": "https://github.com/larpcity/larp",
+ "commit": "87f901788e88df0760a3dc486fed022a2755e2e5",
+ "options": [
+  "-Qstrip_debug"
+ ],
+ "variantes": true,
+ "attendus": 174,
+ "marque": "prepare-87f9017.ok",
+ "fsr": {
+  "depot": "https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/7539ae8b6568ad29ed78a753404351daf3b5cca7/Kits/FidelityFX",
+  "fichiers": [
+   {
+    "nom": "amd_fidelityfx_loader_dx12.dll",
+    "chemin": "signedbin/amd_fidelityfx_loader_dx12.dll",
+    "sha256": "E2191D3C0828BE45EB8AFFD4E3EC0378F2293ADC345B772A7170EDCF3B021ECB"
+   },
+   {
+    "nom": "amd_fidelityfx_upscaler_dx12.dll",
+    "chemin": "signedbin/amd_fidelityfx_upscaler_dx12.dll",
+    "sha256": "AAD4FCCCCB29084A655F9A4F9F613BD22C8C03FB4A0F8840148CC6543B4CCACE"
+   },
+   {
+    "nom": "amd_fidelityfx_framegeneration_dx12.dll",
+    "chemin": "signedbin/amd_fidelityfx_framegeneration_dx12.dll",
+    "sha256": "E6843252F58B0341A0D80F6A20BC0D840643EE95BC48C22CAC08745344577BB6"
+   },
+   {
+    "nom": "LICENSE-FidelityFX.md",
+    "chemin": "docs/license.md",
+    "sha256": "32357259B965D6A8001E9E508BA60EDA6034027C5923A7D226FFBAFF813C2BFB"
+   }
+  ]
+ }
+}

@@ -1,0 +1,167 @@
+From 5e806a132bc42ce8db97c58378bc2ba146328e6e Mon Sep 17 00:00:00 2001
+From: Moutier69 <moutier69@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 12:40:41 +0100
+Subject: [PATCH 1/6] Larp17: no updates, no downloads, no NVIDIA profile
+ writes, no MFG Unlocker
+
+---
+ crates/larp-gpu/src/host.rs                        |  4 ++--
+ crates/larp-gpu/src/nvprofile.rs                   |  5 +++++
+ crates/larp-gpu/src/streamline.rs                  |  7 +++++++
+ launcher/src-tauri/src/platform/mod.rs             |  5 +++--
+ launcher/src-tauri/src/platform/windows/checks.rs  |  5 +++++
+ launcher/src-tauri/src/platform/windows/profile.rs | 10 ++++++++++
+ launcher/src-tauri/src/runtimes.rs                 |  4 ++++
+ launcher/src-tauri/src/updater.rs                  |  4 ++++
+ 8 files changed, 40 insertions(+), 4 deletions(-)
+
+diff --git a/crates/larp-gpu/src/host.rs b/crates/larp-gpu/src/host.rs
+index 9b57c63..c3540af 100644
+--- a/crates/larp-gpu/src/host.rs
++++ b/crates/larp-gpu/src/host.rs
+@@ -2778,12 +2778,12 @@ fn checked_device(
+         static PREPARE: std::sync::Once = std::sync::Once::new();
+         PREPARE.call_once(|| {
+             if usage == HostUse::Gameplay {
+-                crate::streamline::load_mfg_unlocker();
++                // Larp17: no MFG Unlocker.
+                 crate::streamline::load_dlss_int8();
+             }
+             #[cfg(feature = "aftermath")]
+             crate::aftermath::enable();
+-            crate::nvprofile::apply();
++            // Larp17: the NVIDIA driver profile is the user's; nothing written.
+         });
+     }
+     // SAFETY: a hardware adapter and feature buffers of the indicated sizes.
+diff --git a/crates/larp-gpu/src/nvprofile.rs b/crates/larp-gpu/src/nvprofile.rs
+index 1f5b7f3..cb052c4 100644
+--- a/crates/larp-gpu/src/nvprofile.rs
++++ b/crates/larp-gpu/src/nvprofile.rs
+@@ -406,6 +406,11 @@ pub(crate) fn apply() {
+ /// write needs administrator rights, 3 nothing to do here (no NVIDIA
+ /// driver settings).
+ pub fn command() -> i32 {
++    // Larp17: never writes the driver profile.
++    if true {
++        println!("NVIDIA driver profile: disabled in this build (Larp17)");
++        return 3;
++    }
+     let path = std::env::current_exe().map_or_else(|_| "this program".to_owned(), |p| p.display().to_string());
+     match ensure() {
+         Outcome::NotHere(why) => {
+diff --git a/crates/larp-gpu/src/streamline.rs b/crates/larp-gpu/src/streamline.rs
+index 7a86f3b..4f915d4 100644
+--- a/crates/larp-gpu/src/streamline.rs
++++ b/crates/larp-gpu/src/streamline.rs
+@@ -421,6 +421,13 @@ pub(crate) fn init(device: &ID3D12Device) {
+ pub(crate) fn load_mfg_unlocker() {
+     static LOAD: std::sync::Once = std::sync::Once::new();
+     LOAD.call_once(|| {
++        // Larp17: MFG Unlocker is never loaded.
++        if std::env::var_os("LARP_MFG_UNLOCKER").is_some() {
++            tracing::info!("MFG Unlocker: disabled in this build (Larp17)");
++        }
++        #[allow(clippy::needless_return)]
++        return;
++        #[allow(unreachable_code)]
+         let Some(path) = std::env::var_os("LARP_MFG_UNLOCKER").filter(|p| !p.is_empty()) else { return };
+         if dlss_int8_wanted() && dlss_int8_fg() {
+             tracing::info!(
+diff --git a/launcher/src-tauri/src/platform/mod.rs b/launcher/src-tauri/src/platform/mod.rs
+index d46cd59..d30a5a2 100644
+--- a/launcher/src-tauri/src/platform/mod.rs
++++ b/launcher/src-tauri/src/platform/mod.rs
+@@ -22,12 +22,13 @@ use tauri::{State, async_runtime};
+ 
+ /// The Linux shell owns the guest lifecycle, paths and preparation output.
+ pub(crate) const WRAPPED: bool = cfg!(target_os = "linux");
+-pub(crate) const UPDATES: bool = cfg!(windows);
++// Larp17: no update checks or installs, on any system.
++pub(crate) const UPDATES: bool = false;
+ pub(crate) fn authorize_update() -> Reply<()> {
+     if UPDATES {
+         Ok(())
+     } else {
+-        Err("Use the manual Linux release archive".into())
++        Err("Mises à jour désactivées dans cette version (Larp17)".into())
+     }
+ }
+ pub(crate) fn runtime_allowed(id: &str) -> bool {
+diff --git a/launcher/src-tauri/src/platform/windows/checks.rs b/launcher/src-tauri/src/platform/windows/checks.rs
+index ffed32f..7e2ac1c 100644
+--- a/launcher/src-tauri/src/platform/windows/checks.rs
++++ b/launcher/src-tauri/src/platform/windows/checks.rs
+@@ -210,6 +210,11 @@ pub(crate) fn check_driver(facts: &Facts) -> Option<Check> {
+ }
+ 
+ pub(crate) fn check_nvprofile(facts: &Facts, exe: &Path, root: &Path) -> Option<Check> {
++    // Larp17: not checked (the check runs `vodka.exe nvprofile`, which may write the driver profile).
++    if true {
++        let _ = (facts, exe, root);
++        return None;
++    }
+     if facts.vendor != 0x10de {
+         return None;
+     }
+diff --git a/launcher/src-tauri/src/platform/windows/profile.rs b/launcher/src-tauri/src/platform/windows/profile.rs
+index 2798fa4..79acbc3 100644
+--- a/launcher/src-tauri/src/platform/windows/profile.rs
++++ b/launcher/src-tauri/src/platform/windows/profile.rs
+@@ -18,6 +18,11 @@ pub(crate) fn ps_single_quote(text: &str) -> String {
+ /// A declined UAC prompt exits 1223 (ERROR_CANCELLED), not `exit $null` (0).
+ #[cfg(windows)]
+ pub(crate) fn run_nvprofile_elevated(exe: &Path, root: &Path) -> bool {
++    // Larp17: NVIDIA driver settings are the user's; never written from here.
++    if true {
++        let _ = (exe, root);
++        return false;
++    }
+     let script = format!(
+         "try {{ $p = Start-Process -FilePath {} -ArgumentList 'nvprofile' -WorkingDirectory {} -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ErrorAction Stop }} catch {{ exit 1223 }}; if (-not $p) {{ exit 1223 }}; exit $p.ExitCode",
+         ps_single_quote(&exe.to_string_lossy()),
+@@ -49,6 +54,11 @@ pub(crate) fn nvprofile_probe(gpu: Option<&str>, exe: &Path, root: &Path) -> Opt
+ /// `vodka.exe` before launching Play; prompts UAC once only when exit code 2
+ /// indicates the profile needs administrator privileges to be created/updated.
+ pub(crate) fn ensure_nvprofile(exe: &Path, root: &Path, output: &mut Output) {
++    // Larp17: nothing asked or written at launch.
++    if true {
++        let _ = (exe, root, output);
++        return;
++    }
+     let Some(mut probe) = nvprofile_probe(crate::hardware::detect().gpu.as_deref(), exe, root)
+     else {
+         return;
+diff --git a/launcher/src-tauri/src/runtimes.rs b/launcher/src-tauri/src/runtimes.rs
+index 73ad9d5..0aee841 100644
+--- a/launcher/src-tauri/src/runtimes.rs
++++ b/launcher/src-tauri/src/runtimes.rs
+@@ -893,6 +893,10 @@ fn bulk_packages() -> impl Iterator<Item = &'static Package> {
+ }
+ 
+ pub fn install(app: &AppHandle, root: &Path, id: Option<&str>, batch: &InstallBatch) -> Result<()> {
++    // Larp17: the launcher downloads nothing; runtimes are put in place by hand.
++    let _ = (app, root, id);
++    bail!("Téléchargements désactivés dans cette version (Larp17)");
++    #[allow(unreachable_code)]
+     let automatic = batch.automatic;
+     batch.remaining()?;
+     let client = Client::builder()
+diff --git a/launcher/src-tauri/src/updater.rs b/launcher/src-tauri/src/updater.rs
+index 66d8858..5ab2a01 100644
+--- a/launcher/src-tauri/src/updater.rs
++++ b/launcher/src-tauri/src/updater.rs
+@@ -320,6 +320,10 @@ fn allowed_redirect(previous: &[Url], next: &Url) -> bool {
+ }
+ 
+ fn http_client(timeout: Duration) -> Result<Client> {
++    // Larp17: no update traffic at all.
++    if !crate::platform::UPDATES {
++        anyhow::bail!("Mises à jour désactivées dans cette version (Larp17)");
++    }
+     Client::builder()
+         .https_only(true)
+         .referer(false)
+-- 
+2.53.0.windows.1
+

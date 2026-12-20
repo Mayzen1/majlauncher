@@ -1,0 +1,176 @@
+// Copies de securite des sauvegardes d'une version. C# 5 : compile avec le csc.exe fourni avec Windows.
+// Une copie = un dossier <home>\copies\<date>-<type>\ avec "saves\" (tout le dossier saves du jeu) et "copie.json".
+// Rien n'est supprime pour de bon : seules les vieilles copies automatiques partent a la corbeille.
+// Le settings.ini du jeu (a cote de saves) n'est jamais copie ni remplace.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Web.Script.Serialization;
+
+namespace Moutier69
+{
+    class Copie
+    {
+        /// "auto" : avant une partie ; "cote" : mise de cote par le joueur ; "securite" : faite avant une restauration ou une copie.
+        public string Type, Nom, Empreinte, Dossier;
+        public DateTime Date;
+        public string Saves { get { return Path.Combine(Dossier, "saves"); } }
+
+        public const string Auto = "auto", Cote = "cote", Securite = "securite";
+        const int GarderAuto = 10, GarderSecurite = 20;
+
+        /// <home>\copies, pour le dossier de donnees <home>\data. Noms courts : les chemins des sauvegardes sont deja longs (limite de 260).
+        public static string Racine(string donnees) { return Path.Combine(Path.GetDirectoryName(Path.GetFullPath(donnees).TrimEnd('\\')), "copies"); }
+
+        public static List<Copie> Lister(string donnees)
+        {
+            var liste = new List<Copie>();
+            string r = Racine(donnees);
+            if (!Directory.Exists(r)) return liste;
+            foreach (string d in Directory.GetDirectories(r))
+            {
+                string f = Path.Combine(d, "copie.json");
+                if (!File.Exists(f) || !Directory.Exists(Path.Combine(d, "saves"))) continue;
+                try
+                {
+                    var j = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(f, Encoding.UTF8));
+                    var c = new Copie { Dossier = d, Type = Json.Texte(j, "type"), Nom = Json.Texte(j, "nom"), Empreinte = Json.Texte(j, "empreinte") };
+                    DateTime t;
+                    c.Date = DateTime.TryParse(Json.Texte(j, "date"), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out t) ? t.ToLocalTime() : Directory.GetCreationTime(d);
+                    liste.Add(c);
+                }
+                catch (ArgumentException) { }
+                catch (InvalidOperationException) { }
+                catch (IOException) { }
+            }
+            return liste.OrderByDescending(x => x.Date).ToList();
+        }
+
+        /// Copie le dossier saves de `donnees`. Rend null s'il n'y a rien a copier, ou si c'est une copie automatique
+        /// et que les sauvegardes n'ont pas change depuis la derniere copie.
+        public static Copie Creer(string donnees, string type, string nom)
+        {
+            string saves = Sauvegarde.DossierDe(donnees);
+            if (!Directory.Exists(saves) || !Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories).Any()) return null;
+            string empreinte = EmpreinteDe(saves);
+            var avant = Lister(donnees);
+            if (type == Auto && avant.Count > 0 && avant[0].Empreinte == empreinte) return null;
+
+            string r = Racine(donnees);
+            Directory.CreateDirectory(r);
+            var date = DateTime.Now;
+            string d = Path.Combine(r, date.ToString("yyMMdd-HHmmss") + "-" + type[0]);
+            for (int i = 2; Directory.Exists(d); i++) d = Path.Combine(r, date.ToString("yyMMdd-HHmmss") + "-" + type[0] + i);
+            string tmp = d + ".en-cours";
+            if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+            CopierDossier(saves, Path.Combine(tmp, "saves"));
+            if (EmpreinteDe(Path.Combine(tmp, "saves")) != empreinte)
+            {
+                Directory.Delete(tmp, true);
+                throw new IOException("la copie ne correspond pas aux sauvegardes (le jeu écrivait peut-être en même temps).");
+            }
+            var j = new Dictionary<string, object> { { "type", type }, { "nom", nom }, { "date", date.ToUniversalTime().ToString("o") }, { "empreinte", empreinte } };
+            File.WriteAllText(Path.Combine(tmp, "copie.json"), new JavaScriptSerializer().Serialize(j), Encoding.UTF8);
+            Directory.Move(tmp, d);
+            Menage(donnees);
+            return new Copie { Dossier = d, Type = type, Nom = nom, Date = date, Empreinte = empreinte };
+        }
+
+        /// Remet les sauvegardes de `c` a la place de celles de `donnees`, apres avoir garde l'etat actuel.
+        /// Rend la copie de securite faite avant (ou null s'il n'y avait rien).
+        public static Copie Restaurer(string donnees, Copie c, string pourquoi)
+        {
+            string attendue = EmpreinteDe(c.Saves);
+            if (c.Empreinte != "" && attendue != c.Empreinte) throw new IOException("cette copie a été modifiée ou abîmée depuis sa création. Rien n'a été remplacé.");
+            return Remplacer(donnees, Sauvegarde.DossierDe(donnees), c.Saves, attendue, pourquoi, null);
+        }
+
+        /// Copie les sauvegardes de la version `de` dans la version `vers` : toutes (emplacement null),
+        /// ou un seul emplacement, qui prend la place du meme numero dans `vers`. L'etat d'avant de `vers` est garde.
+        public static Copie CopierVers(string de, string vers, Sauvegarde emplacement, string pourquoi)
+        {
+            string sDe = Sauvegarde.DossierDe(de), sVers = Sauvegarde.DossierDe(vers);
+            if (string.Equals(Path.GetFullPath(sDe).TrimEnd('\\'), Path.GetFullPath(sVers).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                throw new IOException("c'est la même version.");
+            if (emplacement == null)
+            {
+                if (!Directory.Exists(sDe) || !Directory.EnumerateFiles(sDe, "*", SearchOption.AllDirectories).Any()) throw new IOException("il n'y a pas de sauvegarde à copier.");
+                return Remplacer(vers, sVers, sDe, EmpreinteDe(sDe), pourquoi, null);
+            }
+            string racine = Path.GetFullPath(sDe).TrimEnd('\\') + "\\", dossier = Path.GetFullPath(emplacement.Dossier);
+            if (!dossier.StartsWith(racine, StringComparison.OrdinalIgnoreCase)) throw new IOException("cet emplacement n'est pas dans les sauvegardes de la version choisie.");
+            string cible = Path.Combine(sVers, dossier.Substring(racine.Length));
+            // Le meme numero sous un autre nom de dossier (ne devrait pas arriver : le nom suit le numero) est retire aussi.
+            string prefixe = Path.GetFileName(dossier).Split('~')[0] + "~";
+            return Remplacer(vers, cible, dossier, EmpreinteDe(dossier), pourquoi, () =>
+            {
+                string parent = Path.GetDirectoryName(cible);
+                foreach (string autre in Directory.GetDirectories(parent, prefixe + "*"))
+                    if (!string.Equals(autre, cible, StringComparison.OrdinalIgnoreCase)) Directory.Delete(autre, true);
+            });
+        }
+
+        /// Met une copie verifiee de `source` a la place du dossier `cible` (dans les sauvegardes de `donnees`).
+        /// Ordre : copie vers un dossier a cote et verification, copie de securite de tout l'etat actuel, puis echange.
+        static Copie Remplacer(string donnees, string cible, string source, string attendue, string pourquoi, Action apres)
+        {
+            string saves = Sauvegarde.DossierDe(donnees);
+            // Hors du dossier saves : le jeu et la page ne doivent jamais voir ces dossiers de passage.
+            string tmp = saves + ".arrivee", ancien = saves + ".depart";
+            Directory.CreateDirectory(Path.GetDirectoryName(saves));
+            if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+            CopierDossier(source, tmp);
+            if (EmpreinteDe(tmp) != attendue) { Directory.Delete(tmp, true); throw new IOException("la copie a échoué en route. Rien n'a été remplacé."); }
+            Copie garde;
+            // Securite ne saute jamais : si c'est null, il n'y avait pas de sauvegardes a garder.
+            try { garde = Creer(donnees, Securite, pourquoi); }
+            catch { Directory.Delete(tmp, true); throw; }
+            if (Directory.Exists(ancien)) Directory.Delete(ancien, true);
+            Directory.CreateDirectory(Path.GetDirectoryName(cible));
+            if (Directory.Exists(cible)) Directory.Move(cible, ancien);
+            try { Directory.Move(tmp, cible); }
+            catch { if (Directory.Exists(ancien) && !Directory.Exists(cible)) Directory.Move(ancien, cible); throw; }
+            // L'ancien etat est dans la copie de securite `garde`, verifiee a sa creation.
+            if (Directory.Exists(ancien)) Directory.Delete(ancien, true);
+            if (apres != null) apres();
+            return garde;
+        }
+
+        /// Les vieilles copies faites par le launcher vont a la corbeille ; celles mises de cote par le joueur restent.
+        static void Menage(string donnees)
+        {
+            var toutes = Lister(donnees);
+            foreach (var x in toutes.Where(x => x.Type == Auto).Skip(GarderAuto).Concat(toutes.Where(x => x.Type == Securite).Skip(GarderSecurite)))
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(x.Dossier, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+        }
+
+        static void CopierDossier(string de, string vers)
+        {
+            Directory.CreateDirectory(vers);
+            foreach (string d in Directory.GetDirectories(de, "*", SearchOption.AllDirectories)) Directory.CreateDirectory(Path.Combine(vers, d.Substring(de.Length + 1)));
+            foreach (string f in Directory.GetFiles(de, "*", SearchOption.AllDirectories)) File.Copy(f, Path.Combine(vers, f.Substring(de.Length + 1)), false);
+        }
+
+        /// Le contenu exact d'un dossier : chemins relatifs et octets de chaque fichier.
+        public static string EmpreinteDe(string dossier)
+        {
+            using (var h = SHA256.Create())
+            {
+                foreach (string f in Directory.GetFiles(dossier, "*", SearchOption.AllDirectories).Select(x => x.Substring(dossier.Length + 1)).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                {
+                    byte[] n = Encoding.UTF8.GetBytes(f.ToLowerInvariant() + "\0");
+                    h.TransformBlock(n, 0, n.Length, null, 0);
+                    byte[] o = File.ReadAllBytes(Path.Combine(dossier, f));
+                    byte[] l = BitConverter.GetBytes((long)o.Length);
+                    h.TransformBlock(l, 0, l.Length, null, 0);
+                    h.TransformBlock(o, 0, o.Length, null, 0);
+                }
+                h.TransformFinalBlock(new byte[0], 0, 0);
+                return BitConverter.ToString(h.Hash).Replace("-", "").ToLowerInvariant();
+            }
+        }
+    }
+}

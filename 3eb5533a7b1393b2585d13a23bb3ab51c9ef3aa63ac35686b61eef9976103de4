@@ -1,0 +1,853 @@
+# Chiev VI menu, es. English<TAB>translation
+Settings	Ajustes
+Language	Idioma
+The menu's language. Vehicle names follow it in English; in other languages they are the game's own.	El idioma del menú. Los nombres de vehículos son los del juego.
+Menu size	Tamaño del menú
+0.6 to 1.6 times the normal size. Kept for the next sessions.	De 0,6 a 1,6 veces el tamaño normal. Se guarda para las próximas sesiones.
+Keyboard while the menu is open	Teclado con el menú abierto
+The game gets every key	El juego recibe todas las teclas
+Menu keys stay in the menu	Las teclas del menú se quedan en el menú
+Whole keyboard stays in the menu	Todo el teclado se queda en el menú
+Menu keys: the numpad no longer works the car (turn signals) while the menu is open. A controller is never blocked.	Teclas del menú: el teclado numérico ya no maneja el coche (intermitentes) con el menú abierto. El mando nunca se bloquea.
+Type to search vehicle lists	Escribir para buscar vehículos
+Off: the numpad only moves. On: letters and digits search the list (and may move you).	Desactivado: el teclado numérico solo mueve. Activado: letras y números buscan en la lista (y pueden moverte).
+Re-apply interval (ms)	Intervalo de reaplicación (ms)
+How often held toggles are applied again	Cada cuánto se reaplican las opciones activas
+Status line	Línea de estado
+Position, heading and speed at the top left	Posición, rumbo y velocidad arriba a la izquierda
+Log feature availability	Registrar funciones disponibles
+Writes every feature's state to shvi.log	Escribe el estado de cada función en shvi.log
+Menu size, re-apply interval, status line	Tamaño del menú, intervalo, línea de estado
+Player	Jugador
+Appearance	Apariencia
+Weapons	Armas
+Vehicle	Vehículo
+Vehicles	Vehículos
+Spawn vehicle	Generar un vehículo
+Teleport	Teletransporte
+Time	Hora
+Weather	Clima
+World	Mundo
+Misc	Varios
+PLAYER	JUGADOR
+APPEARANCE	APARIENCIA
+WEAPONS	ARMAS
+VEHICLE	VEHÍCULO
+SPAWN	APARECER
+TELEPORT	TELETRANSPORTE
+TIME	HORA
+WEATHER	CLIMA
+WORLD	MUNDO
+MISC	VARIOS
+SETTINGS	AJUSTES
+EXPERIMENTAL	EXPERIMENTAL
+Experimental	Experimental
+Health, wanted level, abilities, movement	Salud, búsqueda, habilidades, movimiento
+Change your look: people around you, the other character, saved looks	Cambia tu aspecto: gente cercana, el otro personaje, aspectos guardados
+Ammo, weapon collections, equip	Munición, colecciones de armas, equipar
+The vehicle you are in: repair, driving, lights, doors	El vehículo en el que estás: reparar, conducción, luces, puertas
+Story characters, models, nearby entities	Personajes de la historia, modelos, entidades cercanas
+Waypoint, slots, coordinates, no-clip	Punto de ruta, ranuras, coordenadas, no-clip
+Clock, presets, game speed	Reloj, ajustes rápidos, velocidad del juego
+Weather type, rain and wind	Tipo de clima, lluvia y viento
+Traffic, pedestrians, nearby actions, gravity	Tráfico, peatones, acciones cercanas, gravedad
+Camera, screen effects, radio, logging	Cámara, efectos de pantalla, radio, registro
+Health	Salud
+Invincible	Invencible
+Cannot be damaged	No recibe daño
+Heal	Curar
+Keep health full	Salud siempre llena
+Max health	Salud máxima
+Health recharge multiplier	Multiplicador de regeneración
+Restore all vitals (health, armour, ...)	Restaurar todas las barras (salud, blindaje...)
+Keep all vitals full	Todas las barras siempre llenas
+Vital index	Índice de barra
+Set that vital (fraction of max)	Ajustar esa barra (fracción del máximo)
+Wanted level	Nivel de búsqueda
+Never wanted	Nunca buscado
+Clear wanted level	Quitar búsqueda
+Set wanted level	Fijar nivel de búsqueda
+Max wanted level	Nivel de búsqueda máximo
+Disable wanted system	Desactivar el sistema de búsqueda
+Police ignore player	La policía ignora al jugador
+Everyone ignores player	Todos ignoran al jugador
+Everyone flees from player	Todos huyen del jugador
+Abilities	Habilidades
+Charge special ability	Cargar habilidad especial
+Keep special ability charged	Habilidad especial siempre cargada
+Reset special ability	Reiniciar habilidad especial
+Infinite stamina	Resistencia infinita
+Unlimited breath underwater	Aire ilimitado bajo el agua
+Movement	Movimiento
+Move rate	Velocidad de movimiento
+Hold move rate	Mantener velocidad de movimiento
+Jump	Salto
+No ragdoll	Sin caídas (ragdoll)
+Never fall off or fly out	Nunca caerse ni salir despedido
+Invisible	Invisible
+Freeze position	Congelar posición
+Put out fire on player	Apagar el fuego del jugador
+Clean blood and water	Limpiar sangre y agua
+Sweat	Sudor
+Suicide	Suicidio
+All damage proofs	Inmune a todo daño
+Only damaged by player	Solo recibe daño del jugador
+Keep weapons when dead	Conservar armas al morir
+Auto-walk forward	Caminar automáticamente
+Story	Historia
+current character	personaje actual
+character	personaje
+Log current character	Registrar personaje actual
+Bring the second character here	Traer al segundo personaje aquí
+Teleport to the second character	Teletransportarse al segundo personaje
+Money	Dinero
+Cash: fill up to 20 000 $ (Jason)	Efectivo: llenar hasta 20 000 $ (Jason)
+Cash: fill up to 20 000 $ (Lucia)	Efectivo: llenar hasta 20 000 $ (Lucia)
+Bank: your BuckMe limit	Banco: tu límite BuckMe
+Bank: fill up to that limit	Banco: llenar hasta ese límite
+At 0 $ the game removes cash: then this fills the bank. Withdraw at an ATM, then fill cash again.	Con 0 $ el juego quita el efectivo: entonces esto llena el banco. Retira en un cajero y vuelve a llenar.
+Cash to put on nearby peds	Efectivo para los peatones cercanos
+Log cash carried (me and nearest ped)	Registrar efectivo (yo y el peatón más cercano)
+Outfit	Atuendo
+Outfits	Atuendos
+Show my current outfit	Mostrar mi atuendo actual
+Save my current outfit	Guardar mi atuendo actual
+Collect outfits of story characters	Recoger atuendos de los personajes
+Wear that outfit	Ponerse ese atuendo
+(save or collect outfits first)	(guarda o recoge atuendos primero)
+Appearance only, not a switch. Go back to your own look before you save.	Solo apariencia, no un cambio de personaje. Vuelve a tu aspecto antes de guardar.
+Pistols	Pistolas
+Revolvers	Revólveres
+SMGs	Subfusiles
+Rifles	Rifles
+Shotguns	Escopetas
+Snipers	Francotiradores
+Heavy	Pesadas
+Launchers	Lanzadores
+Thrown	Arrojadizas
+Special	Especiales
+Melee	Cuerpo a cuerpo
+Tools and sports	Herramientas y deporte
+Unknown	Desconocido
+Handguns.	Armas cortas.
+Submachine guns.	Subfusiles.
+Assault, battle and marksman rifles.	Rifles de asalto, de batalla y de tirador.
+Long range rifles.	Rifles de largo alcance.
+Machine guns.	Ametralladoras.
+Rocket and grenade launchers.	Lanzacohetes y lanzagranadas.
+Grenades, molotovs, sticky bombs, flash grenades.	Granadas, molotovs, bombas adhesivas, granadas cegadoras.
+Stun gun and flare gun.	Pistola eléctrica y pistola de bengalas.
+Knives, bats, machete, hammer...	Cuchillos, bates, machete, martillo...
+Golf clubs, flashlight, camera, metal detector.	Palos de golf, linterna, cámara, detector de metales.
+Hashes the game's scripts give that are not weapon specs. Tell us what you get.	Códigos de los scripts del juego que no son armas conocidas. Dinos qué obtienes.
+Enter: open the list.	Intro: abrir la lista.
+Enter: gives it to you, in your hands and loaded.	Intro: te la da, en la mano y cargada.
+Give every weapon	Dar todas las armas
+Empty my weapon slots	Vaciar mis ranuras de armas
+Ammo	Munición
+Ammo type	Tipo de munición
+Raise ammo of that type to	Subir la munición de ese tipo a
+Refill all ammo	Rellenar toda la munición
+Keep all ammo full	Munición siempre llena
+Remove all ammo	Quitar toda la munición
+Infinite ammo (no reload)	Munición infinita (sin recargar)
+Hide carried weapons	Ocultar armas llevadas
+Accuracy	Precisión
+Baseball Bat	Bate de béisbol
+Brass Knuckles	Puño americano
+Flash Grenade	Granada cegadora
+Frag Grenade	Granada de fragmentación
+Hammer	Martillo
+Hunting Knife	Cuchillo de caza
+Machete	Machete
+Metal Detector	Detector de metales
+Molotov	Molotov
+Pipewrench	Llave inglesa
+Pool Cue	Taco de billar
+Sticky Bomb	Bomba adhesiva
+Switchblade	Navaja automática
+Flashlight	Linterna
+Camera	Cámara
+Stun gun	Pistola eléctrica
+Flare gun	Pistola de bengalas
+Mini golf putter	Putter de minigolf
+Golfclub	Palo de golf
+Golf Club (golf driver)	Palo de golf (driver)
+Golf Club (golf iron)	Palo de golf (hierro)
+Golf Club (golf putter)	Palo de golf (putter)
+Golf Club (golf wedge)	Palo de golf (wedge)
+Repair	Reparar
+Auto repair	Reparación automática
+Wash	Lavar
+Condition	Estado
+Indestructible	Indestructible
+Fix tyres	Reparar neumáticos
+Burst tyres	Reventar neumáticos
+Break off doors	Arrancar puertas
+Explode	Explotar
+Driving	Conducción
+Boost	Impulso
+Boost speed (m/s)	Velocidad de impulso (m/s)
+Engine power boost	Potencia del motor
+Top speed limit (m/s)	Velocidad máxima (m/s)
+Steering bias	Desvío de dirección
+Handbrake	Freno de mano
+Burnout	Burnout
+Stop dead	Frenar en seco
+Set on wheels	Poner sobre las ruedas
+Launch upwards	Lanzar hacia arriba
+Engine running	Motor encendido
+Invisible vehicle	Vehículo invisible
+No collision	Sin colisión
+No gravity	Sin gravedad
+No gravity (entity)	Sin gravedad (entidad)
+Physics	Física
+Opacity	Opacidad
+Visibility and state	Visibilidad y estado
+Put out fire on vehicle	Apagar el fuego del vehículo
+Lights and doors	Luces y puertas
+Headlights on	Luces encendidas
+Headlights off	Luces apagadas
+Headlights back to the game's control	Luces controladas por el juego
+Full beam	Luces largas
+Hazard lights	Luces de emergencia
+Interior light on	Luz interior encendida
+Interior light off	Luz interior apagada
+Open all doors	Abrir todas las puertas
+Close all doors	Cerrar todas las puertas
+Door locks	Cierre de puertas
+Locked	Cerrado
+Unlocked	Abierto
+Locked for player	Cerrado para el jugador
+Locked (player inside)	Cerrado (jugador dentro)
+Delete	Eliminar
+Enter nearest vehicle	Subir al vehículo más cercano
+Personal vehicle	Vehículo personal
+Replace Jason's personal vehicle	Reemplazar el vehículo personal de Jason
+Replacing Jason's vehicle can remove his previous car from the garage.	Reemplazar el vehículo de Jason puede quitar su coche anterior del garaje.
+Enter the vehicle you want to register as Jason.	Sube al vehículo que quieres registrar para Jason.
+Checking Jason's personal vehicle...	Comprobando el vehículo personal de Jason...
+Mark the vehicle I'm in as mine	Marcar el vehículo en el que estoy como mío
+Reading the game's vehicle list...	Leyendo la lista de vehículos del juego...
+It appears once the game has loaded.	Aparece cuando el juego ha cargado.
+Every vehicle of the game: cars, bikes, boats, aircraft...	Todos los vehículos del juego: coches, motos, barcos, aviones...
+Favorites	Favoritos
+Your favourite vehicles. Right on any vehicle adds or removes it.	Tus vehículos favoritos. Derecha en un vehículo lo añade o lo quita.
+No favourites yet	Aún no hay favoritos
+On a vehicle, press Right (D-pad right on a controller) to add it here.	En un vehículo, pulsa Derecha (cruceta derecha en el mando) para añadirlo aquí.
+All vehicles	Todos los vehículos
+Every vehicle, by make. Type to search.	Todos los vehículos, por marca. Escribe para buscar.
+Cars by class	Coches por clase
+Super, sports, muscle, classics, SUVs, vans...	Súper, deportivos, muscle, clásicos, SUV, furgonetas...
+By make.	Por marca.
+Cars the menu could not sort yet.	Coches que el menú aún no pudo clasificar.
+Trailers and vehicles of a type the trainer does not know.	Remolques y vehículos de un tipo que el trainer no conoce.
+Enter: spawns it.  Right: favourite.  Type to search, Backspace erases.	Intro: lo hace aparecer.  Derecha: favorito.  Escribe para buscar, Retroceso borra.
+Enter: spawns it.  Right: removes it from the favourites.	Intro: lo hace aparecer.  Derecha: lo quita de favoritos.
+Spawning	Aparición
+Get in after spawning	Subir después de aparecer
+Puts you in the driver's seat once the vehicle appears. From another vehicle, it is left next to you.	Te pone al volante cuando aparece el vehículo. Desde otro vehículo, se deja a tu lado.
+Keep the previous vehicle	Conservar el vehículo anterior
+Bring it to me, on its wheels	Traerlo hacia mí, sobre sus ruedas
+Spawned on foot: the vehicle comes to where you stood (in it) or in front of you (further for big ones: trucks, planes), on the ground.	A pie: el vehículo llega a donde estabas (contigo dentro) o delante de ti (más lejos si es grande: camiones, aviones), en el suelo.
+Mark it as mine (no tracker, not stolen)	Marcarlo como mío (sin rastreador, no robado)
+Cars	Coches
+Motorbikes	Motos
+Bicycles	Bicicletas
+Quad bikes	Quads
+Helicopters	Helicópteros
+Planes	Aviones
+Boats	Barcos
+Trains	Trenes
+Other	Otros
+Unnamed models	Modelos sin nombre
+Super	Súper
+Sports	Deportivos
+Muscle	Muscle
+Classics	Clásicos
+Coupes	Cupés
+Sedans	Sedanes
+Compacts	Compactos
+SUVs	SUV
+Off-road	Todoterreno
+Vans	Furgonetas
+Trucks and work	Camiones y trabajo
+Emergency	Emergencias
+Buses and taxis	Autobuses y taxis
+Military	Militares
+Trailers	Remolques
+Other cars	Otros coches
+Saved positions	Posiciones guardadas
+To map waypoint	Al punto de ruta
+Remove map waypoint	Quitar punto de ruta
+Cancel engine teleport	Cancelar teletransporte del motor
+Slot	Ranura
+Save position to slot	Guardar posición en ranura
+Go to slot	Ir a la ranura
+Coordinates	Coordenadas
+Copy current position to X Y Z	Copiar posición actual a X Y Z
+Heading (degrees)	Rumbo (grados)
+Go to X Y Z	Ir a X Y Z
+Go to X Y Z (engine teleport, loads the area)	Ir a X Y Z (teletransporte del motor, carga la zona)
+No-clip (walk direction, frozen)	No-clip (dirección de marcha, congelado)
+Step (m)	Paso (m)
+Step forward	Avanzar
+Step up	Subir
+Step down	Bajar
+Hour	Hora
+Minute	Minuto
+Preset	Ajuste rápido
+Dawn 06:00	Amanecer 06:00
+Morning 09:00	Mañana 09:00
+Noon 12:00	Mediodía 12:00
+Afternoon 16:00	Tarde 16:00
+Dusk 19:30	Atardecer 19:30
+Midnight 00:00	Medianoche 00:00
+Forward one hour	Adelantar una hora
+Back one hour	Retroceder una hora
+Freeze clock	Congelar reloj
+Follow system clock	Seguir el reloj del sistema
+Game speed	Velocidad del juego
+Hold game speed	Mantener velocidad del juego
+Pause game	Pausar juego
+Weather type	Tipo de clima
+Hold selected weather	Mantener el clima elegido
+Random weather	Clima aleatorio
+Clear weather override	Devolver el clima al juego
+SUNNY	SOLEADO
+OVERCAST	NUBLADO
+FOG	NIEBLA
+HURRICANE	HURACÁN
+THUNDERSTORM	TORMENTA
+Population	Población
+Traffic density	Densidad de tráfico
+Pedestrian density	Densidad de peatones
+Apply traffic density	Aplicar densidad de tráfico
+Apply pedestrian density	Aplicar densidad de peatones
+Apply pedestrian density to ambient peds too	Aplicar también a los peatones ambientales
+No random police	Sin policía aleatoria
+No random boats	Sin barcos aleatorios
+No random trains	Sin trenes aleatorios
+Nearby	Cercanos
+Radius (m)	Radio (m)
+Clear area	Limpiar zona
+Repair nearby vehicles	Reparar vehículos cercanos
+Explode nearby vehicles	Explotar vehículos cercanos
+Launch nearby vehicles	Lanzar vehículos cercanos
+Kill nearby pedestrians	Matar peatones cercanos
+Stop nearby pedestrians	Detener peatones cercanos
+Put out fires nearby	Apagar fuegos cercanos
+Explosion ahead	Explosión delante
+Explosion type	Tipo de explosión
+Map	Mapa
+Reveal the whole map (fog)	Revelar todo el mapa (niebla)
+Map reveal: fog id to try	Revelar mapa: id de niebla a probar
+Screen and sound	Pantalla y sonido
+Camera shake	Temblor de cámara
+Stop camera shake	Detener temblor de cámara
+Clear screen effects	Quitar efectos de pantalla
+Colour filter strength	Intensidad del filtro de color
+Next radio station	Siguiente emisora
+Logging	Registro
+Log position	Registrar posición
+Log entity counts	Registrar número de entidades
+Log model of player and vehicle	Registrar modelo del jugador y del vehículo
+Log a read-only probe of the player	Registrar una lectura del jugador
+Quick	Rápido
+More	Más
+None	Ninguno
+Not confirmed in this game: may do nothing. The result shows at the bottom left.	No confirmado en este juego: puede no hacer nada. El resultado sale abajo a la izquierda.
+Experimental: an argument is assumed	Experimental: se supone un argumento
+Experimental: native names are unconfirmed	Experimental: nombres de funciones sin confirmar
+Experimental: switched off for this run	Experimental: desactivado en esta sesión
+Not available in this build	No disponible en esta versión
+Needs %s	Necesita %s
+Blocked: %s	Bloqueado: %s
+[blocked] %s	[bloqueado] %s
+[locked] %s	[bloqueado] %s
+[exp] %s	[exp] %s
+[n/a] %s	[n/d] %s
+%s: on	%s: activado
+%s: off	%s: desactivado
+%s: set	%s: ajustado
+Done: %s	Hecho: %s
+%s (experimental: check that it changed)	%s (experimental: comprueba que cambió)
+No player character right now	Ahora no hay personaje jugador
+Got the %s	Recibiste: %s
+You already have the %s	Ya tienes: %s
+The game refused the %s (see shvi.log)	El juego rechazó: %s (ver shvi.log)
+The game did not give the %s: your slots may be full. Use Empty my weapon slots, then try again	El juego no dio: %s. Puede que tus ranuras estén llenas. Usa Vaciar mis ranuras de armas y vuelve a intentarlo
+Weapons given: %d of %d	Armas dadas: %d de %d
+Giving %d weapons...	Dando %d armas...
+Still giving the last weapon	Todavía dando la última arma
+Weapons need SHVI_EXPERIMENTAL_ITEM=1 in the launcher	Las armas necesitan SHVI_EXPERIMENTAL_ITEM=1 en el lanzador
+Weapons need ScriptHook VI 1.7 (task pin)	Las armas necesitan ScriptHook VI 1.7 (task pin)
+Weapon slots emptied (melee only): now give the weapons you want	Ranuras de armas vaciadas (solo cuerpo a cuerpo): ahora da las armas que quieras
+Outfit saved: %s	Atuendo guardado: %s
+This outfit is already saved	Este atuendo ya está guardado
+Save or collect an outfit first	Guarda o recoge un atuendo primero
+The game did not say which outfit you wear	El juego no dijo qué atuendo llevas
+%d new outfit(s), %d saved	%d atuendo(s) nuevo(s), %d guardado(s)
+SEARCH	BUSCAR
+Type a name or a make	Escribe un nombre o una marca
+No match	Sin resultados
+Enter  switch on / off	Intro  activar / desactivar
+Left / Right  change	Izquierda / Derecha  cambiar
+Enter  open      Backspace  back	Intro  abrir      Retroceso  volver
+Enter  run	Intro  ejecutar
+Num 5  switch on / off	Num 5  activar / desactivar
+Num 4 / 6  change	Num 4 / 6  cambiar
+Num 5  open      Num 0  back	Num 5  abrir      Num 0  volver
+Num 5  run	Num 5  ejecutar
+Num 8 / 2  choose      Num 5  open	Num 8 / 2  elegir      Num 5  abrir
+A / Num 5  Select	A / Num 5  Elegir
+B / Num 0  Back	B / Num 0  Volver
+D-pad / Num 4 6  Change	Cruceta / Num 4 6  Cambiar
+%s, saved %d	%s, guardado %d
+For a vehicle you took or spawned before: not stolen, no tracker, no police for it. Kept that way while you drive it.	Para un vehículo que tomaste o apareciste antes: no robado, sin rastreador, sin policía por él. Se mantiene así mientras lo conduces.
+Delete my last spawned vehicle	Eliminar mi último vehículo aparecido
+Removes the last vehicle the menu spawned, if you are not in it.	Quita el último vehículo que apareció el menú, si no estás dentro.
+Off: a new vehicle replaces the last one the menu spawned (unless you sit in it). On: they all stay; too many can stop new ones appearing.	Desactivado: un vehículo nuevo reemplaza al último del menú (salvo si estás dentro). Activado: todos se quedan; demasiados pueden impedir que aparezcan nuevos.
+A spawned vehicle is yours: no wanted level for taking it, no tracker, alarm off. Kept that way while you drive it.	Un vehículo aparecido es tuyo: sin búsqueda por tomarlo, sin rastreador, alarma apagada. Se mantiene así mientras lo conduces.
+No spawned vehicle to delete	No hay vehículo aparecido que eliminar
+Get out of it first, or use Vehicle > Delete	Bájate primero, o usa Vehículo > Eliminar
+Deleting your last spawned vehicle	Eliminando tu último vehículo aparecido
+Your look changed	Tu aspecto cambió
+The game did not change your look (see shvi.log)	El juego no cambió tu aspecto (ver shvi.log)
+The game refused the new look (see shvi.log)	El juego rechazó el nuevo aspecto (ver shvi.log)
+Look like the nearest person	Parecerse a la persona más cercana
+Look like the other character	Parecerse al otro personaje
+Back to my own look	Volver a mi aspecto
+Save looks of people around me	Guardar el aspecto de la gente cercana
+Saved look (shvi\\trainer_looks.txt)	Aspecto guardado (shvi\\trainer_looks.txt)
+Wear the saved look	Usar el aspecto guardado
+(walk near people, then save)	(acércate a la gente y guarda)
+Look like	Parecerse a
+Saved looks	Aspectos guardados
+Become someone	Convertirte en alguien
+Any person or animal of the game. Your look only: you stay yourself for the story.	Cualquier persona o animal del juego. Solo tu aspecto: sigues siendo tú para la historia.
+Enter: you take this look. Appearance > Back to my own look undoes it.	Intro: tomas este aspecto. Apariencia > Volver a mi aspecto lo deshace.
+Type to search.	Escribe para buscar.
+Story characters	Personajes principales
+Characters	Personajes
+Men	Hombres
+Women	Mujeres
+Mammals	Mamíferos
+Birds	Aves
+Fish and sea life	Peces y vida marina
+Reptiles and frogs	Reptiles y ranas
+Insects	Insectos
+Story character A	Personaje principal A
+Story character B	Personaje principal B
+Become the nearest person	Convertirse en la persona más cercana
+Go back to my character	Volver a mi personaje
+Nobody within 30 m	Nadie a menos de 30 m
+You are already your own character	Ya eres tu personaje
+You are someone else now	Ahora eres otra persona
+The game refused the switch (see shvi.log)	El juego rechazó el cambio (ver shvi.log)
+The switch did not happen (see shvi.log)	El cambio no ocurrió (ver shvi.log)
+Switching is off (SHVI_EXPERIMENTAL_BECOME)	El cambio está desactivado (SHVI_EXPERIMENTAL_BECOME)
+Wet clothes	Ropa mojada
+Drunk	Borracho
+Dirt level	Nivel de suciedad
+Bulletproof tyres	Neumáticos antibalas
+Revive dead pedestrians nearby	Revivir a los peatones muertos cerca
+Revived nearby people	Personas cercanas revividas
+Nobody dead nearby	Nadie muerto cerca
+Paint and neon	Pintura y neón
+Gun modes	Modos de disparo
+Mission	Misión
+One-shot kills (what you shoot at)	Muerte de un disparo (a lo que disparas)
+Explosive bullets (what you shoot at)	Balas explosivas (a lo que disparas)
+Remove tracker	Quitar el rastreador
+Primary colour	Color principal
+Secondary colour	Color secundario
+Apply paint	Aplicar pintura
+Neon lights	Luces de neón
+Neon colour	Color del neón
+Skip this mission stage	Saltar esta fase de la misión
+Restart this mission stage	Reiniciar esta fase
+Restart the mission	Reiniciar la misión
+Quit the mission	Abandonar la misión
+Unchanged	Sin cambio
+Black	Negro
+Graphite	Grafito
+Silver	Plata
+White	Blanco
+Red	Rojo
+Orange	Naranja
+Yellow	Amarillo
+Green	Verde
+Blue	Azul
+Navy	Azul marino
+Purple	Morado
+Pink	Rosa
+Get in the car first.	Sube primero al coche.
+No tracker on this car.	Este coche no tiene rastreador.
+Pick a primary or a secondary colour first.	Elige primero un color principal o secundario.
+Paint written (read back). If the car keeps its old look, it changes once the game loads the car again.	Pintura escrita (comprobada). Si el coche mantiene su aspecto, cambiará cuando el juego lo vuelva a cargar.
+Tracker removed (read back: none left). Back up your save before you save the game.	Rastreador quitado (comprobado: no queda ninguno). Haz copia de tu partida antes de guardar.
+Changes the car for good: a car you keep is saved without its tracker. Back up your save first.	Cambia el coche para siempre: se guarda sin rastreador. Haz copia de tu partida primero.
+Writes the car's colours directly; the next save may keep them. Back up your save first.	Escribe los colores del coche directamente; la próxima partida guardada puede conservarlos. Haz copia primero.
+Sends the pause menu's own mission command; the mission may checkpoint or autosave.	Envía el comando de misión del menú de pausa; la misión puede crear un punto de control o autoguardar.
+Writes the car's paint (third colour); the next save may keep it.	Escribe la pintura del coche (tercer color); la próxima partida guardada puede conservarla.
+This person can't be played: the game only lets you play its own characters	No se puede jugar con esta persona: el juego solo deja jugar con sus propios personajes
+Outfits by name	Atuendos por nombre
+Body	Cuerpo
+Size	Tamaño
+Scenery	Escenario
+Random outfit	Atuendo aleatorio
+Wear this outfit	Ponerse este atuendo
+Body part	Parte del cuerpo
+Value	Valor
+Apply to that part	Aplicar a esa parte
+Reset the body (the model's own shape)	Restablecer el cuerpo (forma original)
+Height (cm)	Altura (cm)
+Size (scale, visual only)	Tamaño (escala, solo visual)
+Apply size	Aplicar tamaño
+Unlimited ammo (never goes down)	Munición ilimitada (nunca baja)
+Jam everyone else's guns	Encasquillar las armas de los demás
+Day cycle speed	Velocidad del ciclo día/noche
+Game's own	La del juego
+Slow (15 s a minute)	Lento (15 s por minuto)
+Real time (60 s a minute)	Tiempo real (60 s por minuto)
+Fast (1 s a minute)	Rápido (1 s por minuto)
+Timelapse (0.15 s a minute)	Cámara rápida (0,15 s por minuto)
+Draw distance (detail scale)	Distancia de dibujado (escala de detalle)
+Apply draw distance	Aplicar distancia de dibujado
+Reveal the whole map (no fog)	Revelar todo el mapa (sin niebla)
+Outfit on.	Atuendo puesto.
+Random outfit on.	Atuendo aleatorio puesto.
+Wait a second between two outfits.	Espera un segundo entre dos atuendos.
+That outfit is not one of this character's.	Ese atuendo no es de este personaje.
+No outfit found for this character.	No se encontró atuendo para este personaje.
+Body reset.	Cuerpo restablecido.
+Changes clothes; the next save may keep them.	Cambia la ropa; la próxima partida guardada puede conservarla.
+Unlimited ammo: the clip and reserve of your own weapons no longer go down	Munición ilimitada: el cargador y la reserva de tus armas ya no bajan
+Jam their guns: every other gun runs dry at its next shot, mission allies' too	Armas encasquilladas: las demás armas se vacían en su próximo disparo, también las de aliados de misión
+Map fog revealed.	Niebla del mapa revelada.
+Map fog put back.	Niebla del mapa restaurada.
+Jason's outfits	Atuendos de Jason
+Lucia's outfits	Atuendos de Lucia
+Jason's outfit	Atuendo de Jason
+Lucia's outfit	Atuendo de Lucia
+Wear it (as Jason)	Ponérselo (como Jason)
+Wear it (as Lucia)	Ponérselo (como Lucia)
+Random outfit (the character you play)	Atuendo aleatorio (el personaje que juegas)
+Switch to Jason to wear Jason's outfits.	Cambia a Jason para ponerte sus atuendos.
+Switch to Lucia to wear Lucia's outfits.	Cambia a Lucia para ponerte sus atuendos.
+Chest	Pecho
+Belly	Vientre
+Hips and waist	Caderas y cintura
+Buttocks	Glúteos
+Back and shoulders	Espalda y hombros
+Neck	Cuello
+Arms	Brazos
+Legs	Piernas
+Clear area works up to 80 m: cleared 80 m around you.	Limpiar zona funciona hasta 80 m: se limpiaron 80 m a tu alrededor.
+Gym	Gimnasio
+Body shape: muscle and weight, part by part	Forma del cuerpo: músculo y peso, parte por parte
+Skill ranks	Niveles de habilidad
+Max health rank	Nivel de salud máx.
+Max stamina rank	Nivel de resistencia máx.
+Max melee stamina rank	Nivel de resistencia cuerpo a cuerpo máx.
+Max focus rank	Nivel de concentración máx.
+Apply skill ranks (changes the save)	Aplicar niveles (cambia la partida)
+Skill ranks: play as Jason or Lucia.	Niveles: juega con Jason o Lucia.
+Skill ranks: the game refused a stat; see the log.	Niveles: el juego rechazó una estadística; mira el registro.
+Changes the save: the skill ranks of the character you play. Back up your save first.	Cambia la partida: los niveles del personaje que juegas. Haz copia primero.
+Hands up (15 s)	Manos arriba (15 s)
+Stop the emote	Detener la animación
+Cower (10 s)	Agacharse con miedo (10 s)
+Use the nearest scenario (sit, lean...)	Usar el escenario más cercano (sentarse, apoyarse...)
+Skydive (180 m up)	Caída libre (180 m)
+Shockwave (push everything away)	Onda expansiva (empuja todo)
+Force field	Campo de fuerza
+No key needed (immobilizers off)	Sin llave (inmovilizadores desactivados)
+Uses no fuel	No gasta combustible
+Hop	Salto
+Dash forward	Impulso hacia delante
+Big jump	Gran salto
+Side jump	Salto lateral
+Autopilot speed (m/s)	Velocidad del piloto automático (m/s)
+Autopilot: drive to the map waypoint	Piloto automático: ir al punto del mapa
+Autopilot: drive around	Piloto automático: dar vueltas
+Autopilot: stop	Piloto automático: detener
+Handcuff the nearest pedestrian	Esposar al peatón más cercano
+Release the handcuffed pedestrian	Soltar al peatón esposado
+Nearby pedestrians surrender	Los peatones cercanos se rinden
+Launch nearby pedestrians	Lanzar a los peatones cercanos
+Orbital strike ahead (explosion type above)	Ataque orbital delante (tipo de explosión de arriba)
+Sea state	Estado del mar
+Night vision	Visión nocturna
+Thermal vision	Visión térmica
+Squad model	Modelo del escuadrón
+Bodyguards cannot be killed	Guardaespaldas invencibles
+Spawn a bodyguard	Generar un guardaespaldas
+Spawn an attacker	Generar un atacante
+Gang war (3 bodyguards against 3 attackers)	Guerra de bandas (3 guardaespaldas contra 3 atacantes)
+Zombie horde (5)	Horda de zombis (5)
+Survival waves	Oleadas de supervivencia
+Bodyguards attack the attackers	Los guardaespaldas atacan a los atacantes
+Delete the squad (bodyguards, attackers, zombies)	Borrar el escuadrón (guardaespaldas, atacantes, zombis)
+Gym: body weight level (1 to 5)	Gimnasio: nivel de peso (1 a 5)
+Gym: muscle level (1 to 5)	Gimnasio: nivel de músculo (1 a 5)
+Gym: cardio level (1 to 5)	Gimnasio: nivel de cardio (1 a 5)
+Gym: focus level (1 to 5)	Gimnasio: nivel de concentración (1 a 5)
+Read the gym levels	Leer los niveles del gimnasio
+Apply gym levels (changes the save)	Aplicar niveles del gimnasio (cambia la partida guardada)
+Wardrobe slot	Hueco del vestuario
+Item	Prenda
+List this slot's items for the character played	Listar las prendas de este hueco para el personaje actual
+Wear this item	Ponerse esta prenda
+Tattoo zone	Zona del tatuaje
+Tattoo	Tatuaje
+List this zone's tattoos	Listar los tatuajes de esta zona
+Add this tattoo	Añadir este tatuaje
+Remove all tattoos	Quitar todos los tatuajes
+Bag	Bolsa
+Wear this bag	Llevar esta bolsa
+Take the bags off	Quitarse las bolsas
+Lock criminal record (keeps its level)	Bloquear los antecedentes (mantiene su nivel)
+Fun gun	Arma divertida
+Off	Desactivado
+Delete what you shoot	Borrar lo que disparas
+Freeze what you shoot	Congelar lo que disparas
+Slingshot what you shoot	Lanzar lo que disparas
+Teleport to what you shoot	Teletransportarte a lo que disparas
+Gravity gun (aim to grab, shoot to throw)	Pistola de gravedad (apunta para agarrar, dispara para lanzar)
+Sea level (m, 0 normal)	Nivel del mar (m, 0 normal)
+Apply sea level	Aplicar nivel del mar
+Siren (any vehicle)	Sirena (cualquier vehículo)
+Lights brightness	Brillo de las luces
+Apply lights brightness	Aplicar brillo de las luces
+Vehicle gravity (m/s2, 9.8 normal)	Gravedad del vehículo (m/s², 9,8 normal)
+Apply vehicle gravity	Aplicar gravedad del vehículo
+Max upgrade (engine, brakes, gearbox, suspension, body)	Mejora máxima (motor, frenos, caja, suspensión, carrocería)
+Part category	Categoría de pieza
+List this car's parts in that category	Listar las piezas de este coche en esa categoría
+Part	Pieza
+Fit that part	Montar esa pieza
+Remove that part	Quitar esa pieza
+Extra (1 to 13)	Extra (1 a 13)
+Extra on	Extra activado
+Extra off	Extra desactivado
+Tyre smoke colour	Color del humo de neumáticos
+Underwear	Ropa interior
+Default outfit	Atuendo por defecto
+Undress	Desvestir
+Undress nearby pedestrians	Desvestir a los peatones cercanos
+Kind of place	Tipo de lugar
+Place	Lugar
+Go there	Ir allí
+Weapon in hand never wears out	El arma en mano nunca se desgasta
+Clean the weapon in hand (soot, dirt, rust)	Limpiar el arma en mano (hollín, suciedad, óxido)
+Set the map waypoint there	Poner el punto del mapa allí
+Set the map waypoint 500 m ahead	Poner el punto del mapa 500 m delante
+Set the map waypoint at X Y Z above	Poner el punto del mapa en X Y Z de arriba
+Freeze the world around you	Congelar el mundo a tu alrededor
+Calm	Tranquilo
+Light	Ligero
+Choppy	Picado
+Storm	Tormenta
+Hurricane	Huracán
+A copy of you	Una copia de ti
+The model listed above	El modelo de arriba
+(none)	(ninguno)
+(list the parts first)	(primero lista las piezas)
+Basics and undress	Básicos y desvestir
+Wardrobe	Vestuario
+Tattoos	Tatuajes
+Bags	Bolsas
+Gym levels	Niveles del gimnasio
+Emotes	Animaciones
+Fun	Diversión
+Criminal record	Antecedentes penales
+Wear	Desgaste
+Customs	Personalización
+Stunts	Acrobacias
+Lights and gravity	Luces y gravedad
+Tuning	Tuning
+Autopilot	Piloto automático
+Squad	Escuadrón
+Places	Lugares
+Waypoint	Punto de ruta
+Water	Agua
+Vision	Visión
+Apply size (on foot)	Aplicar tamaño (a pie)
+Bullet time while aiming	Tiempo bala al apuntar
+TUNING	TUNING
+Parts, upgrades, extras and tyre smoke for the car you are in	Piezas, mejoras, extras y humo de neumáticos del coche en el que estás
+Upgrades	Mejoras
+Parts	Piezas
+Extras	Extras
+(spoilers are blocked for now)	(los alerones están bloqueados por ahora)
+Spoilers are blocked for now: fitting one crashed the game.	Los alerones están bloqueados por ahora: poner uno cerró el juego.
+(blocked: it made the character disappear)	(bloqueado: hacía desaparecer al personaje)
+Performance parts, paint, extras and tyre smoke for the car you are in	Piezas de rendimiento, pintura, extras y humo de neumáticos del coche en el que estás
+Performance	Rendimiento
+Max engine	Motor al máximo
+Max brakes	Frenos al máximo
+Max gearbox	Caja de cambios al máximo
+Max suspension	Suspensión al máximo
+Tyre smoke and lights	Humo de neumáticos y luces
+POLICE	POLICÍA
+Never wanted, wanted level, the police	Nunca buscado, nivel de búsqueda, la policía
+Health, abilities, movement	Salud, habilidades, movimiento
+BODY AND GYM	CUERPO Y GIMNASIO
+Body and gym	Cuerpo y gimnasio
+Rain, snow and storms	Lluvia, nieve y tormentas
+Nothing left to take off.	No queda nada que quitar.
+Map blips	Marcadores del mapa
+Map blips on nearby people	Marcadores para la gente cercana
+Map blips on nearby vehicles	Marcadores para los vehículos cercanos
+Blip colour	Color de los marcadores
+Sky	Cielo
+Sky colour	Color del cielo
+Sunset red	Rojo atardecer
+Deep blue	Azul profundo
+Toxic green	Verde tóxico
+Gold	Dorado
+Grey	Gris
+Sky colour is not available (shvi.log says why).	El color del cielo no está disponible (shvi.log dice por qué).
+Rainbomizer	Rainbomizer
+Random traffic	Tráfico aleatorio
+Random people	Gente aleatoria
+Rainbomizer is not available (shvi.log says why).	El Rainbomizer no está disponible (shvi.log dice por qué).
+ANIMATIONS	ANIMACIONES
+Sit, smoke, dance and more: on you or the people near you	Sentarse, fumar, bailar y más: en ti o en la gente cercana
+Police & military	Policía y ejército
+Police, service and army vehicles.	Vehículos de policía, de servicio y del ejército.
+Police and service	Policía y servicios
+Military	Ejército
+Military vehicles	Vehículos militares
+Each spawn takes the next version (livery, lightbar).	Cada aparición toma la siguiente versión (librea, luces).
+Police / service version	Versión policía / servicio
+Spawn it	Generarlo
+Police and service version	Versión policía y servicio
+Factory versions	Versiones de fábrica
+Search every option	Buscar cualquier opción
+Every option of the menu in one list: type a word, then use it right there.	Todas las opciones del menú en una lista: escribe una palabra y úsala ahí mismo.
+Play as an animal	Jugar como animal
+Animal controls	Controles de animal
+Animal: attack the one in front (R)	Animal: atacar al de delante (R)
+Animal: jump (Space)	Animal: saltar (Espacio)
+Animal: bark, growl or cry (E)	Animal: ladrar, gruñir o chillar (E)
+Bird: take off / land	Pájaro: despegar / aterrizar
+Only birds fly	Solo los pájaros vuelan
+Become an animal first	Conviértete primero en un animal
+Animal controls: off	Controles de animal: desactivados
+Animal controls: on. Become an animal: R / pad B attack, Space / pad A jump (birds fly), E / pad X call	Controles de animal: activados. Conviértete en un animal: R / mando B ataca, Espacio / mando A salta (los pájaros vuelan), E / mando X llama
+Animal controls: R attack, Space jump, E call. Pad: B attack, A jump, X call	Controles de animal: R ataca, Espacio salta, E llama. Mando: B ataca, A salta, X llama
+Animal controls: R attack, Space take off / land, E call. Pad: B, A, X. In the air: W forward, Space / Ctrl up and down	Controles de animal: R ataca, Espacio despega / aterriza, E llama. Mando: B, A, X. En el aire: W avanza, Espacio / Ctrl sube y baja
+The game won't fly this bird: No-clip moves it through the air instead	El juego no hace volar a este pájaro: el No-clip lo mueve por el aire
+Menu style	Estilo del menú
+How the menu looks: five different styles. Kept for the next sessions.	Cómo se ve el menú: cinco estilos diferentes. Se guarda para las próximas sesiones.
+Sidebar (experimental)	Barra lateral (experimental)
+Prone	Cuerpo a tierra
+Prone key (F3: lie down / get up)	Tecla cuerpo a tierra (F3: tumbarse / levantarse)
+Lie down / get up	Tumbarse / levantarse
+Prone: F3 lies down and gets up	Cuerpo a tierra: F3 para tumbarse y levantarse
+Prone key: off	Tecla cuerpo a tierra: desactivada
+Prone: not possible right now	Cuerpo a tierra: no es posible ahora
+Prone: the game did not allow it here	Cuerpo a tierra: el juego no lo permitió aquí
+Prone ended by the game	El juego terminó el cuerpo a tierra
+Stash	Alijo
+Stash amount	Cantidad del alijo
+Set the stash to that amount	Poner el alijo en esa cantidad
+Show wallet, bank and stash	Mostrar cartera, banco y alijo
+Balances can't be read right now	No se pueden leer los saldos ahora
+Car editor	Editor de coche
+Every part the car you are in can take, fitted live with Left/Right: nothing locked, no garage.	Cada pieza que admite tu coche, montada en directo con Izquierda/Derecha: nada bloqueado, sin taller.
+Read this car again	Volver a leer este coche
+Get in a car first.	Sube primero a un coche.
+Get in a vehicle first.	Sube primero a un vehículo.
+Parts read again.	Piezas leídas de nuevo.
+The list is read by itself when you get in a car. Stock then means the parts the car has at that moment.	La lista se lee sola al subir a un coche. «De serie» = las piezas que tiene el coche en ese momento.
+Show categories with one part	Mostrar categorías con una pieza
+Off: categories with a single part (mostly the one already on the car) are left out.	Desactivado: se ocultan las categorías con una sola pieza (casi siempre la ya montada).
+Refresh the car after each part	Refrescar el coche tras cada pieza
+Applies the car's look again after a change, as Menyoo does. Turn it off if a part does not show or the game stutters.	Vuelve a aplicar el aspecto tras cada cambio, como Menyoo. Desactívalo si una pieza no aparece o el juego tartamudea.
+Mod shops	Talleres de tuning
+The mod shop kind that serves this car in the game. Here every part fits, whatever the shop.	El tipo de taller que atiende este coche en el juego. Aquí cualquier pieza se monta, sea cual sea el taller.
+Show parts from	Piezas de
+Only the parts a kind of specialist shop sells (from shvi\trainer_partshops.txt). Each part shows its shops.	Solo las piezas que vende un tipo de taller (shvi\trainer_partshops.txt). Cada pieza indica sus talleres.
+Red LED headlights	Faros LED rojos
+Fits this car's red LED headlights, if it takes them.	Monta los faros LED rojos de este coche, si los admite.
+Red LED headlights fitted.	Faros LED rojos montados.
+This car has no red LED headlights part (or its parts have no names yet).	Este coche no tiene faros LED rojos (o sus piezas aún no tienen nombre).
+Random look	Aspecto aleatorio
+A random part in every category (under the shop filter). No builds, wear, dirt or spoiler.	Una pieza al azar en cada categoría (según el filtro de taller). Sin paquetes, desgaste, suciedad ni alerón.
+Undo every change	Deshacer todos los cambios
+Puts every part back as the car was when the editor read it (Stock in a row does it for that row).	Devuelve cada pieza a como estaba al leer el coche («De serie» en una fila lo hace para esa fila).
+Stock	De serie
+Pro builds	Paquetes pro
+Pro build	Paquete pro
+A specialist shop's whole package. None takes off the one fitted here.	El paquete completo de un taller especializado. «Ninguno» quita el montado aquí.
+Save this look	Guardar este aspecto
+Keeps every part the car has now, for this car model (shvi\trainer_carlooks.txt).	Guarda todas las piezas actuales, para este modelo (shvi\trainer_carlooks.txt).
+Saved look	Aspecto guardado
+Put it on	Ponerlo
+Puts this car back as it was when the look was saved.	Deja el coche como estaba al guardar el aspecto.
+Delete it	Borrarlo
+Removes the saved look from the file.	Quita el aspecto guardado del archivo.
+No saved look for this car.	No hay aspecto guardado para este coche.
+Could not write shvi\trainer_carlooks.txt.	No se pudo escribir shvi\trainer_carlooks.txt.
+Fit parts with this editor first: the look keeps the parts fitted here.	Monta piezas con este editor primero: el aspecto guarda las piezas montadas aquí.
+Get back in the car these parts were read from.	Vuelve al coche del que se leyeron estas piezas.
+Fitting parts is not available in this build.	Montar piezas no está disponible en esta versión.
+Needs the newer Chiev core (shvi_core.dll): this one cannot read the car's parts.	Necesita el Chiev core más reciente (shvi_core.dll): este no lee las piezas.
+Categories not named yet	Categorías sin nombre
+Part categories whose name is not known yet, by hash.	Categorías de piezas cuyo nombre aún no se conoce, por hash.
+Read this car's own part categories	Leer las categorías de piezas de este coche
+Lights	Luces
+Not named yet	Sin nombre
+Paint and materials	Pintura y materiales
+Wheels and brakes	Ruedas y frenos
+Stickers, plates and livery	Pegatinas, matrículas y librea
+Interior	Interior
+Performance and security	Prestaciones y seguridad
+Wear and dirt	Desgaste y suciedad
+Custom colour (any colour)	Color personalizado (cualquiera)
+Nitrous	Nitro
+Unique vehicles	Vehículos únicos
+Mission versions (no name in the game)	Versiones de misión (sin nombre en el juego)
+Spawns the base car with the game's preset for this vehicle (paint, parts). Type to search.	Aparece el coche base con el preset del juego (pintura, piezas). Escribe para buscar.
+The game's named unique vehicles and mission versions, from shvi\trainer_presets.txt.	Los vehículos únicos con nombre del juego y versiones de misión, de shvi\trainer_presets.txt.
+Each spawn takes the next version (from shvi\trainer_presets.txt).	Cada aparición toma la siguiente versión (shvi\trainer_presets.txt).
+The game's own version of this car (from shvi\trainer_presets.txt).	La versión del juego de este coche (shvi\trainer_presets.txt).
+Letters always search a list. On: WASD and the other letters stop moving you as soon as a search page opens.	Las letras siempre buscan en una lista. Activado: WASD y las demás letras dejan de moverte en cuanto se abre una página de búsqueda.
+Page	Página
+While the menu is open	Con el menú abierto
+Game runs normally	El juego sigue normal
+Slow motion 50%	Cámara lenta 50%
+Slow motion 25%	Cámara lenta 25%
+Game paused	Juego en pausa
+Like the radio wheel: the game slows down or stops while you pick in the menu, and runs again when it closes.	Como la rueda de radio: el juego va lento o se para mientras eliges, y sigue al cerrar.
+Blur behind the menu	Desenfoque detrás del menú
+Like the weapon wheel: the game behind the menu is blurred and darker while it is open.	Como la rueda de armas: el juego detrás del menú se ve borroso y más oscuro mientras está abierto.
+Chiev VI: your shvi_core.dll is older than the menu, so most options are hidden. Close the game and run Chiev-VI-Setup.exe again (it puts the new core next to larp.exe / vodka.exe).	Chiev VI: tu shvi_core.dll es más antiguo que el menú, por eso la mayoría de las opciones están ocultas. Cierra el juego y vuelve a ejecutar Chiev-VI-Setup.exe (pone el nuevo core junto a larp.exe / vodka.exe).
+Saved vehicles	Vehículos guardados
+Cars you saved, with every part. Spawn them again any time.	Los coches que guardaste, con cada pieza. Vuelve a generarlos cuando quieras.
+Save the car I'm in	Guardar el coche en el que estoy
+Keeps this car exactly as it is now: every part, read from the game. Spawn it again any time.	Guarda este coche tal como está: cada pieza, leída del juego. Vuelve a generarlo cuando quieras.
+No saved vehicles yet	Aún no hay vehículos guardados
+Get in a car you like and choose Save the car I'm in.	Súbete a un coche que te guste y elige Guardar el coche en el que estoy.
+Saved	Guardados
+Enter: spawns it with its parts.  Right: puts its parts on the car you're in (same model).  Left: deletes it.	Intro: la genera con sus piezas.  Derecha: pone sus piezas en tu coche (mismo modelo).  Izquierda: la borra.
+Get in the car you want to save.	Súbete al coche que quieres guardar.
+Saving a car is not available in this build.	Guardar un coche no está disponible en esta versión.
+Saved vehicle: the new car did not show up; its parts were not put on.	Vehículo guardado: el coche nuevo no apareció; sus piezas no se pusieron.
+Get in a car of the same model first.	Primero súbete a un coche del mismo modelo.
+Press Left again within 5 s to delete %s.	Pulsa Izquierda otra vez en 5 s para borrar %s.
+%s deleted.	%s borrado.
+Go to a mission start (VISE)	Ir al inicio de una misión (VISE)
+Go to its start	Ir a su inicio
+Going to the start of %s. It starts there when the story has it open.	Yendo al inicio de %s. Empieza allí cuando la historia la tiene abierta.
+Blur strength (%)	Intensidad del desenfoque (%)
+How strong the blur and the dark layer behind the menu are. 100: the full weapon-wheel look. Lower: lighter.	La intensidad del desenfoque y de la capa oscura detrás del menú. 100: el efecto completo de la rueda de armas. Menos: más suave.
+%d hidden	%d ocultas
+Chiev VI: some options are hidden because your shvi_core.dll is older than the menu. Close the game and run Chiev-VI-Setup.exe again.	Chiev VI: algunas opciones están ocultas porque tu shvi_core.dll es más antiguo que el menú. Cierra el juego y vuelve a ejecutar Chiev-VI-Setup.exe.
+Chiev VI: %d more options are hidden. Settings > Show experimental options shows them.	Chiev VI: hay %d opciones más ocultas. Ajustes > Mostrar opciones experimentales las muestra.
+Show experimental options	Mostrar opciones experimentales
+Wheel size and fitment	Tamaño y ajuste de ruedas

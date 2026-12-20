@@ -1,0 +1,27 @@
+From d722d95d410eb5a322ecdfde50cb4e9be9fe0cae Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Mon, 14 Dec 2026 18:46:33 +0100
+Subject: [PATCH] Larp14: no NVIDIA profile write at start (driver settings are
+ left to the user)
+
+---
+ crates/larp-gpu/src/host.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/crates/larp-gpu/src/host.rs b/crates/larp-gpu/src/host.rs
+index d61ae0e..0a9c935 100644
+--- a/crates/larp-gpu/src/host.rs
++++ b/crates/larp-gpu/src/host.rs
+@@ -2433,7 +2433,8 @@ fn checked_device(
+             }
+             #[cfg(feature = "aftermath")]
+             crate::aftermath::enable();
+-            crate::nvprofile::apply();
++            // Larp11 local edit: no write of the NVIDIA profile at start (driver settings are left to the user).
++            // crate::nvprofile::apply();
+         });
+     }
+     // SAFETY: a hardware adapter and feature buffers of the indicated sizes.
+-- 
+2.53.0.windows.1
+

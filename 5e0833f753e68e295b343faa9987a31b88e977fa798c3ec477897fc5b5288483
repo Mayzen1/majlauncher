@@ -1,0 +1,128 @@
+﻿# Prépare une version sur CE PC, une seule fois. Lancé par Moutier69.exe, ou à la main :
+#   powershell -ExecutionPolicy Bypass -File versions\preparer.ps1 -Base versions\Larp8
+# Les shaders de remplacement dérivent de ceux du jeu : ils ne sont pas dans le zip, chacun les compile chez soi.
+#  1. AMD seulement : FSR, depuis le dépôt officiel d'AMD (empreinte SHA-256 et signature AMD vérifiées).
+#  2. Le source public de la version, depuis GitHub. Chaque fichier utile est comparé à shaders-attendus.sha256.
+#  3. Le compilateur dxc de Microsoft, toujours la même version : celui du Windows SDK si c'est elle, sinon nuget.org
+#     (empreinte SHA-512 vérifiée). Les versions plus récentes refusent deux de ces shaders.
+# -Source : un dossier du source déjà téléchargé.
+param([Parameter(Mandatory)][string]$Base, [string]$Source = '')
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
+# Windows PowerShell 5.1 peut encore proposer TLS 1.0 par défaut : GitHub et nuget exigent TLS 1.2.
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+function Dire($t) { [Console]::Out.WriteLine($t); [Console]::Out.Flush() }
+trap { Dire "ERREUR : $($_.Exception.Message)"; [Console]::Error.WriteLine("$_`n$($_.ScriptStackTrace)"); exit 1 }
+
+$Base = (Resolve-Path -LiteralPath $Base).Path.TrimEnd('\')
+$p = Get-Content -LiteralPath "$Base\preparation.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$tmp = "$Base\_preparation"; $neuf = "$Base\shader-replace.nouveau"; $out = "$Base\shader-replace"
+$dxcVersion = '1.9.2602.17'
+$dxcSha512 = 'fef789c7df8fff5f020825c8439f7bf4150752b6633fdf95c8554660fb18c0f04ffadd2ced526db7bf2758928593942ac1529fed1b194c0598289bc2039c4230'
+New-Item -ItemType Directory -Force $tmp | Out-Null
+
+function Prendre($url, $fichier, $algo, $attendu) {
+    Invoke-WebRequest $url -OutFile "$fichier.part" -UseBasicParsing
+    if ($attendu) {
+        $h = (Get-FileHash -LiteralPath "$fichier.part" -Algorithm $algo).Hash
+        if ($h -ne $attendu) { Remove-Item -LiteralPath "$fichier.part"; throw "$(Split-Path $fichier -Leaf) : le fichier reçu n'est pas celui attendu." }
+    }
+    Move-Item -LiteralPath "$fichier.part" $fichier -Force
+}
+
+Dire 'Vérification des fichiers du zip…'
+# Les fichiers venus d'Internet sont marqués par Windows, qui demanderait une confirmation pour chacun.
+Get-ChildItem -LiteralPath (Split-Path (Split-Path $Base)) -Recurse -File -Include *.exe, *.dll, *.asi, *.ps1 | Unblock-File
+
+if ($p.fsr) {
+    New-Item -ItemType Directory -Force "$Base\fsr" | Out-Null
+    foreach ($f in $p.fsr.fichiers) {
+        $cible = "$Base\fsr\$($f.nom)"
+        if ((Test-Path -LiteralPath $cible) -and (Get-FileHash -LiteralPath $cible -Algorithm SHA256).Hash -eq $f.sha256) { continue }
+        Dire "Téléchargement de FSR, dépôt officiel d'AMD : $($f.nom)…"
+        Prendre "$($p.fsr.depot)/$($f.chemin)" "$tmp\$($f.nom)" SHA256 $f.sha256
+        if ($f.nom -like '*.dll') {
+            $s = Get-AuthenticodeSignature -LiteralPath "$tmp\$($f.nom)"
+            if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'Advanced Micro Devices') { throw "$($f.nom) : signature AMD invalide ($($s.Status))." }
+        }
+        Move-Item -LiteralPath "$tmp\$($f.nom)" $cible -Force
+    }
+}
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function Extraire($zip, $motif, $ou) {
+    New-Item -ItemType Directory -Force $ou | Out-Null
+    $a = [IO.Compression.ZipFile]::OpenRead($zip)
+    try { foreach ($e in $a.Entries) { if ($e.FullName -match $motif) { [IO.Compression.ZipFileExtensions]::ExtractToFile($e, "$ou\$($Matches[1])", $true) } } }
+    finally { $a.Dispose() }
+}
+
+if ($Source) { $replace = "$Source\shaders\replace" }
+else {
+    $zip = "$tmp\source-$($p.commit).zip"
+    if (-not (Test-Path -LiteralPath $zip)) {
+        Dire "Téléchargement du source public de $($p.nom), environ 12 Mo…"
+        Prendre "$($p.depot)/archive/$($p.commit).zip" $zip
+    }
+    # Seulement shaders\replace : les autres chemins peuvent dépasser la limite de Windows.
+    $replace = "$tmp\replace"
+    Extraire $zip '^[^/]+/shaders/replace/([^/\\]+)$' $replace
+}
+$attendus = @{}
+foreach ($l in Get-Content -LiteralPath "$Base\shaders-attendus.sha256") { if ($l -match '^([0-9a-f]{64})\s+(\S+)$') { $attendus[$Matches[2]] = $Matches[1] } }
+if (-not $attendus.Count) { throw 'Liste des shaders vide : extrais le zip à nouveau.' }
+foreach ($nom in $attendus.Keys) {
+    if (-not (Test-Path -LiteralPath "$replace\$nom")) { throw "Fichier absent du source : $nom" }
+    if ((Get-FileHash -LiteralPath "$replace\$nom" -Algorithm SHA256).Hash -ne $attendus[$nom]) { throw "Fichier différent de la version relue : $nom" }
+}
+
+$dxc = Get-Item 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\dxc.exe' -ErrorAction SilentlyContinue |
+    Where-Object { "$(& $_.FullName --version 2>$null)".Contains("($dxcVersion)") } | Select-Object -First 1 -ExpandProperty FullName
+if (-not $dxc) {
+    $dxc = "$tmp\dxc\dxc.exe"
+    if (-not (Test-Path -LiteralPath $dxc)) {
+        Dire 'Téléchargement du compilateur de shaders de Microsoft, environ 50 Mo…'
+        $n = "$tmp\dxc-$dxcVersion.zip"
+        Prendre "https://www.nuget.org/api/v2/package/Microsoft.Direct3D.DXC/$dxcVersion" $n SHA512 $dxcSha512
+        Extraire $n '^build/native/bin/x64/([^/\\]+\.(?:exe|dll))$' "$tmp\dxc"
+        if (-not (Test-Path -LiteralPath $dxc)) { throw 'dxc.exe introuvable dans le paquet de Microsoft.' }
+    }
+}
+
+# Mêmes options et mêmes variantes que apps\larp\build.rs de cette version.
+$profils = @{ compute = 'cs_6_6'; pixel = 'ps_6_6'; vertex = 'vs_6_6'; mesh = 'ms_6_6' }
+if (Test-Path -LiteralPath $neuf) { Remove-Item -LiteralPath $neuf -Recurse -Force }
+New-Item -ItemType Directory -Force $neuf | Out-Null
+$aFaire = @($attendus.Keys | Where-Object { $_ -match '^[0-9a-f]{16}\.(compute|pixel|vertex|mesh)\.(hlsl|views|interface|cbvs|srvs|tsrvs|tuavs)$' } | Sort-Object)
+$i = 0; $faits = 0
+foreach ($fichier in $aFaire) {
+    $i++
+    $null = $fichier -match '^([0-9a-f]{16}\.(\w+))\.(\w+)$'
+    $nom, $profil, $type = $Matches[1], $profils[$Matches[2]], $Matches[3]
+    $f = "$replace\$fichier"
+    if ($type -ne 'hlsl') { Copy-Item -LiteralPath $f "$neuf\$nom.$type"; continue }
+    Dire "PROGRESS $i/$($aFaire.Count)"
+    $sorties = @(, @('.', @()))
+    # Vodka 0.7.3 : une seconde copie sans optimisation de ce shader, pour certains pilotes NVIDIA.
+    if ($p.sansOptimisation -contains $nom) { $sorties = @(, @('.', @())) + @(, @('nvidia-od', @('-Od'))) }
+    if ($p.variantes -and (Select-String -LiteralPath $f -Pattern '^\s*#include.*view_heap_layout\.hlsli' -Quiet)) {
+        $sorties = @(, @('.', @('-DLARP_VIEW_HEAP_SIZE=1000000u'))) + @(, @('heap-2097152', @('-DLARP_VIEW_HEAP_SIZE=2097152u')))
+    }
+    foreach ($s in $sorties) {
+        New-Item -ItemType Directory -Force "$neuf\$($s[0])" | Out-Null
+        $arg = @('-nologo', '-T', $profil, '-E', 'main', '-HV', '2021', $(if ($s[1] -contains '-Od') { '-Od' } else { '-O3' }), '-Qstrip_reflect') + @($p.options) + @($s[1] | Where-Object { $_ -ne '-Od' }) + @($f, '-Fo', "$neuf\$($s[0])\$nom.dxil") | Where-Object { $_ }
+        $ErrorActionPreference = 'Continue'
+        $dit = & $dxc @arg 2>&1 | Out-String
+        $ErrorActionPreference = 'Stop'
+        if ($LASTEXITCODE) { [Console]::Error.WriteLine($dit); throw "Le shader $nom n'a pas pu être compilé." }
+        $faits++
+    }
+}
+if ($faits -ne $p.attendus) { throw "$faits shaders compilés au lieu de $($p.attendus)." }
+# En dernier : une préparation interrompue n'a jamais l'air finie.
+if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
+Move-Item -LiteralPath $neuf $out
+Set-Content -LiteralPath "$Base\$($p.marque)" "$faits shaders" -Encoding ASCII
+Remove-Item -LiteralPath $tmp -Recurse -Force
+Dire "Terminé : $faits shaders prêts."

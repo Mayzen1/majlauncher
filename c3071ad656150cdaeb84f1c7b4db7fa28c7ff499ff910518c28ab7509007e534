@@ -1,0 +1,12 @@
+{
+ "nom": "Vodka 0.7.7",
+ "depot": "https://github.com/skuza-oss/vodka",
+ "commit": "6a4f304a73eb96a7ba3504a956ec93f4d6527614",
+ "options": [],
+ "variantes": false,
+ "sansOptimisation": [
+  "191ecaed66eea3b1.compute"
+ ],
+ "attendus": 111,
+ "marque": "prepare-6a4f304.ok"
+}

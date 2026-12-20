@@ -1,0 +1,319 @@
+From f5f8a5bcb79777f59e714b8d703bd5dff9db6339 Mon Sep 17 00:00:00 2001
+From: Moutier69 <moutier69@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 01:26:28 +0100
+Subject: [PATCH 3/6] Larp17: Moutier69 name, violet theme and style for the
+ launcher
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ launcher/index.html                | 17 ++-----
+ launcher/public/boot-splash.css    |  6 +--
+ launcher/src-tauri/tauri.conf.json |  4 +-
+ launcher/src/main.ts               |  1 +
+ launcher/src/moutier69.css         | 79 ++++++++++++++++++++++++++++++
+ launcher/src/palette.ts            | 34 ++++++-------
+ launcher/src/shell.ts              |  4 +-
+ launcher/src/theme.css             | 29 +++++------
+ 8 files changed, 123 insertions(+), 51 deletions(-)
+ create mode 100644 launcher/src/moutier69.css
+
+diff --git a/launcher/index.html b/launcher/index.html
+index 60afab7..a16682f 100644
+--- a/launcher/index.html
++++ b/launcher/index.html
+@@ -1,9 +1,9 @@
+ <!doctype html>
+-<html lang="en" data-theme="ember">
++<html lang="fr" data-theme="ember">
+ <head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-  <title>VODKA</title>
++  <title>Moutier69</title>
+   <link rel="icon" type="image/svg+xml" href="/brand/H5-mini.svg">
+   <link rel="stylesheet" href="/boot-splash.css">
+ </head>
+@@ -11,17 +11,8 @@
+   <div id="app"></div>
+   <div id="boot-splash" class="boot-splash" aria-hidden="true" data-tauri-drag-region>
+     <div class="boot-splash-lockup">
+-      <svg class="boot-splash-mark" xmlns="http://www.w3.org/2000/svg" viewBox="588 545 360 363" width="124" height="124" aria-hidden="true">
+-        <g class="mark" fill="var(--accent, #f97316)">
+-          <mask id="dawn-splash-cut" maskUnits="userSpaceOnUse" x="588" y="545" width="360" height="363">
+-            <rect x="588" y="545" width="360" height="363" fill="white"/>
+-            <path fill="black" class="dawn-feather" d="M622 644Q615 621 636 621H690Q708 621 715 640L766 780L825 655Q852 585 916 612Q929 619 922 632Q858 618 835 671Q882 637 907 666Q868 655 814 716Q865 681 893 696Q853 696 798 766Q830 734 875 732L818 841Q807 861 790 861H749Q721 861 708 831Z"/>
+-            <path fill="black" class="dawn-water" d="M578 912H958V919H578ZM578 912H583V926H578ZM953 912H958V926H953ZM578 926H958V933.5H578ZM578 926H583V940H578ZM953 926H958V940H953Z"/>
+-          </mask>
+-          <path mask="url(#dawn-splash-cut)" class="dawn-sky" d="M588 630Q588 545 673 545H863Q948 545 948 630V823Q948 908 863 908H673Q588 908 588 823Z"/>
+-        </g>
+-      </svg>
+-      <span class="boot-splash-word">VODKA</span>
++      <svg class="boot-splash-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" width="96" height="96" aria-hidden="true"><path fill="#b26bff" d="M8 0H13L5 22H0Z"/><path fill="#b26bff" fill-opacity=".6" d="M12 0H17L9 22H4Z"/><path fill="#b26bff" fill-opacity=".3" d="M16 0H21L13 22H8Z"/></svg>
++      <span class="boot-splash-word">Moutier<span style="color:#b26bff">69</span></span>
+     </div>
+   </div>
+   <script type="module" src="/src/main.ts"></script>
+diff --git a/launcher/public/boot-splash.css b/launcher/public/boot-splash.css
+index 77e3607..eef5bdf 100644
+--- a/launcher/public/boot-splash.css
++++ b/launcher/public/boot-splash.css
+@@ -1,6 +1,6 @@
+ html, body {
+   margin: 0;
+-  background: #0c0b0a;
++  background: #0b0716;
+ }
+ 
+ .boot-splash {
+@@ -9,7 +9,7 @@ html, body {
+   z-index: 9999;
+   display: grid;
+   place-items: center;
+-  background: linear-gradient(180deg, var(--bg-elevated, #141210), var(--bg, #0c0b0a) 55%);
++  background: linear-gradient(180deg, var(--bg-elevated, #2b1458), var(--bg, #0b0716) 55%);
+   opacity: 1;
+ }
+ 
+@@ -30,7 +30,7 @@ html, body {
+ }
+ 
+ .boot-splash-word {
+-  font: italic 900 34px/1 Archivo, system-ui, sans-serif;
++  font: 600 34px/1 Bahnschrift, "Segoe UI", sans-serif;
+   letter-spacing: 0.04em;
+   color: var(--fg, #f5f2ee);
+ }
+diff --git a/launcher/src-tauri/tauri.conf.json b/launcher/src-tauri/tauri.conf.json
+index 8fe2c31..e5375cd 100644
+--- a/launcher/src-tauri/tauri.conf.json
++++ b/launcher/src-tauri/tauri.conf.json
+@@ -13,13 +13,13 @@
+     "windows": [{
+       "label": "main",
+       "create": false,
+-      "title": "VODKA",
++      "title": "Moutier69",
+       "decorations": false,
+       "width": 1040,
+       "height": 700,
+       "minWidth": 820,
+       "minHeight": 560,
+-      "backgroundColor": "#0c0b0a"
++      "backgroundColor": "#0b0716"
+     }],
+     "security": {
+       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; style-src-attr 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
+diff --git a/launcher/src/main.ts b/launcher/src/main.ts
+index 933180e..2b84835 100644
+--- a/launcher/src/main.ts
++++ b/launcher/src/main.ts
+@@ -107,6 +107,7 @@ import './style.css'
+ import './shell.css'
+ import './redesign.css'
+ import './brand-dawn.css'
++import './moutier69.css'
+ import { showRow, stepRow } from './pages/settings/selector'
+ 
+ function wireEvents(): void {
+diff --git a/launcher/src/moutier69.css b/launcher/src/moutier69.css
+new file mode 100644
+index 0000000..8ddcd2f
+--- /dev/null
++++ b/launcher/src/moutier69.css
+@@ -0,0 +1,79 @@
++/* Moutier69 (Larp17): the style of our own launcher (Launcher-Moutier69\src\ui.xaml) over VODKA's.
++ * Bahnschrift, square corners, a violet glow from the top right, the gradient Play button with cut corners,
++ * a violet bar on the left of what is selected. Colours come from the theme tokens (theme.css "ember"). */
++
++:root {
++  --font-sans: Bahnschrift, "Segoe UI Variable Text", "Segoe UI", sans-serif;
++  --font-display: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", sans-serif;
++  --radius-xs: 0px;
++  --radius-sm: 2px;
++  --radius-md: 3px;
++  --slab: linear-gradient(180deg, #9d4dff, #7429db);
++}
++
++body,
++.app-frame {
++  font-family: var(--font-sans);
++}
++
++/* the glow of the WPF window: a radial violet from the top right */
++.app-frame {
++  background:
++    radial-gradient(ellipse 80% 80% at 85% -10%, #2b1458 0%, #0e0820 75%, var(--bg) 100%),
++    var(--bg);
++}
++
++/* name: "Moutier" in white, "69" in violet, upright like ours */
++.brand b {
++  font: 600 25px/1 Bahnschrift, var(--font-sans);
++  font-stretch: normal;
++  letter-spacing: 0;
++}
++.brand b .m69 {
++  color: var(--accent);
++}
++.brand .brand-mark {
++  width: 26px;
++  height: 26px;
++  aspect-ratio: 1;
++}
++
++/* tabs: upright Bahnschrift, the selection a flat violet slab */
++.nv {
++  font: 600 16px/1 Bahnschrift, var(--font-sans);
++  font-stretch: normal;
++  letter-spacing: 0.04em;
++}
++.slab {
++  border-radius: 0;
++}
++
++/* Play: violet gradient, a light edge, two cut corners (our "Jouer" button) */
++.btn.primary {
++  background: var(--slab);
++  color: #fff;
++  border: 1px solid #d4adff;
++}
++.btn.primary:hover:not(:disabled) {
++  background: #a95fff;
++  filter: none;
++}
++.launch-group .btn-launch {
++  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
++  border-radius: 0;
++}
++#launch-more {
++  border-radius: 0;
++}
++
++/* cards and panels: the translucent violet card of ours, square */
++.card,
++.panel,
++.drawer {
++  border-radius: 0;
++}
++
++/* focus and selected rows: the violet bar on the left */
++.nav-item[aria-selected="true"]::before {
++  background: var(--accent);
++}
+diff --git a/launcher/src/palette.ts b/launcher/src/palette.ts
+index 2045189..9008f36 100644
+--- a/launcher/src/palette.ts
++++ b/launcher/src/palette.ts
+@@ -38,24 +38,24 @@ export const PALETTE_PRESETS: PalettePreset[] = [
+   {
+     id: 'ember',
+     backendPreset: 'ember',
+-    name: 'VODKA',
+-    tagline: 'Dark volcanic charcoal & orange',
++    name: 'Moutier69',
++    tagline: 'Violet nuit, comme le lanceur Moutier69',
+     scheme: 'dark',
+     tokens: {
+-      bg: '#0c0b0a',
+-      'bg-elevated': '#141210',
+-      surface: '#1c1917',
+-      'surface-hover': '#26221f',
+-      border: '#2a2522',
+-      'border-strong': '#433b35',
+-      fg: '#f5f2ee',
+-      'fg-muted': '#a89f96',
+-      'fg-subtle': '#736a62',
+-      accent: '#f97316',
+-      'accent-fg': '#140900',
+-      ok: '#4ade80',
+-      warn: '#fbbf24',
+-      danger: '#f87171',
++      bg: '#0b0716',
++      'bg-elevated': '#120a22',
++      surface: '#150d2a',
++      'surface-hover': '#221640',
++      border: '#2c1d50',
++      'border-strong': '#5b3aa0',
++      fg: '#f7f3ff',
++      'fg-muted': '#a89acc',
++      'fg-subtle': '#7a6ca3',
++      accent: '#b26bff',
++      'accent-fg': '#ffffff',
++      ok: '#6fe7d2',
++      warn: '#ffb84d',
++      danger: '#ff6b8a',
+     },
+   },
+   {
+@@ -345,5 +345,5 @@ export function formatCssTokensSnippet(theme: Theme): string {
+   const active = getPreset(detectActivePreset(theme))
+   const resolved = resolveEffectiveTokens(theme)
+   const lines = THEME_TOKENS.map(({ key }) => `  --${key}: ${resolved[key]};`)
+-  return `/* VODKA Launcher — ${active.name} Palette */\n:root {\n  color-scheme: ${active.scheme};\n${lines.join('\n')}\n}\n`
++  return `/* Moutier69 Launcher — ${active.name} Palette */\n:root {\n  color-scheme: ${active.scheme};\n${lines.join('\n')}\n}\n`
+ }
+diff --git a/launcher/src/shell.ts b/launcher/src/shell.ts
+index fca313f..cdee72c 100644
+--- a/launcher/src/shell.ts
++++ b/launcher/src/shell.ts
+@@ -977,7 +977,7 @@ function mountShell(): void {
+   listenForClose()
+   window.addEventListener('resize', fitShell)
+   void document.fonts.ready.then(fitShell)
+-  const brandMark = `<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="588 545 360 363" width="30" height="30" aria-hidden="true" data-tauri-drag-region><g class="mark" fill="var(--accent, #ff7412)"><mask id="dawn-brand-cut" maskUnits="userSpaceOnUse" x="588" y="545" width="360" height="363"><rect x="588" y="545" width="360" height="363" fill="white"/><path fill="black" class="ink" d="M622 644Q615 621 636 621H690Q708 621 715 640L766 780L825 655Q852 585 916 612Q929 619 922 632Q858 618 835 671Q882 637 907 666Q868 655 814 716Q865 681 893 696Q853 696 798 766Q830 734 875 732L818 841Q807 861 790 861H749Q721 861 708 831Z"/></mask><path mask="url(#dawn-brand-cut)" d="M588 630Q588 545 673 545H863Q948 545 948 630V823Q948 908 863 908H673Q588 908 588 823Z"/></g></svg>`
++  const brandMark = `<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" width="30" height="30" aria-hidden="true" data-tauri-drag-region><path fill="#b26bff" d="M8 0H13L5 22H0Z"/><path fill="#b26bff" fill-opacity=".6" d="M12 0H17L9 22H4Z"/><path fill="#b26bff" fill-opacity=".3" d="M16 0H21L13 22H8Z"/></svg>`
+   app.innerHTML = `
+     <div class="app-frame" id="app-frame">
+       <div class="titlebar" data-tauri-drag-region>
+@@ -989,7 +989,7 @@ function mountShell(): void {
+       </div>
+ 
+       <header class="top" data-tauri-drag-region>
+-        <div class="brand" data-tauri-drag-region>${brandMark}<b data-tauri-drag-region>VODKA</b></div>
++        <div class="brand" data-tauri-drag-region>${brandMark}<b data-tauri-drag-region>Moutier<span class="m69">69</span></b></div>
+         <nav class="nav" role="tablist" aria-label="${tx('Primary views')}">
+           <span class="slab"></span>
+           ${primary.map(id => `<button class="nv" id="tab-${id}" role="tab" data-tab="${id}" aria-controls="pane"
+diff --git a/launcher/src/theme.css b/launcher/src/theme.css
+index 6ff6828..27a3dc9 100644
+--- a/launcher/src/theme.css
++++ b/launcher/src/theme.css
+@@ -25,20 +25,21 @@
+ :root,
+ :root[data-theme="ember"] {
+   color-scheme: dark;
+-  --bg: #0c0b0a;
+-  --bg-elevated: #141210;
+-  --surface: #1c1917;
+-  --surface-hover: #26221f;
+-  --border: #2a2522;
+-  --border-strong: #433b35;
+-  --fg: #f5f2ee;
+-  --fg-muted: #a89f96;
+-  --fg-subtle: #736a62;
+-  --accent: #f97316;
+-  --accent-fg: #140900;
+-  --ok: #4ade80;
+-  --warn: #fbbf24;
+-  --danger: #f87171;
++  /* Moutier69 (Larp17): the violet of our own launcher */
++  --bg: #0b0716;
++  --bg-elevated: #120a22;
++  --surface: #150d2a;
++  --surface-hover: #221640;
++  --border: #2c1d50;
++  --border-strong: #5b3aa0;
++  --fg: #f7f3ff;
++  --fg-muted: #a89acc;
++  --fg-subtle: #7a6ca3;
++  --accent: #b26bff;
++  --accent-fg: #ffffff;
++  --ok: #6fe7d2;
++  --warn: #ffb84d;
++  --danger: #ff6b8a;
+ }
+ 
+ :root[data-theme="obsidian"] {
+-- 
+2.53.0.windows.1
+

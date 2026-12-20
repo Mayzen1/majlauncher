@@ -1,0 +1,1585 @@
+{
+ "note": "Le launcher propose la version faite pour ta carte. Les chiffres viennent de ta dernière partie d'au moins 3 minutes en jeu : FPS rendus, sans images générées. À-coups : part des moments où une image a pris plus de 100 ms.",
+ "versions": [
+  {
+   "nom": "Larp14",
+   "description": "NVIDIA RTX · Vodka 0.7.7 · conseillée, moins de mémoire carte",
+   "note": "",
+   "base": "versions\\Larp14",
+   "sl": "versions\\streamline",
+   "exe": "vodka.exe",
+   "travail": "",
+   "prefixe": "l14",
+   "reglagesIni": "home\\data\\7952987A\\settings.ini",
+   "env": {
+    "LARP_CACHE_DIR": "{base}\\home\\cache",
+    "LARP_DATA_DIR": "{base}\\home\\data",
+    "LARP_SHADER_REPLACE": "{base}\\shader-replace",
+    "LARP_LOG": "info",
+    "LARP_DLSS_PATH": "{sl}",
+    "LARP_STREAMLINE_DIR": "{sl}",
+    "LARP_MNK_BINDINGS": "{base}\\bindings.ini"
+   },
+   "envMenu": {
+    "SHVI_HOME": "{base}",
+    "SHVI_ARROWS": "1"
+   },
+   "warmup": true,
+   "petitPanneau": true,
+   "preparation": "{base}\\..\\preparer.ps1",
+   "reglages": {
+    "resolution": [
+     "3840x2400",
+     "3840x2160",
+     "3440x1440",
+     "2560x1600",
+     "2560x1440",
+     "1920x1200",
+     "1920x1080",
+     "1680x1050",
+     "1664x936",
+     "1280x800",
+     "1280x720"
+    ],
+    "display_mode": [
+     "borderless",
+     "windowed"
+    ],
+    "hdr": [
+     "off",
+     "on"
+    ],
+    "hdr_peak_brightness": [],
+    "hdr_black_level": [],
+    "hdr_brightness": [],
+    "hdr_paper_white": [],
+    "frame_rate": [
+     "20",
+     "30",
+     "40",
+     "60"
+    ],
+    "upscaler": [
+     "off",
+     "dlss",
+     "fsr",
+     "xess"
+    ],
+    "upscaler_mode": [
+     "native",
+     "ultra quality",
+     "quality",
+     "balanced",
+     "performance",
+     "ultra performance"
+    ],
+    "upscaler_sharpening": [
+     "off",
+     "0.1",
+     "0.2",
+     "0.3",
+     "0.4",
+     "0.5",
+     "0.6",
+     "0.7",
+     "0.8",
+     "0.9",
+     "1"
+    ],
+    "upscaler_sharpener": [
+     "rcas",
+     "cas"
+    ],
+    "ray_reconstruction": [
+     "off",
+     "on"
+    ],
+    "neural_rendering": [
+     "off",
+     "on"
+    ],
+    "neural_rendering_scale": [
+     "100%",
+     "75%",
+     "50%",
+     "25%"
+    ],
+    "frame_generation": [
+     "off",
+     "2x",
+     "3x",
+     "4x"
+    ],
+    "frame_generator": [
+     "dlss",
+     "fsr",
+     "xess"
+    ],
+    "reflex": [
+     "off",
+     "on",
+     "boost"
+    ],
+    "frame_warp": [
+     "off",
+     "on"
+    ],
+    "frame_warp_reach": [
+     "1.0",
+     "1.5",
+     "1.9",
+     "2.5",
+     "3.0",
+     "4.0"
+    ],
+    "texture_detail": [
+     "full",
+     "1 level down",
+     "2 levels down"
+    ],
+    "depth_of_field": [
+     "off",
+     "on"
+    ],
+    "first_person": [
+     "off",
+     "on"
+    ],
+    "vignette": [
+     "off",
+     "on"
+    ],
+    "aim_vignette": [
+     "off",
+     "on"
+    ],
+    "dark_edges": [
+     "off",
+     "on"
+    ],
+    "heat_haze": [
+     "off",
+     "on"
+    ],
+    "draw_scale": [
+     "20%",
+     "30%",
+     "40%",
+     "50%",
+     "60%",
+     "70%",
+     "80%",
+     "90%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "crowd_density": [
+     "0%",
+     "10%",
+     "25%",
+     "40%",
+     "50%",
+     "65%",
+     "75%",
+     "85%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "traffic_density": [
+     "0%",
+     "10%",
+     "25%",
+     "40%",
+     "50%",
+     "65%",
+     "75%",
+     "85%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "scaling_mode": [
+     "1/1",
+     "1/2",
+     "2/3",
+     "3/4",
+     "4/5",
+     "5/6",
+     "7/8",
+     "9/10",
+     "11/12",
+     "14/15",
+     "29/30"
+    ],
+    "taa": [
+     "0",
+     "1",
+     "2"
+    ],
+    "motion_blur": [
+     "off",
+     "on"
+    ],
+    "motion_blur_limit": [
+     "4",
+     "8",
+     "12",
+     "16",
+     "24",
+     "32"
+    ],
+    "motion_blur_scale": [
+     "0.25",
+     "0.5",
+     "0.75",
+     "1",
+     "1.5",
+     "2"
+    ],
+    "gamma": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30"
+    ],
+    "sync_interval": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "rain_fix": [
+     "off",
+     "on"
+    ],
+    "panel_scale": [
+     "75%",
+     "100%",
+     "125%",
+     "150%",
+     "200%"
+    ],
+    "perf_alerts": [
+     "auto",
+     "always",
+     "off"
+    ],
+    "left_stick_sensitivity": [
+     "25%",
+     "50%",
+     "60%",
+     "70%",
+     "80%",
+     "90%",
+     "100%",
+     "110%",
+     "120%",
+     "130%",
+     "140%",
+     "150%",
+     "175%",
+     "200%"
+    ],
+    "left_stick_curve": [
+     "linear",
+     "quadratic"
+    ],
+    "right_stick_sensitivity": [
+     "25%",
+     "50%",
+     "60%",
+     "70%",
+     "80%",
+     "90%",
+     "100%",
+     "110%",
+     "120%",
+     "130%",
+     "140%",
+     "150%",
+     "175%",
+     "200%"
+    ],
+    "right_stick_curve": [
+     "linear",
+     "quadratic"
+    ]
+   },
+   "carte": "NVIDIA|GeForce",
+   "pret": [
+    "{base}\\shader-replace",
+    "{base}\\prepare-6a4f304.ok"
+   ],
+   "profil": "{base}\\outils\\darner.exe",
+   "preparationAide": "Télécharge environ 60 Mo (GitHub et Microsoft), puis les compile chez toi. Quelques minutes.",
+   "conseils": {
+    "frame_rate": "60",
+    "frame_generation": "2x",
+    "frame_generator": "dlss"
+   },
+   "envChoix": {
+    "clavier=qwerty": {
+     "LARP_MNK_BINDINGS": "{base}\\bindings-qwerty.ini"
+    }
+   },
+   "reprendre": "Larp11",
+   "options": [
+    "vsync",
+    "dechirement",
+    "bandeau",
+    "langue",
+    "async",
+    "dstorage",
+    "ds_gachettes",
+    "ds_force",
+    "ds_vibrations",
+    "ds_barre",
+    "budget_carte",
+    "intro"
+   ]
+  },
+  {
+   "nom": "Larp17",
+   "description": "NVIDIA RTX et AMD Radeon · Vodka 0.8.1 · nouvelle, avec le lanceur Vodka aux couleurs Moutier69",
+   "note": "NVIDIA RTX et AMD Radeon",
+   "base": "versions\\Larp17",
+   "sl": "versions\\streamline",
+   "exe": "vodka.exe",
+   "travail": "",
+   "prefixe": "l17",
+   "reglagesIni": "home\\data\\7952987A\\settings.ini",
+   "env": {
+    "LARP_CACHE_DIR": "{base}\\home\\cache",
+    "LARP_DATA_DIR": "{base}\\home\\data",
+    "LARP_MNK_BINDINGS": "{base}\\bindings.ini"
+   },
+   "envMenu": {},
+   "warmup": false,
+   "petitPanneau": true,
+   "preparation": "{base}\\..\\preparer.ps1",
+   "reglages": {},
+   "carte": "",
+   "pret": [
+    "{base}\\shader-replace",
+    "{base}\\prepare-da4549a.ok",
+    "{base}\\fsr\\amd_fidelityfx_loader_dx12.dll"
+   ],
+   "profil": "{base}\\..\\Larp14\\outils\\darner.exe",
+   "preparationAide": "Télécharge environ 60 Mo (GitHub et Microsoft), puis les compile chez toi. Quelques minutes.",
+   "conseils": {},
+   "envChoix": {},
+   "options": [],
+   "reprendre": "Larp14",
+   "lanceur": "vodka-launcher.exe"
+  },
+  {
+   "nom": "Larp11",
+   "description": "NVIDIA RTX · Vodka 0.7.3 · plus rapide que Larp8 sur RTX 5080",
+   "note": "",
+   "base": "versions\\Larp11",
+   "sl": "versions\\streamline",
+   "exe": "vodka.exe",
+   "travail": "",
+   "prefixe": "l11",
+   "reglagesIni": "home\\data\\7952987A\\settings.ini",
+   "env": {
+    "LARP_CACHE_DIR": "{base}\\home\\cache",
+    "LARP_DATA_DIR": "{base}\\home\\data",
+    "LARP_SHADER_REPLACE": "{base}\\shader-replace",
+    "LARP_LOG": "info",
+    "LARP_DLSS_PATH": "{sl}",
+    "LARP_STREAMLINE_DIR": "{sl}",
+    "LARP_MNK_BINDINGS": "{base}\\bindings.ini"
+   },
+   "envMenu": {
+    "SHVI_HOME": "{base}",
+    "SHVI_ARROWS": "1"
+   },
+   "warmup": true,
+   "petitPanneau": true,
+   "preparation": "{base}\\..\\preparer.ps1",
+   "reglages": {
+    "resolution": [
+     "3840x2400",
+     "3840x2160",
+     "3440x1440",
+     "2560x1600",
+     "2560x1440",
+     "1920x1200",
+     "1920x1080",
+     "1680x1050",
+     "1664x936",
+     "1280x800",
+     "1280x720"
+    ],
+    "display_mode": [
+     "borderless",
+     "windowed"
+    ],
+    "hdr": [
+     "off",
+     "on"
+    ],
+    "frame_rate": [
+     "20",
+     "30",
+     "40",
+     "60"
+    ],
+    "upscaler": [
+     "off",
+     "dlss",
+     "fsr",
+     "xess"
+    ],
+    "upscaler_mode": [
+     "native",
+     "ultra quality",
+     "quality",
+     "balanced",
+     "performance",
+     "ultra performance"
+    ],
+    "upscaler_sharpening": [
+     "off",
+     "0.1",
+     "0.2",
+     "0.3",
+     "0.4",
+     "0.5",
+     "0.6",
+     "0.7",
+     "0.8",
+     "0.9",
+     "1"
+    ],
+    "upscaler_sharpener": [
+     "rcas",
+     "cas"
+    ],
+    "ray_reconstruction": [
+     "off",
+     "on"
+    ],
+    "neural_rendering": [
+     "off",
+     "on"
+    ],
+    "neural_rendering_scale": [
+     "100%",
+     "75%",
+     "50%"
+    ],
+    "frame_generation": [
+     "off",
+     "2x",
+     "3x",
+     "4x"
+    ],
+    "frame_generator": [
+     "dlss",
+     "fsr",
+     "xess"
+    ],
+    "reflex": [
+     "off",
+     "on",
+     "boost"
+    ],
+    "frame_warp": [
+     "off",
+     "on"
+    ],
+    "texture_detail": [
+     "full",
+     "1 level down",
+     "2 levels down"
+    ],
+    "depth_of_field": [
+     "off",
+     "on"
+    ],
+    "first_person": [
+     "off",
+     "on"
+    ],
+    "vignette": [
+     "off",
+     "on"
+    ],
+    "aim_vignette": [
+     "off",
+     "on"
+    ],
+    "dark_edges": [
+     "off",
+     "on"
+    ],
+    "heat_haze": [
+     "off",
+     "on"
+    ],
+    "draw_scale": [
+     "20%",
+     "30%",
+     "40%",
+     "50%",
+     "60%",
+     "70%",
+     "80%",
+     "90%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "crowd_density": [
+     "0%",
+     "10%",
+     "25%",
+     "40%",
+     "50%",
+     "65%",
+     "75%",
+     "85%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "traffic_density": [
+     "0%",
+     "10%",
+     "25%",
+     "40%",
+     "50%",
+     "65%",
+     "75%",
+     "85%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "scaling_mode": [
+     "1/1",
+     "1/2",
+     "2/3",
+     "3/4",
+     "4/5",
+     "5/6",
+     "7/8",
+     "9/10",
+     "11/12",
+     "14/15",
+     "29/30"
+    ],
+    "taa": [
+     "0",
+     "1",
+     "2"
+    ],
+    "motion_blur": [
+     "off",
+     "on"
+    ],
+    "motion_blur_limit": [
+     "4",
+     "8",
+     "12",
+     "16",
+     "24",
+     "32"
+    ],
+    "motion_blur_scale": [
+     "0.25",
+     "0.5",
+     "0.75",
+     "1",
+     "1.5",
+     "2"
+    ],
+    "gamma": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30"
+    ],
+    "sync_interval": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "panel_scale": [
+     "75%",
+     "100%",
+     "125%",
+     "150%",
+     "200%"
+    ]
+   },
+   "carte": "NVIDIA|GeForce",
+   "pret": [
+    "{base}\\shader-replace",
+    "{base}\\prepare-8ae22b0.ok"
+   ],
+   "profil": "{base}\\outils\\darner.exe",
+   "preparationAide": "Télécharge environ 60 Mo (GitHub et Microsoft), puis les compile chez toi. Quelques minutes.",
+   "conseils": {
+    "frame_rate": "60",
+    "frame_generation": "2x",
+    "frame_generator": "dlss"
+   },
+   "envChoix": {
+    "clavier=qwerty": {
+     "LARP_MNK_BINDINGS": "{base}\\bindings-qwerty.ini"
+    }
+   },
+   "options": [
+    "vsync",
+    "dechirement",
+    "bandeau",
+    "langue",
+    "async",
+    "dstorage",
+    "ds_gachettes",
+    "ds_force",
+    "ds_vibrations",
+    "ds_barre",
+    "budget_carte",
+    "intro"
+   ]
+  },
+  {
+   "nom": "Larp12",
+   "description": "NVIDIA RTX · Vodka 0.7.4 · nouvelle, à essayer",
+   "note": "",
+   "base": "versions\\Larp12",
+   "sl": "versions\\streamline",
+   "exe": "vodka.exe",
+   "travail": "",
+   "prefixe": "l12",
+   "reglagesIni": "home\\data\\7952987A\\settings.ini",
+   "env": {
+    "LARP_CACHE_DIR": "{base}\\home\\cache",
+    "LARP_DATA_DIR": "{base}\\home\\data",
+    "LARP_SHADER_REPLACE": "{base}\\shader-replace",
+    "LARP_LOG": "info",
+    "LARP_DLSS_PATH": "{sl}",
+    "LARP_STREAMLINE_DIR": "{sl}",
+    "LARP_MNK_BINDINGS": "{base}\\bindings.ini"
+   },
+   "envMenu": {
+    "SHVI_HOME": "{base}",
+    "SHVI_ARROWS": "1"
+   },
+   "warmup": true,
+   "petitPanneau": true,
+   "preparation": "{base}\\..\\preparer.ps1",
+   "reglages": {
+    "resolution": [
+     "3840x2400",
+     "3840x2160",
+     "3440x1440",
+     "2560x1600",
+     "2560x1440",
+     "1920x1200",
+     "1920x1080",
+     "1680x1050",
+     "1664x936",
+     "1280x800",
+     "1280x720"
+    ],
+    "display_mode": [
+     "borderless",
+     "windowed"
+    ],
+    "hdr": [
+     "off",
+     "on"
+    ],
+    "frame_rate": [
+     "20",
+     "30",
+     "40",
+     "60"
+    ],
+    "upscaler": [
+     "off",
+     "dlss",
+     "fsr",
+     "xess"
+    ],
+    "upscaler_mode": [
+     "native",
+     "ultra quality",
+     "quality",
+     "balanced",
+     "performance",
+     "ultra performance"
+    ],
+    "upscaler_sharpening": [
+     "off",
+     "0.1",
+     "0.2",
+     "0.3",
+     "0.4",
+     "0.5",
+     "0.6",
+     "0.7",
+     "0.8",
+     "0.9",
+     "1"
+    ],
+    "upscaler_sharpener": [
+     "rcas",
+     "cas"
+    ],
+    "ray_reconstruction": [
+     "off",
+     "on"
+    ],
+    "neural_rendering": [
+     "off",
+     "on"
+    ],
+    "neural_rendering_scale": [
+     "100%",
+     "75%",
+     "50%",
+     "25%"
+    ],
+    "frame_generation": [
+     "off",
+     "2x",
+     "3x",
+     "4x"
+    ],
+    "frame_generator": [
+     "dlss",
+     "fsr",
+     "xess"
+    ],
+    "reflex": [
+     "off",
+     "on",
+     "boost"
+    ],
+    "frame_warp": [
+     "off",
+     "on"
+    ],
+    "frame_warp_reach": [
+     "1.0",
+     "1.5",
+     "1.9",
+     "2.5",
+     "3.0",
+     "4.0"
+    ],
+    "texture_detail": [
+     "full",
+     "1 level down",
+     "2 levels down"
+    ],
+    "depth_of_field": [
+     "off",
+     "on"
+    ],
+    "first_person": [
+     "off",
+     "on"
+    ],
+    "vignette": [
+     "off",
+     "on"
+    ],
+    "aim_vignette": [
+     "off",
+     "on"
+    ],
+    "dark_edges": [
+     "off",
+     "on"
+    ],
+    "heat_haze": [
+     "off",
+     "on"
+    ],
+    "draw_scale": [
+     "20%",
+     "30%",
+     "40%",
+     "50%",
+     "60%",
+     "70%",
+     "80%",
+     "90%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "crowd_density": [
+     "0%",
+     "10%",
+     "25%",
+     "40%",
+     "50%",
+     "65%",
+     "75%",
+     "85%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "traffic_density": [
+     "0%",
+     "10%",
+     "25%",
+     "40%",
+     "50%",
+     "65%",
+     "75%",
+     "85%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "scaling_mode": [
+     "1/1",
+     "1/2",
+     "2/3",
+     "3/4",
+     "4/5",
+     "5/6",
+     "7/8",
+     "9/10",
+     "11/12",
+     "14/15",
+     "29/30"
+    ],
+    "taa": [
+     "0",
+     "1",
+     "2"
+    ],
+    "motion_blur": [
+     "off",
+     "on"
+    ],
+    "motion_blur_limit": [
+     "4",
+     "8",
+     "12",
+     "16",
+     "24",
+     "32"
+    ],
+    "motion_blur_scale": [
+     "0.25",
+     "0.5",
+     "0.75",
+     "1",
+     "1.5",
+     "2"
+    ],
+    "gamma": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30"
+    ],
+    "sync_interval": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "rain_fix": [
+     "off",
+     "on"
+    ],
+    "panel_scale": [
+     "75%",
+     "100%",
+     "125%",
+     "150%",
+     "200%"
+    ]
+   },
+   "carte": "NVIDIA|GeForce",
+   "pret": [
+    "{base}\\shader-replace",
+    "{base}\\prepare-18b1fcf.ok"
+   ],
+   "profil": "{base}\\outils\\darner.exe",
+   "preparationAide": "Télécharge environ 60 Mo (GitHub et Microsoft), puis les compile chez toi. Quelques minutes.",
+   "conseils": {
+    "frame_rate": "60",
+    "frame_generation": "2x",
+    "frame_generator": "dlss"
+   },
+   "envChoix": {
+    "clavier=qwerty": {
+     "LARP_MNK_BINDINGS": "{base}\\bindings-qwerty.ini"
+    }
+   },
+   "reprendre": "Larp11",
+   "options": [
+    "vsync",
+    "dechirement",
+    "bandeau",
+    "langue",
+    "async",
+    "dstorage",
+    "ds_gachettes",
+    "ds_force",
+    "ds_vibrations",
+    "ds_barre",
+    "budget_carte",
+    "intro"
+   ]
+  },
+  {
+   "nom": "Larp8",
+   "description": "NVIDIA RTX · Vodka 0.6.3 · de secours",
+   "note": "",
+   "base": "versions\\Larp8",
+   "sl": "versions\\streamline",
+   "exe": "vodka.exe",
+   "travail": "",
+   "prefixe": "l8",
+   "reglagesIni": "home\\data\\7952987A\\settings.ini",
+   "env": {
+    "LARP_CACHE_DIR": "{base}\\home\\cache",
+    "LARP_DATA_DIR": "{base}\\home\\data",
+    "LARP_SHADER_REPLACE": "{base}\\shader-replace",
+    "LARP_LOG": "info",
+    "LARP_DLSS_PATH": "{sl}",
+    "LARP_STREAMLINE_DIR": "{sl}",
+    "LARP_MNK_BINDINGS": "{base}\\bindings.ini"
+   },
+   "envMenu": {
+    "SHVI_HOME": "{base}",
+    "SHVI_ARROWS": "1"
+   },
+   "warmup": true,
+   "petitPanneau": true,
+   "preparation": "{base}\\..\\preparer.ps1",
+   "reglages": {
+    "resolution": [
+     "3840x2400",
+     "3840x2160",
+     "2560x1600",
+     "2560x1440",
+     "1920x1200",
+     "1920x1080",
+     "1680x1050",
+     "1664x936",
+     "1280x800",
+     "1280x720"
+    ],
+    "display_mode": [
+     "borderless",
+     "windowed"
+    ],
+    "hdr": [
+     "off",
+     "on"
+    ],
+    "frame_rate": [
+     "20",
+     "30",
+     "40",
+     "60"
+    ],
+    "upscaler": [
+     "off",
+     "dlss",
+     "fsr",
+     "xess"
+    ],
+    "upscaler_mode": [
+     "native",
+     "ultra quality",
+     "quality",
+     "balanced",
+     "performance",
+     "ultra performance"
+    ],
+    "upscaler_sharpening": [
+     "off",
+     "0.1",
+     "0.2",
+     "0.3",
+     "0.4",
+     "0.5",
+     "0.6",
+     "0.7",
+     "0.8",
+     "0.9",
+     "1"
+    ],
+    "upscaler_sharpener": [
+     "rcas",
+     "cas"
+    ],
+    "ray_reconstruction": [
+     "off",
+     "on"
+    ],
+    "frame_generation": [
+     "off",
+     "2x",
+     "3x",
+     "4x"
+    ],
+    "frame_generator": [
+     "dlss",
+     "fsr",
+     "xess"
+    ],
+    "reflex": [
+     "off",
+     "on",
+     "boost"
+    ],
+    "frame_warp": [
+     "off",
+     "on"
+    ],
+    "texture_detail": [
+     "full",
+     "1 level down",
+     "2 levels down"
+    ],
+    "depth_of_field": [
+     "off",
+     "on"
+    ],
+    "first_person": [
+     "off",
+     "on"
+    ],
+    "vignette": [
+     "off",
+     "on"
+    ],
+    "aim_vignette": [
+     "off",
+     "on"
+    ],
+    "dark_edges": [
+     "off",
+     "on"
+    ],
+    "heat_haze": [
+     "off",
+     "on"
+    ],
+    "draw_scale": [
+     "20%",
+     "30%",
+     "40%",
+     "50%",
+     "60%",
+     "70%",
+     "80%",
+     "90%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "crowd_density": [
+     "0%",
+     "10%",
+     "25%",
+     "40%",
+     "50%",
+     "65%",
+     "75%",
+     "85%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "traffic_density": [
+     "0%",
+     "10%",
+     "25%",
+     "40%",
+     "50%",
+     "65%",
+     "75%",
+     "85%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "scaling_mode": [
+     "1/1",
+     "1/2",
+     "2/3",
+     "3/4",
+     "4/5",
+     "5/6",
+     "7/8",
+     "9/10",
+     "11/12",
+     "14/15",
+     "29/30"
+    ],
+    "taa": [
+     "0",
+     "1",
+     "2"
+    ],
+    "motion_blur": [
+     "off",
+     "on"
+    ],
+    "motion_blur_limit": [
+     "4",
+     "8",
+     "12",
+     "16",
+     "24",
+     "32"
+    ],
+    "motion_blur_scale": [
+     "0.25",
+     "0.5",
+     "0.75",
+     "1",
+     "1.5",
+     "2"
+    ],
+    "gamma": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30"
+    ],
+    "sync_interval": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "carte": "NVIDIA|GeForce",
+   "pret": [
+    "{base}\\shader-replace",
+    "{base}\\prepare-b419376.ok"
+   ],
+   "profil": "{base}\\outils\\darner.exe",
+   "preparationAide": "Télécharge environ 60 Mo (GitHub et Microsoft), puis les compile chez toi. Quelques minutes.",
+   "conseils": {
+    "frame_rate": "60",
+    "frame_generation": "2x",
+    "frame_generator": "dlss"
+   },
+   "envChoix": {
+    "clavier=qwerty": {
+     "LARP_MNK_BINDINGS": "{base}\\bindings-qwerty.ini"
+    }
+   },
+   "options": [
+    "vsync",
+    "dechirement",
+    "bandeau",
+    "langue",
+    "async",
+    "dstorage",
+    "ds_gachettes",
+    "ds_force",
+    "ds_vibrations",
+    "ds_barre",
+    "budget_carte",
+    "intro"
+   ]
+  },
+  {
+   "nom": "LarpAMD",
+   "description": "AMD Radeon · LarpCity 1.3.1 · pas encore essayée sur une vraie carte",
+   "note": "",
+   "base": "versions\\LarpAMD",
+   "sl": "versions\\LarpAMD",
+   "exe": "larp.exe",
+   "travail": "",
+   "prefixe": "lamd",
+   "reglagesIni": "home\\data\\7952987A\\settings.ini",
+   "env": {
+    "LARP_CACHE_DIR": "{base}\\home\\cache",
+    "LARP_DATA_DIR": "{base}\\home\\data",
+    "LARP_SHADER_REPLACE": "{base}\\shader-replace",
+    "LARP_LOG": "info",
+    "LARP_FSR_PATH": "{base}\\fsr",
+    "LARP_CONTROLS_INI": "{base}\\controls.ini",
+    "LARP_DISPLAY_MODE": "borderless",
+    "LARP_KEYBOARD_DRIVING": "1",
+    "LARP_NO_MODS": "1",
+    "LARP_DS_TRIGGERS": "0"
+   },
+   "envMenu": {},
+   "warmup": false,
+   "petitPanneau": true,
+   "preparation": "{base}\\..\\preparer.ps1",
+   "reglages": {
+    "language": [
+     "en",
+     "de",
+     "fr",
+     "pl",
+     "tr",
+     "zh-CN",
+     "zh-TW",
+     "es",
+     "pt-BR",
+     "ru",
+     "it"
+    ],
+    "resolution": [
+     "3840x2160",
+     "5120x1440",
+     "3440x1440",
+     "3840x1200",
+     "2560x1440",
+     "1920x1080",
+     "1664x936",
+     "1280x720"
+    ],
+    "frame_rate": [
+     "30",
+     "40",
+     "60",
+     "120",
+     "240"
+    ],
+    "upscaler": [
+     "off",
+     "fsr"
+    ],
+    "upscaler_mode": [
+     "native",
+     "ultra quality",
+     "quality",
+     "balanced",
+     "performance",
+     "ultra performance"
+    ],
+    "upscaler_sharpening": [
+     "off",
+     "0.1",
+     "0.2",
+     "0.3",
+     "0.4",
+     "0.5",
+     "0.6",
+     "0.7",
+     "0.8",
+     "0.9",
+     "1"
+    ],
+    "hud_placement": [
+     "centered",
+     "screen edges"
+    ],
+    "hud_scale": [
+     "50%",
+     "75%",
+     "100%",
+     "125%",
+     "150%"
+    ],
+    "exposure": [
+     "-2.0",
+     "-1.5",
+     "-1.0",
+     "-0.75",
+     "-0.5",
+     "-0.25",
+     "0.0",
+     "+0.25",
+     "+0.5",
+     "+0.75",
+     "+1.0",
+     "+1.5",
+     "+2.0"
+    ],
+    "hdr": [
+     "off",
+     "on"
+    ],
+    "hdr_paper_white": [
+     "80",
+     "100",
+     "120",
+     "150",
+     "203",
+     "250",
+     "300",
+     "400",
+     "500"
+    ],
+    "hdr_peak_nits": [
+     "400",
+     "600",
+     "800",
+     "1000",
+     "1500",
+     "2000",
+     "4000"
+    ],
+    "frame_generation": [
+     "off",
+     "2x"
+    ],
+    "frame_generator": [
+     "fsr"
+    ],
+    "antilag2": [
+     "off",
+     "on"
+    ],
+    "texture_detail": [
+     "full",
+     "1 level down",
+     "2 levels down"
+    ],
+    "nvapi_cvv": [
+     "off",
+     "on"
+    ],
+    "first_person": [
+     "off",
+     "on"
+    ],
+    "vignette": [
+     "off",
+     "on"
+    ],
+    "film_grain": [
+     "off",
+     "on"
+    ],
+    "lens_flares": [
+     "off",
+     "on"
+    ],
+    "weather_fix": [
+     "off",
+     "on"
+    ],
+    "scaling_mode": [
+     "1/1",
+     "1/2",
+     "2/3",
+     "3/4",
+     "4/5",
+     "5/6",
+     "7/8",
+     "9/10",
+     "11/12",
+     "14/15",
+     "29/30"
+    ],
+    "taa": [
+     "0",
+     "1",
+     "2"
+    ],
+    "motion_blur": [
+     "off",
+     "on"
+    ],
+    "motion_blur_limit": [
+     "4",
+     "8",
+     "12",
+     "16",
+     "24",
+     "32"
+    ],
+    "motion_blur_scale": [
+     "0.25",
+     "0.5",
+     "0.75",
+     "1",
+     "1.5",
+     "2"
+    ],
+    "gamma": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30"
+    ],
+    "sync_interval": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "carte": "AMD|Radeon",
+   "pret": [
+    "{base}\\shader-replace",
+    "{base}\\prepare-87f9017.ok",
+    "{base}\\fsr\\amd_fidelityfx_loader_dx12.dll"
+   ],
+   "preparationAide": "Télécharge FSR chez AMD, le source et le compilateur (environ 150 Mo), puis compile les shaders chez toi. Quelques minutes.",
+   "conseils": {
+    "resolution": "2560x1440",
+    "frame_rate": "60",
+    "upscaler": "fsr",
+    "upscaler_mode": "quality",
+    "frame_generation": "off",
+    "frame_generator": "fsr"
+   },
+   "envChoix": {
+    "clavier=qwerty": {
+     "LARP_CONTROLS_INI": "{base}\\controls-qwerty.ini"
+    },
+    "diagnostic=oui": {
+     "LARP_D3D12_DRED": "1"
+    }
+   }
+  }
+ ]
+}

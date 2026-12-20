@@ -1,0 +1,327 @@
+// Versions, reglages et materiel. C# 5 : compile avec le csc.exe fourni avec Windows.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Web.Script.Serialization;
+using Microsoft.Win32;
+
+namespace Moutier69
+{
+    static class Json
+    {
+        public static Dictionary<string, object> Lire(string chemin)
+        {
+            return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(chemin, Encoding.UTF8));
+        }
+        public static string Texte(Dictionary<string, object> d, string cle)
+        {
+            object v;
+            return d.TryGetValue(cle, out v) && v != null ? v.ToString() : "";
+        }
+        public static bool Vrai(Dictionary<string, object> d, string cle)
+        {
+            object v;
+            return d.TryGetValue(cle, out v) && v is bool && (bool)v;
+        }
+        public static Dictionary<string, object> Objet(Dictionary<string, object> d, string cle)
+        {
+            object v;
+            return d.TryGetValue(cle, out v) ? v as Dictionary<string, object> ?? new Dictionary<string, object>() : new Dictionary<string, object>();
+        }
+    }
+
+    /// Une version jouable, decrite dans versions.json.
+    class Version
+    {
+        public string Nom, Description, Note, Base, Sl, Exe, Travail, Prefixe, ReglagesIni;
+        /// Le lanceur propre a la version (Larp17 : celui de Vodka, habille Moutier69) : il a ses reglages, son warm-up et lance le jeu lui-meme.
+        public string Lanceur = "";
+        public bool Warmup, PetitPanneau;
+        public Dictionary<string, string> Env = new Dictionary<string, string>(), EnvMenu = new Dictionary<string, string>();
+        public Dictionary<string, string[]> Reglages = new Dictionary<string, string[]>();
+        /// Versions partagees : la marque de carte visee, ce qui se prepare une fois sur chaque PC, les conseils propres a cette carte.
+        public string Carte, Preparation, PreparationAide, Profil;
+        /// Une version voisine dont on peut reprendre les sauvegardes (meme jeu, meme format).
+        public string Reprendre = "";
+        public string[] Pret = new string[0];
+        public Dictionary<string, string> Conseils = new Dictionary<string, string>();
+        /// "cle=valeur" d'un choix du launcher, et les variables qu'il ajoute.
+        public Dictionary<string, Dictionary<string, string>> EnvChoix = new Dictionary<string, Dictionary<string, string>>();
+        /// Les options de la page Avance que cette version accepte (lues dans son source).
+        public HashSet<string> Options = new HashSet<string>();
+
+        public bool Preparee { get { return Pret.All(x => File.Exists(x) || Directory.Exists(x)); } }
+        public bool Va(string carte) { return Carte == "" || carte == null || Carte.Split('|').Any(x => carte.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0); }
+
+        public string Journaux { get { return Path.Combine(Base, "journaux"); } }
+
+        /// Ce qui manque pour la lancer, ou null.
+        public string Manque()
+        {
+            if (!Directory.Exists(Base)) return "Dossier absent : " + Base;
+            if (!File.Exists(Exe)) return "Programme absent : " + Exe;
+            if (Lanceur != "" && !File.Exists(Path.Combine(Base, Lanceur))) return "Lanceur absent : " + Path.Combine(Base, Lanceur);
+            if (!Preparee) return "À préparer une fois sur ce PC";
+            string ombres;
+            if (Env.TryGetValue("LARP_SHADER_REPLACE", out ombres) && !Directory.Exists(ombres)) return "Shaders de remplacement absents : " + ombres;
+            return null;
+        }
+
+        public static List<Version> Charger(string chemin, out string note)
+        {
+            var tout = Json.Lire(chemin);
+            note = Json.Texte(tout, "note");
+            string dossier = Path.GetDirectoryName(chemin);
+            var liste = new List<Version>();
+            foreach (Dictionary<string, object> d in (System.Collections.IEnumerable)tout["versions"])
+            {
+                var v = new Version();
+                v.Nom = Json.Texte(d, "nom"); v.Description = Json.Texte(d, "description");
+                v.Note = Json.Texte(d, "note");
+                v.Base = Path.GetFullPath(Path.Combine(dossier, Json.Texte(d, "base")));
+                v.Sl = Path.GetFullPath(Path.Combine(dossier, Json.Texte(d, "sl")));
+                v.Exe = Path.Combine(v.Base, Json.Texte(d, "exe"));
+                v.Travail = Path.Combine(v.Base, Json.Texte(d, "travail"));
+                v.Prefixe = Json.Texte(d, "prefixe");
+                v.ReglagesIni = Path.Combine(v.Base, Json.Texte(d, "reglagesIni"));
+                v.Warmup = Json.Vrai(d, "warmup"); v.PetitPanneau = Json.Vrai(d, "petitPanneau");
+                foreach (var e in Json.Objet(d, "env")) v.Env[e.Key] = v.Place(e.Value.ToString());
+                foreach (var e in Json.Objet(d, "envMenu")) v.EnvMenu[e.Key] = v.Place(e.Value.ToString());
+                v.Reprendre = Json.Texte(d, "reprendre"); v.Lanceur = Json.Texte(d, "lanceur");
+                v.Carte = Json.Texte(d, "carte"); v.PreparationAide = Json.Texte(d, "preparationAide");
+                v.Preparation = v.Place(Json.Texte(d, "preparation")); v.Profil = v.Place(Json.Texte(d, "profil"));
+                if (d.ContainsKey("pret")) v.Pret = ((System.Collections.IEnumerable)d["pret"]).Cast<object>().Select(o => v.Place(o.ToString())).ToArray();
+                foreach (var e in Json.Objet(d, "conseils")) v.Conseils[e.Key] = e.Value.ToString();
+                foreach (var e in Json.Objet(d, "envChoix"))
+                    v.EnvChoix[e.Key] = ((Dictionary<string, object>)e.Value).ToDictionary(x => x.Key, x => v.Place(x.Value.ToString()));
+                if (d.ContainsKey("options")) v.Options = new HashSet<string>(((System.Collections.IEnumerable)d["options"]).Cast<object>().Select(o => o.ToString()));
+                foreach (var e in Json.Objet(d, "reglages"))
+                    v.Reglages[e.Key] = ((System.Collections.IEnumerable)e.Value).Cast<object>().Select(o => o.ToString()).ToArray();
+                liste.Add(v);
+            }
+            return liste;
+        }
+
+        string Place(string t) { return t.Replace("{base}", Base).Replace("{sl}", Sl); }
+    }
+
+    /// Le settings.ini d'une version, celui que F10 lit et ecrit aussi. Seules les lignes changees bougent.
+    class FichierReglages
+    {
+        readonly string chemin;
+        List<string> lignes = new List<string>();
+        public FichierReglages(string c) { chemin = c; Relire(); }
+
+        public void Relire()
+        {
+            lignes = File.Exists(chemin) ? File.ReadAllLines(chemin, Encoding.UTF8).ToList() : new List<string>();
+        }
+
+        int Ligne(string cle)
+        {
+            return lignes.FindIndex(l =>
+            {
+                int egal = l.IndexOf('=');
+                return egal > 0 && l.TrimStart()[0] != ';' && l.TrimStart()[0] != '#' && l.Substring(0, egal).Trim() == cle;
+            });
+        }
+
+        public string Valeur(string cle)
+        {
+            int i = Ligne(cle);
+            return i < 0 ? "default" : lignes[i].Substring(lignes[i].IndexOf('=') + 1).Trim();
+        }
+
+        /// Les premiers reglages d'une version neuve. Un fichier deja la n'est jamais touche.
+        public static void Commencer(Version v)
+        {
+            var depart = v.Conseils.Where(x => v.Reglages.ContainsKey(x.Key) && v.Reglages[x.Key].Contains(x.Value)).ToList();
+            if (File.Exists(v.ReglagesIni) || depart.Count == 0) return;
+            Fichiers.Ecrire(v.ReglagesIni, "[picture]\r\n" + string.Concat(depart.Select(x => x.Key + " = " + x.Value + "\r\n")));
+        }
+
+        public void Mettre(string cle, string valeur)
+        {
+            Relire();
+            string ligne = cle + " = " + valeur;
+            int i = Ligne(cle);
+            if (i >= 0) lignes[i] = ligne;
+            else
+            {
+                int p = lignes.FindIndex(l => l.Trim() == "[picture]");
+                if (p < 0) { lignes.Add("[picture]"); p = lignes.Count - 1; }
+                lignes.Insert(p + 1, ligne);
+            }
+            Fichiers.Ecrire(chemin, string.Join("\r\n", lignes) + "\r\n");
+        }
+    }
+
+    static class Fichiers
+    {
+        /// Ecrit a cote puis remplace : jamais de fichier a moitie ecrit.
+        public static void Ecrire(string chemin, string texte)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(chemin));
+            string neuf = chemin + ".nouveau";
+            File.WriteAllText(neuf, texte, new UTF8Encoding(false));
+            if (File.Exists(chemin)) File.Replace(neuf, chemin, null); else File.Move(neuf, chemin);
+        }
+    }
+
+    /// Les choix propres au launcher (mes-reglages.json, a cote de l'exe ; jamais dans un zip pour les autres).
+    class Choix
+    {
+        readonly string chemin;
+        readonly Dictionary<string, object> d;
+        public Choix(string c)
+        {
+            chemin = c;
+            try { d = File.Exists(c) ? Json.Lire(c) : null; } catch (Exception) { }
+            d = d ?? new Dictionary<string, object>();
+        }
+        public string Lire(string cle, string sinon) { string t = Json.Texte(d, cle); return t == "" ? sinon : t; }
+        public void Mettre(string cle, string valeur)
+        {
+            d[cle] = valeur;
+            Fichiers.Ecrire(chemin, new JavaScriptSerializer().Serialize(d));
+        }
+    }
+
+    /// Un reglage montre a l'ecran. Env : variable au lieu d'une ligne de settings.ini.
+    class Reglage
+    {
+        public string Page, Cle, Nom, Aide, Conseil;
+        public bool DuLauncher;
+        public string[] Valeurs, Textes;
+        public Reglage(string page, string cle, string nom, string aide, string valeurs, string conseil, bool duLauncher)
+        {
+            Page = page; Cle = cle; Nom = nom; Aide = aide; Conseil = conseil; DuLauncher = duLauncher;
+            var paires = valeurs.Split('|').Select(p => p.Split('=')).ToArray();
+            Valeurs = paires.Select(p => p[0]).ToArray();
+            Textes = paires.Select(p => p[p.Length - 1]).ToArray();
+        }
+
+        public const string Image = "Image", Upscaling = "Upscaling et images générées", Qualite = "Qualité du jeu", Outils = "Mods et panneaux", Avance = "Avancé";
+        const string Commut = "default=Auto|off=Non|on=Oui";
+
+        static Reglage R(string page, string cle, string nom, string aide, string valeurs, string conseil = null) { return new Reglage(page, cle, nom, aide, valeurs, conseil, false); }
+        static Reglage L(string page, string cle, string nom, string aide, string valeurs, string conseil = null) { return new Reglage(page, cle, nom, aide, valeurs, conseil, true); }
+
+        public static readonly Reglage[] Tous =
+        {
+            R(Image, "resolution", "Résolution", "Taille de l'image affichée. Auto : celle de l'écran.", "default=Auto|1920x1080=1080p|2560x1440=1440p|3840x2160=4K"),
+            R(Image, "display_mode", "Fenêtre", "Plein écran sans bordure, ou fenêtre que l'on peut déplacer.", "default=Auto|borderless=Plein écran|windowed=Fenêtre"),
+            R(Image, "frame_rate", "Limite de FPS", "Images par seconde que le jeu vise, sans les images générées.", "default=Auto|30|40|60", "60"),
+            R(Image, "hdr", "HDR10", "Demande un écran HDR activé dans Windows.", Commut),
+            R(Upscaling, "upscaler", "Upscaler", "Calcule une image plus petite puis l'agrandit. Auto : DLSS s'il est là.", "default=Auto|off=Celui du jeu|dlss=DLSS|fsr=FSR|xess=XeSS"),
+            R(Upscaling, "upscaler_mode", "Mode", "Plus bas : plus rapide, image plus douce.", "default=Auto|native=Natif|quality=Qualité|balanced=Équilibré|performance=Performance|ultra performance=Ultra perf."),
+            L(Upscaling, "dlss_preset", "Modèle DLSS", "Auto : K sur Vodka, M sur les autres versions.", "auto=Auto|J|K|L|M"),
+            R(Upscaling, "upscaler_sharpening", "Netteté", "Renforce les détails après l'agrandissement.", "default=Auto|off=Non|0.2=0,2|0.4=0,4|0.6=0,6|0.8=0,8|1"),
+            R(Upscaling, "ray_reconstruction", "Ray Reconstruction", "Nettoie les reflets et les ombres en ray tracing. Coûte de la mémoire vidéo.", Commut),
+            R(Upscaling, "frame_generation", "Images générées", "Ajoute des images entre les vraies. L'image est plus fluide, avec un peu de latence.", "default=Auto|off=Non|2x=x2|3x=x3|4x=x4", "2x"),
+            R(Upscaling, "frame_generator", "Générateur", "DLSS pour les RTX 40 et 50, FSR pour les autres cartes.", "default=Auto|dlss=DLSS|fsr=FSR|xess=XeSS", "dlss"),
+            R(Upscaling, "frame_warp", "Frame Warp", "Expérimental, RTX seulement : recale la vue sur la visée. Demande nvngx_latewarp.dll de NVIDIA et un upscaler.", Commut),
+            R(Upscaling, "reflex", "NVIDIA Reflex", "Réduit la latence. Boost garde la carte à sa fréquence maximale.", "default=Auto|off=Non|on=Oui|boost=Boost"),
+            R(Qualite, "texture_detail", "Détail des textures", "À baisser si la mémoire vidéo est pleine.", "default=Auto|full=Complet|1 level down=Réduit|2 levels down=Très réduit"),
+            R(Qualite, "draw_scale", "Distance d'affichage", "Plus bas : moins de travail pour le processeur.", "default=Auto|50%|80%|100%|125%|150%"),
+            R(Qualite, "crowd_density", "Densité de foule", "La foule coûte surtout au processeur.", "default=Auto|25%|50%|75%|100%|150%"),
+            R(Qualite, "traffic_density", "Densité de circulation", "Voitures en route et garées.", "default=Auto|25%|50%|75%|100%|150%"),
+            R(Qualite, "rain_fix", "Correction de la pluie", "Corrige l'affichage de la pluie. Les missions et cinématiques gardent leur pluie.", Commut),
+            R(Qualite, "motion_blur", "Flou de mouvement", "Flou quand la caméra ou les objets bougent vite.", Commut),
+            R(Qualite, "depth_of_field", "Profondeur de champ", "Flou d'arrière-plan. Expérimental.", Commut),
+            R(Qualite, "vignette", "Vignette", "Assombrit les coins de l'image. Expérimental.", Commut),
+            R(Qualite, "heat_haze", "Air chaud", "Ondulation de l'air au-dessus du sol. Expérimental.", Commut),
+            R(Qualite, "aim_vignette", "Vignette en visée", "Expérimental. Non : pas de bords sombres en visée ni à grande vitesse.", Commut),
+            R(Qualite, "dark_edges", "Bords sombres", "Expérimental. Si des carrés apparaissent, remettre Oui.", Commut),
+            R(Qualite, "first_person", "Vue à la première personne", "F7 change aussi la vue en jeu.", Commut),
+            R(Outils, "perf_alerts", "Alertes de performance", "Si besoin : prévient quand la mémoire ou les shaders font baisser les FPS (F11 cache). Toujours : montre ce qui limite les FPS.", "default=Auto|auto=Si besoin|always=Toujours|off=Jamais"),
+            R(Outils, "panel_scale", "Taille du panneau F9", "Agrandit le panneau des FPS.", "default=Auto|75%|100%|125%|150%|200%"),
+            R(Outils, "right_stick_sensitivity", "Sensibilité du stick droit", "Vitesse de la caméra à la manette.", "default=Auto|50%|80%|100%|120%|150%|200%"),
+            R(Outils, "left_stick_sensitivity", "Sensibilité du stick gauche", "Réponse du déplacement à la manette.", "default=Auto|50%|80%|100%|120%|150%|200%"),
+            L(Outils, "menu", "Menu Chiev VI", "Menu F4 en jeu. À couper pour mesurer les FPS.", "non=Non|oui=Oui", "non"),
+            L(Outils, "panneau", "Panneau F9 au démarrage", "FPS et mémoire dans le coin. F9 le change en jeu.", "0=Caché|mini=Petit|1=Grand", "1"),
+            L(Outils, "console", "Console imitée", "Series S demande moins à la carte, mais l'image est moins belle.", "series-x=Series X|series-s=Series S", "series-x"),
+            L(Outils, "clavier", "Clavier", "Les touches pour marcher : ZQSD ou WASD. Une manette marche aussi.", "azerty=AZERTY|qwerty=QWERTY"),
+            L(Avance, "intro", "Passer l'intro", "Saute les logos et la vidéo du début.", "non=Non|oui=Oui", "non"),
+            L(Avance, "langue", "Langue du jeu", "Auto : celle de Windows.", "auto=Auto|fr-FR=Français|en-US=Anglais|es-ES=Espagnol|de-DE=Allemand|it-IT=Italien|pt-BR=Portugais (Brésil)", "auto"),
+            L(Avance, "vsync", "Synchro verticale", "Évite les déchirures de l'image, avec un peu plus de latence.", "non=Non|oui=Oui", "non"),
+            L(Avance, "dechirement", "Déchirure permise", "Non : l'image attend l'écran. Garder Oui avec G-Sync.", "oui=Oui|non=Non", "oui"),
+            L(Avance, "bandeau", "Bandeau des shaders", "Le message en haut pendant que des shaders se préparent.", "montrer=Montré|cacher=Caché", "montrer"),
+            L(Avance, "async", "Calcul asynchrone", "Oui est plus rapide en ville. Non seulement si la carte se bloque.", "oui=Oui|non=Non", "oui"),
+            L(Avance, "budget_carte", "Mémoire carte utilisée", "Auto : toute la mémoire de la carte. Moins : si un autre programme en a besoin.", "auto=Auto|14000=14 Go|12000=12 Go|10000=10 Go", "auto"),
+            L(Avance, "dstorage", "Cache DirectStorage", "Place sur le disque pour les textures décompressées.", "auto=Auto (256 Go)|128=128 Go|64=64 Go|32=32 Go", "auto"),
+            L(Avance, "ds_gachettes", "Gâchettes DualSense", "Gâchettes qui résistent sur une manette PS5.", "auto=Oui|non=Non", "auto"),
+            L(Avance, "ds_force", "Force des gâchettes", "Dureté des gâchettes de la DualSense.", "auto=Auto|strong=Forte|medium=Moyenne|weak=Faible|off=Aucune", "auto"),
+            L(Avance, "ds_vibrations", "Vibrations DualSense", "Vibrations fines de la manette PS5.", "auto=Oui|non=Non", "auto"),
+            L(Avance, "ds_barre", "Barre lumineuse", "Couleur de la lumière de la DualSense. Auto : elle suit le jeu.", "auto=Auto|amber=Ambre|orange=Orange|red=Rouge|blue=Bleue|off=Éteinte", "auto"),
+            L(Outils, "diagnostic", "Journal de la carte", "À activer si la carte graphique se bloque : le rapport dira ce qu'elle faisait. Un peu plus lent.", "non=Non|oui=Oui"),
+        };
+    }
+
+    static class Pc
+    {
+        /// La carte graphique qui a le plus de memoire : nom et octets.
+        public static string Carte(out long octets)
+        {
+            string nom = null; octets = 0;
+            using (var classe = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
+            {
+                if (classe == null) return null;
+                foreach (string n in classe.GetSubKeyNames().Where(n => n.Length == 4 && n.All(char.IsDigit)))
+                    try
+                    {
+                        using (var k = classe.OpenSubKey(n))
+                        {
+                            object m = k.GetValue("HardwareInformation.qwMemorySize");
+                            long taille = m is long ? (long)m : 0;
+                            var d = k.GetValue("DriverDesc") as string;
+                            if (d != null && (nom == null || taille > octets)) { nom = d; octets = taille; Pilote = k.GetValue("DriverVersion") as string ?? ""; }
+                        }
+                    }
+                    catch (System.Security.SecurityException) { }
+            }
+            return nom;
+        }
+
+        /// Le pilote de la carte rendue par Carte.
+        public static string Pilote = "";
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetPhysicallyInstalledSystemMemory(out long ko);
+
+        /// Le materiel, pour un rapport. Rien qui designe la personne.
+        public static List<string> Fiche()
+        {
+            var l = new List<string>();
+            long octets, ko;
+            string carte = Carte(out octets);
+            if (carte != null)
+            {
+                // NVIDIA : les cinq derniers chiffres sont la version que tout le monde connait (591.23).
+                string chiffres = Pilote.Replace(".", ""), pilote = Pilote;
+                if (carte.Contains("NVIDIA") && chiffres.Length >= 5) pilote = chiffres.Substring(chiffres.Length - 5, 3) + "." + chiffres.Substring(chiffres.Length - 2);
+                l.Add("Carte : " + carte + ", " + Math.Round(octets / 1073741824.0) + " Go, pilote " + pilote);
+            }
+            using (var k = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0"))
+                if (k != null) l.Add("Processeur : " + (k.GetValue("ProcessorNameString") as string ?? "inconnu").Trim());
+            if (GetPhysicallyInstalledSystemMemory(out ko)) l.Add("Mémoire : " + ko / 1048576 + " Go");
+            using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+                if (k != null) l.Add("Windows : " + k.GetValue("DisplayVersion") + ", build " + k.GetValue("CurrentBuild") + "." + k.GetValue("UBR"));
+            return l;
+        }
+
+        /// Un jeu deja ouvert, par ce launcher ou non.
+        public static string JeuOuvert()
+        {
+            foreach (string n in new[] { "vodka", "larp", "victory" })
+            {
+                var p = Process.GetProcessesByName(n);
+                foreach (var x in p) x.Dispose();
+                if (p.Length > 0) return n + ".exe";
+            }
+            return null;
+        }
+    }
+}

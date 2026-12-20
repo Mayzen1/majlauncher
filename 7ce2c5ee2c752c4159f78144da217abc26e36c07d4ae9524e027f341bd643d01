@@ -1,0 +1,43 @@
+From 9d47ec67ee24d65e817b2610743c09b0f12b0b68 Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sun, 6 Dec 2026 01:02:18 +0100
+Subject: [PATCH 1/4] Larp2: SHVI_ARROWS=1 takes arrows, Enter and Backspace
+
+---
+ samples/trainer/trainer_main.cpp | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/samples/trainer/trainer_main.cpp b/samples/trainer/trainer_main.cpp
+index 1866069..5e42c99 100644
+--- a/samples/trainer/trainer_main.cpp
++++ b/samples/trainer/trainer_main.cpp
+@@ -54,6 +54,16 @@ shvi::ui::KeyMap NumpadOnly() {
+     m.tabPrev = {vk::Numpad7};  // the tabs (when the style has them): 7 left, 9 right; 1 the main menu
+     m.tabNext = {vk::Numpad9};
+     m.rail = {vk::Numpad1};
++    // Local edit (Larp2): SHVI_ARROWS=1 also takes the arrows, Enter and Backspace (keyboards with no numpad).
++    // While the menu is open they are then hidden from the game too (keyhide, "menu keys stay in the menu").
++    if (const char* a = std::getenv("SHVI_ARROWS"); a && !std::strcmp(a, "1")) {
++        m.up.push_back(vk::Up);
++        m.down.push_back(vk::Down);
++        m.left.push_back(vk::Left);
++        m.right.push_back(vk::Right);
++        m.select.push_back(vk::Return);
++        m.back.push_back(vk::Back);
++    }
+     return m;
+ }
+ shvi::ui::InputQueue g_input{NumpadOnly()};
+@@ -74,6 +84,9 @@ bool Hidden(int vk, int mode) {
+     if (vk && static_cast<std::uint32_t>(vk) == g_extraKey.load(std::memory_order_relaxed)) return true;
+     if (mode == 1) return false;
+     if (vk >= VK_NUMPAD0 && vk <= VK_DIVIDE) return true;
++    static const bool arrows = [] { const char* a = std::getenv("SHVI_ARROWS"); return a && !std::strcmp(a, "1"); }();
++    if (arrows && (vk == VK_UP || vk == VK_DOWN || vk == VK_LEFT || vk == VK_RIGHT || vk == VK_RETURN || vk == VK_BACK))
++        return true;
+     if (mode == 2) return false;
+     // the whole keyboard: not the mouse buttons, not the function keys (Darner's own F1, F3, F7 to F9 menus)
+     const bool mouse = vk == VK_LBUTTON || vk == VK_RBUTTON || vk == VK_MBUTTON || vk == VK_XBUTTON1 || vk == VK_XBUTTON2;
+-- 
+2.53.0.windows.1
+

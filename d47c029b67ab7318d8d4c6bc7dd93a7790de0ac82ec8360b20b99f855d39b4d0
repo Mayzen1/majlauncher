@@ -1,0 +1,239 @@
+// Demarre une version, sa sortie ecrite directement dans des fichiers : le jeu continue meme si le launcher se ferme.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Moutier69
+{
+    /// Les extensions achetees par CE joueur : un fichier mes-extensions.txt a cote du launcher, donne en prive.
+    /// Jamais dans le pack ni dans une mise a jour (une mise a jour ne peut pas ecrire ce fichier).
+    /// Absent : aucune extension. Seuls les codes connus sont pris.
+    static class Extensions
+    {
+        public const string Fichier = "mes-extensions.txt";
+        static readonly string[] Connues = { "9PN4LLBR8RCH", "9PLVSSH8849X" };
+
+        public static List<string> Lire(string dossier)
+        {
+            var codes = new List<string>();
+            string f = Path.Combine(dossier, Fichier);
+            if (!File.Exists(f)) return codes;
+            string texte;
+            try { texte = File.ReadAllText(f); } catch (IOException) { return codes; } catch (UnauthorizedAccessException) { return codes; }
+            foreach (string ligne in texte.Split('\n'))
+            {
+                string l = ligne.Split('#')[0];
+                foreach (string mot in l.Split(new[] { ',', ';', ' ', '\t', '\r' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string c = mot.Trim().ToUpperInvariant();
+                    if (Connues.Contains(c) && !codes.Contains(c)) codes.Add(c);
+                }
+            }
+            return codes;
+        }
+
+        /// Ajoute les codes du fichier a ceux deja donnes par la version (le launcher du proprietaire).
+        public static void Ajouter(IDictionary<string, string> e)
+        {
+            var codes = Lire(AppDomain.CurrentDomain.BaseDirectory);
+            if (codes.Count == 0) return;
+            string avant;
+            if (e.TryGetValue("LARP_OWNED", out avant))
+                foreach (string c in avant.Split(',').Select(x => x.Trim().ToUpperInvariant()).Where(x => x != ""))
+                    if (!codes.Contains(c)) codes.Insert(0, c);
+            e["LARP_OWNED"] = string.Join(",", codes);
+        }
+    }
+
+    class Lancement : IDisposable
+    {
+        public readonly string Journal, Sortie;
+        public readonly DateTime Debut = DateTime.Now;
+        IntPtr processus;
+        int pid;
+        bool montre;
+
+        Lancement(string journal, string sortie) { Journal = journal; Sortie = sortie; }
+
+        /// Les variables d'une version, les choix du launcher compris.
+        public static SortedDictionary<string, string> Environnement(Version v, Choix choix, string jeu)
+        {
+            var e = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (DictionaryEntry x in Environment.GetEnvironmentVariables())
+            {
+                string cle = (string)x.Key;
+                // Rien d'un ancien essai ne doit passer (MFG Unlocker compris).
+                if (!new[] { "LARP_", "SHVI_", "FRO_", "VICTORY_" }.Any(p => cle.StartsWith(p, StringComparison.OrdinalIgnoreCase))) e[cle] = (string)x.Value;
+            }
+            foreach (var x in v.Env) e[x.Key] = x.Value;
+            Extensions.Ajouter(e);
+            e["LARP_GAME_DIR"] = Path.GetDirectoryName(jeu);
+            string panneau = choix.Lire("panneau", "1");
+            e["LARP_PERF_OVERLAY"] = panneau == "mini" && !v.PetitPanneau ? "1" : panneau;
+            string preset = choix.Lire("dlss_preset", "auto");
+            if (preset != "auto") e["LARP_DLSS_PRESET"] = preset;
+            foreach (var x in v.EnvChoix)
+            {
+                string[] c = x.Key.Split('=');
+                if (choix.Lire(c[0], "") == c[1]) foreach (var y in x.Value) e[y.Key] = y.Value;
+            }
+            Avance(v, choix, e);
+            if (choix.Lire("menu", "non") == "oui") foreach (var x in v.EnvMenu) e[x.Key] = x.Value;
+            else if (v.EnvMenu.Count > 0) e["LARP_NO_MODS"] = "1";
+            return e;
+        }
+
+        /// Pour un lanceur de version : le jeu, les dossiers de la version et rien d'un ancien essai. Ses reglages sont les siens.
+        static SortedDictionary<string, string> EnvLanceur(Version v, string jeu)
+        {
+            var e = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (DictionaryEntry x in Environment.GetEnvironmentVariables())
+            {
+                string cle = (string)x.Key;
+                if (!new[] { "LARP_", "SHVI_", "FRO_", "VICTORY_", "VODKA_" }.Any(p => cle.StartsWith(p, StringComparison.OrdinalIgnoreCase))) e[cle] = (string)x.Value;
+            }
+            foreach (var x in v.Env) e[x.Key] = x.Value;
+            Extensions.Ajouter(e);
+            e["LARP_GAME_DIR"] = Path.GetDirectoryName(jeu);
+            return e;
+        }
+
+        /// Page Avance : seulement les options que la version accepte (versions.json "options"),
+        /// toutes sans effet sur les shaders deja prepares.
+        static void Avance(Version v, Choix choix, IDictionary<string, string> e)
+        {
+            Func<string, string, string> lire = (cle, sinon) => v.Options.Contains(cle) ? choix.Lire(cle, sinon) : sinon;
+            if (lire("vsync", "non") == "oui") e["LARP_VSYNC"] = "1";
+            if (lire("dechirement", "oui") == "non") e["LARP_NO_TEARING"] = "1";
+            if (lire("bandeau", "montrer") == "cacher") e["LARP_HIDE_PIPELINE_BANNER"] = "1";
+            if (lire("async", "oui") == "non") e["LARP_ASYNC_COMPUTE"] = "0";
+            string s = lire("langue", "auto");
+            if (s != "auto") e["LARP_GAME_LANGUAGE"] = s;
+            s = lire("dstorage", "auto");
+            if (s != "auto") e["LARP_DSTORAGE_CACHE_GB"] = s;
+            if (lire("ds_gachettes", "auto") == "non") e["LARP_DS_TRIGGERS"] = "0";
+            if (lire("ds_vibrations", "auto") == "non") e["LARP_DS_HAPTICS"] = "0";
+            s = lire("ds_force", "auto");
+            if (s != "auto") e["LARP_DS_TRIGGER_STRENGTH"] = s;
+            s = lire("ds_barre", "auto");
+            if (s != "auto") e["LARP_DS_LIGHTBAR"] = s;
+        }
+
+        public static Lancement Jouer(Version v, Choix choix, string jeu, string nom)
+        {
+            if (v.Lanceur != "") return Demarrer(v, Path.Combine(v.Base, v.Lanceur), "", EnvLanceur(v, jeu), v.Prefixe + "-" + nom, 0);
+            string args = "run \"" + jeu + "\" --execute --console " + choix.Lire("console", "series-x");
+            string budget = v.Options.Contains("budget_carte") ? choix.Lire("budget_carte", "auto") : "auto";
+            int mo;
+            if (budget != "auto" && int.TryParse(budget, out mo)) args += " --card-budget " + mo;
+            if (v.Options.Contains("intro") && choix.Lire("intro", "non") == "oui") args += " -- -skipToIIS";
+            return Demarrer(v, v.Exe, args, Environnement(v, choix, jeu), v.Prefixe + "-" + nom, 0);
+        }
+
+        public static Lancement WarmUp(Version v, Choix choix, string jeu)
+        {
+            int coeurs = Environment.ProcessorCount;
+            string puissance = choix.Lire("puissance", "normale");
+            string args = "prepare-shaders \"" + Path.GetDirectoryName(jeu) + "\" --pipelines";
+            if (puissance != "maximum") args += " --jobs " + Math.Max(2, puissance == "legere" ? coeurs / 4 : coeurs / 2);
+            const uint SousLaNormale = 0x4000;
+            return Demarrer(v, v.Exe, args, Environnement(v, choix, jeu), v.Prefixe + "-warmup", puissance == "maximum" ? 0 : SousLaNormale);
+        }
+
+        /// Le script de preparation d'une version, une fois par PC. Rien du jeu n'est lu.
+        public static Lancement Preparer(Version v)
+        {
+            var e = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (DictionaryEntry x in Environment.GetEnvironmentVariables()) e[(string)x.Key] = (string)x.Value;
+            // Celui d'un PowerShell plus recent empeche celui de Windows de trouver ses commandes.
+            e.Remove("PSModulePath");
+            string ps = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
+            return Demarrer(v, ps, "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + v.Preparation + "\" -Base \"" + v.Base + "\"", e, v.Prefixe + "-preparation", 0);
+        }
+
+        static Lancement Demarrer(Version v, string exe, string args, SortedDictionary<string, string> env, string nom, uint priorite)
+        {
+            Directory.CreateDirectory(v.Journaux);
+            foreach (string d in new[] { "LARP_CACHE_DIR", "LARP_DATA_DIR" }) if (env.ContainsKey(d)) Directory.CreateDirectory(env[d]);
+            string prefixe = Path.Combine(v.Journaux, nom + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+            var l = new Lancement(prefixe + ".log", prefixe + "-sortie.log");
+            using (var erreurs = new FileStream(l.Journal, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Inheritable))
+            using (var sortie = new FileStream(l.Sortie, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Inheritable))
+            {
+                var s = new STARTUPINFO();
+                s.cb = Marshal.SizeOf(typeof(STARTUPINFO));
+                s.dwFlags = 0x100; // STARTF_USESTDHANDLES
+                s.hStdOutput = sortie.SafeFileHandle.DangerousGetHandle();
+                s.hStdError = erreurs.SafeFileHandle.DangerousGetHandle();
+                var bloc = new StringBuilder();
+                foreach (var x in env) bloc.Append(x.Key).Append('=').Append(x.Value).Append('\0');
+                bloc.Append('\0');
+                PROCESS_INFORMATION p;
+                const uint SansConsole = 0x08000000, Unicode = 0x400;
+                if (!CreateProcessW(exe, new StringBuilder("\"" + exe + "\" " + args), IntPtr.Zero, IntPtr.Zero, true,
+                        SansConsole | Unicode | priorite, bloc.ToString(), v.Travail, ref s, out p))
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
+                CloseHandle(p.hThread);
+                l.processus = p.hProcess;
+                l.pid = p.dwProcessId;
+            }
+            return l;
+        }
+
+        /// Vrai une fois, quand la fenetre du jeu vient de s'ouvrir : elle passe alors devant.
+        /// (Windows ne le permet qu'au programme qui est lui-meme devant : le launcher reste la jusque-la.)
+        public bool FenetreOuverte()
+        {
+            if (montre) return false;
+            try { using (var p = System.Diagnostics.Process.GetProcessById(pid)) { if (p.MainWindowHandle == IntPtr.Zero) return false; SetForegroundWindow(p.MainWindowHandle); } }
+            catch (ArgumentException) { return false; }
+            montre = true;
+            return true;
+        }
+
+        public bool Fini { get { return WaitForSingleObject(processus, 0) == 0; } }
+        public uint Code { get { uint c; return GetExitCodeProcess(processus, out c) ? c : uint.MaxValue; } }
+        public void Arreter() { TerminateProcess(processus, 1223); }
+        public void Dispose() { if (processus != IntPtr.Zero) { CloseHandle(processus); processus = IntPtr.Zero; } }
+
+        static readonly Regex Couleurs = new Regex("\x1b\\[[0-9;]*m");
+
+        /// La fin d'un fichier encore ouvert, sans ses codes de couleur.
+        public static string[] Fin(string chemin, int octets)
+        {
+            try
+            {
+                using (var f = new FileStream(chemin, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    f.Seek(Math.Max(0, f.Length - octets), SeekOrigin.Begin);
+                    return Couleurs.Replace(new StreamReader(f, Encoding.UTF8).ReadToEnd(), "").Split('\n').Select(x => x.TrimEnd('\r')).Where(x => x.Trim() != "").ToArray();
+                }
+            }
+            catch (IOException) { return new string[0]; }
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct STARTUPINFO
+        {
+            public int cb; public string lpReserved, lpDesktop, lpTitle;
+            public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+            public short wShowWindow, cbReserved2; public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError;
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        struct PROCESS_INFORMATION { public IntPtr hProcess, hThread; public int dwProcessId, dwThreadId; }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool CreateProcessW(string app, StringBuilder ligne, IntPtr a, IntPtr b, bool herite, uint drapeaux, [MarshalAs(UnmanagedType.LPWStr)] string env, string dossier, ref STARTUPINFO s, out PROCESS_INFORMATION p);
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr h, uint ms);
+        [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr h, out uint code);
+        [DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr h, uint code);
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    }
+}

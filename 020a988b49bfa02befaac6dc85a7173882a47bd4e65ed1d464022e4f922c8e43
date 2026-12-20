@@ -1,0 +1,56 @@
+From a78397cffed9735e7ff4823543ff4fe71ba51486 Mon Sep 17 00:00:00 2001
+From: Moutier69 <moutier69@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 01:34:51 +0100
+Subject: [PATCH 5/6] Larp17: violet default theme for the in-game F9/F10
+ overlays
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ crates/larp-overlay/src/theme.rs | 29 +++++++++++++++--------------
+ 1 file changed, 15 insertions(+), 14 deletions(-)
+
+diff --git a/crates/larp-overlay/src/theme.rs b/crates/larp-overlay/src/theme.rs
+index 74bf5d5..4443f6e 100644
+--- a/crates/larp-overlay/src/theme.rs
++++ b/crates/larp-overlay/src/theme.rs
+@@ -89,22 +89,23 @@ impl Theme {
+         }
+     }
+ 
++    // Larp17: the default ("ember", the launcher's Moutier69 theme) is our violet.
+     pub const EMBER: Self = Self {
+-        bg: Rgb::hex(0x0c0b0a),
+-        panel: Rgb::hex(0x141210),
+-        surface: Rgb::hex(0x1c1917),
+-        hover: Rgb::hex(0x26221f),
+-        line: Rgb::hex(0x2a2522),
+-        line_strong: Rgb::hex(0x433b35),
+-        fg: Rgb::hex(0xf5f2ee),
+-        muted: Rgb::hex(0xa89f96),
+-        subtle: Rgb::hex(0x736a62),
+-        accent: Rgb::hex(0xf97316),
+-        on_accent: Rgb::hex(0x140900),
+-        ok: Rgb::hex(0x4ade80),
+-        warn: Rgb::hex(0xfbbf24),
++        bg: Rgb::hex(0x0b0716),
++        panel: Rgb::hex(0x120a22),
++        surface: Rgb::hex(0x150d2a),
++        hover: Rgb::hex(0x221640),
++        line: Rgb::hex(0x2c1d50),
++        line_strong: Rgb::hex(0x5b3aa0),
++        fg: Rgb::hex(0xf7f3ff),
++        muted: Rgb::hex(0xa89acc),
++        subtle: Rgb::hex(0x7a6ca3),
++        accent: Rgb::hex(0xb26bff),
++        on_accent: Rgb::hex(0xffffff),
++        ok: Rgb::hex(0x6fe7d2),
++        warn: Rgb::hex(0xffb84d),
+         on_warn: Rgb::hex(0x1a1200),
+-        danger: Rgb::hex(0xf87171),
++        danger: Rgb::hex(0xff6b8a),
+     };
+ 
+     const OBSIDIAN: Self = Self {
+-- 
+2.53.0.windows.1
+

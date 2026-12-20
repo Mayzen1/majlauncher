@@ -1,0 +1,25 @@
+From 2c9084d9bcca8cfa146e27a699fbfe51440b605b Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sun, 6 Dec 2026 01:24:53 +0100
+Subject: [PATCH 2/4] Larp2: keep the previous cheat vehicle by default
+
+---
+ samples/trainer/trainer.hpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/samples/trainer/trainer.hpp b/samples/trainer/trainer.hpp
+index 1e1af2f..826fc74 100644
+--- a/samples/trainer/trainer.hpp
++++ b/samples/trainer/trainer.hpp
+@@ -776,7 +776,7 @@ struct Settings {
+     bool pinTask = false;            // run-22 experiment, autorun step settings.pintask
+     bool runBlocked = false;         // run features marked blocked anyway: for tests and for retrying them in a run, not in the menu
+     bool getIn = true;               // Vehicles: seat the player in a vehicle once it has spawned
+-    bool keepPrevious = false;       // Vehicles: a new cheat vehicle does not remove the last one
++    bool keepPrevious = true;        // Vehicles: a new cheat vehicle does not remove the last one (Larp2: on by default, the removal crashed the game twice on the 2nd spawn)
+     bool spawnOnRoad = true;         // Vehicles: a new vehicle is set on its wheels a moment after it appears (the
+                                      // setting's old name is kept in trainer_settings.txt: spawn_on_road)
+     bool ownSpawned = true;          // Vehicles: a new vehicle is marked as the player's, not stolen (no wanted level, no tracker)
+-- 
+2.53.0.windows.1
+

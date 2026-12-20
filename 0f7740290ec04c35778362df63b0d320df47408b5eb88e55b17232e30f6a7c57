@@ -1,0 +1,93 @@
+From 9b172465e8f4bc500afaed6e8c18adf22058f848 Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Mon, 7 Dec 2026 14:07:52 +0100
+Subject: [PATCH 3/4] Larp5: time the plugin tick and the overlay present
+ (logged every 600)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/core/overlay_d3d12.cpp      | 24 ++++++++++++++++++++++++
+ src/games/gta6/gta6_profile.cpp | 16 ++++++++++++++--
+ 2 files changed, 38 insertions(+), 2 deletions(-)
+
+diff --git a/src/core/overlay_d3d12.cpp b/src/core/overlay_d3d12.cpp
+index 75eddf9..15dbc73 100644
+--- a/src/core/overlay_d3d12.cpp
++++ b/src/core/overlay_d3d12.cpp
+@@ -1091,8 +1091,20 @@ bool SelectChain(IDXGISwapChain* sc, ID3D12CommandQueue* lastDirect) {
+     return false;
+ }
+ 
++// Local edit (Larp5): time spent in the overlay on the present thread (lock wait, then drawing).
++double PerfMs() {
++    static LARGE_INTEGER freq = [] { LARGE_INTEGER f; QueryPerformanceFrequency(&f); return f; }();
++    LARGE_INTEGER c;
++    QueryPerformanceCounter(&c);
++    return double(c.QuadPart) * 1000.0 / double(freq.QuadPart);
++}
++
+ void OnPresent(IDXGISwapChain* sc, ID3D12CommandQueue* lastDirect) {
++    static unsigned presents = 0, over2 = 0, over10 = 0;
++    static double sumMs = 0, maxMs = 0, maxLockMs = 0;
++    const double t0 = PerfMs();
+     std::lock_guard<std::recursive_mutex> lock(G->mu);
++    const double t1 = PerfMs();
+     if (!G->enabled || G->disabled || !SelectChain(sc, lastDirect)) return;
+     FrameArgs a;
+     a.sc = sc;
+@@ -1106,6 +1118,18 @@ void OnPresent(IDXGISwapChain* sc, ID3D12CommandQueue* lastDirect) {
+     // Success or fault: nothing the step acquired outlives the present.
+     SafeRelease(a.bb);
+     SafeRelease(a.sc3);
++    const double took = PerfMs() - t0;
++    sumMs += took;
++    if (took > maxMs) maxMs = took;
++    if (t1 - t0 > maxLockMs) maxLockMs = t1 - t0;
++    over2 += took > 2.0;
++    over10 += took > 10.0;
++    if (++presents == 600) {
++        SHVI_LOG("overlay: per present over the last 600: mean %.2f ms, max %.1f ms (lock wait max %.1f ms), "
++                 "%u over 2 ms, %u over 10 ms", sumMs / 600.0, maxMs, maxLockMs, over2, over10);
++        presents = over2 = over10 = 0;
++        sumMs = maxMs = maxLockMs = 0;
++    }
+ }
+ 
+ void OnResize(IDXGISwapChain* sc) {
+diff --git a/src/games/gta6/gta6_profile.cpp b/src/games/gta6/gta6_profile.cpp
+index 1282d5a..d7206a0 100644
+--- a/src/games/gta6/gta6_profile.cpp
++++ b/src/games/gta6/gta6_profile.cpp
+@@ -3388,15 +3388,27 @@ void TickAfterScriptCall() {
+     if (n == 0) SHVI_LOG("gta6: first tick (after script_call, thread %lu)", GetCurrentThreadId());
+     // T1.4 runtime check: script_call rate per tick (async continuations resume through it).
+     static std::uint64_t lastCalls = 0;
++    // Local edit (Larp5): how long the plugins' tick holds the game's script thread.
++    static std::uint64_t tickSumUs = 0, tickMaxUs = 0, tickOver2 = 0, tickOver10 = 0;
+     if (n % 600 == 599) {
+         std::uint64_t c = g_call.calls.load(std::memory_order_relaxed);
+-        SHVI_LOG("gta6: script_call %.1f per tick over the last 600 ticks; tick thread %lu, moved %llu time(s)",
+-                 double(c - lastCalls) / 600.0, g_vi.gate.Thread(), static_cast<unsigned long long>(g_vi.gate.Repins()));
++        SHVI_LOG("gta6: script_call %.1f per tick over the last 600 ticks; tick thread %lu, moved %llu time(s); "
++                 "plugin tick mean %.2f ms, max %.1f ms, %llu over 2 ms, %llu over 10 ms",
++                 double(c - lastCalls) / 600.0, g_vi.gate.Thread(), static_cast<unsigned long long>(g_vi.gate.Repins()),
++                 double(tickSumUs) / 600.0 / 1000.0, double(tickMaxUs) / 1000.0,
++                 static_cast<unsigned long long>(tickOver2), static_cast<unsigned long long>(tickOver10));
+         lastCalls = c;
++        tickSumUs = tickMaxUs = tickOver2 = tickOver10 = 0;
+     }
+     gta6::ScopedScriptThread ctx(g_vi.threadMode, g_vi.threadEngine);
++    const std::uint64_t t0 = NowUs();
+     MakePendingMoves();
+     g_vi.tick();
++    const std::uint64_t took = NowUs() - t0;
++    tickSumUs += took;
++    if (took > tickMaxUs) tickMaxUs = took;
++    tickOver2 += took > 2000;
++    tickOver10 += took > 10000;
+     if (std::size_t open = script_context::Unwind()) {
+         static std::atomic<int> logged{0};
+         if (logged.fetch_add(1) < 8) SHVI_LOG("gta6: %zu script context(s) left open over a wait, put back", open);
+-- 
+2.53.0.windows.1
+

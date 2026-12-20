@@ -1,0 +1,35 @@
+From 61e15523bb67451a14ad17b62e7ddc91e9dbb9c6 Mon Sep 17 00:00:00 2001
+From: Moutier69 <moutier69@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 01:29:19 +0100
+Subject: [PATCH 4/6] Larp17: remove the Fluxer and Ko-fi buttons
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ launcher/src/shell.ts | 11 +----------
+ 1 file changed, 1 insertion(+), 10 deletions(-)
+
+diff --git a/launcher/src/shell.ts b/launcher/src/shell.ts
+index cdee72c..8c2a2ef 100644
+--- a/launcher/src/shell.ts
++++ b/launcher/src/shell.ts
+@@ -998,16 +998,7 @@ function mountShell(): void {
+           </button>`).join('')}
+         </nav>
+         <div class="grow" data-tauri-drag-region></div>
+-        <div class="rail-links">
+-          <button type="button" class="rail-link fluxer" data-action="open-link" data-link="fluxer" aria-label="${tx('Join Fluxer')}" title="${tx('Join the VODKA server on Fluxer')}">
+-            <span class="rail-link-icon">${icons.fluxer}</span>
+-            <span class="rail-link-text"><strong>${tx('Join Fluxer')}</strong><small>${tx('VODKA community')}</small></span>
+-          </button>
+-          <button type="button" class="rail-link kofi" data-action="open-link" data-link="kofi" aria-label="${tx('Support VODKA')}" title="${tx('Support VODKA on Ko-fi')}">
+-            <span class="rail-link-icon">${icons.kofi}</span>
+-            <span class="rail-link-text"><strong>${tx('Support VODKA')}</strong><small>${tx('Buy me a Ko-fi')}</small></span>
+-          </button>
+-        </div>
++        <!-- Larp17: no Fluxer / Ko-fi links -->
+       </header>
+       <div id="section-tabs" class="tabs" hidden></div>
+       <main class="canvas" id="canvas">
+-- 
+2.53.0.windows.1
+

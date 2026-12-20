@@ -1,0 +1,1238 @@
+From 23f8dbb4305ed10150ad47b2c2017cab3ec95fa3 Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sat, 12 Dec 2026 17:13:01 +0100
+Subject: [PATCH 2/2] Overlay: violet Moutier69 look for F9 and F10
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ crates/larp-gpu/src/overlay.rs       | 556 ++++++++++++++++++++-------
+ crates/larp-gpu/src/overlay/face.rs  | 203 ++++++++++
+ crates/larp-gpu/src/overlay/perf.rs  |  64 ++-
+ crates/larp-hle/src/settings/menu.rs |  69 ++--
+ 4 files changed, 712 insertions(+), 180 deletions(-)
+ create mode 100644 crates/larp-gpu/src/overlay/face.rs
+
+diff --git a/crates/larp-gpu/src/overlay.rs b/crates/larp-gpu/src/overlay.rs
+index e929496..e41ea57 100644
+--- a/crates/larp-gpu/src/overlay.rs
++++ b/crates/larp-gpu/src/overlay.rs
+@@ -15,6 +15,7 @@
+ //! on the recording threads. The performance panel is rasterized and
+ //! uploaded by its own worker, so a present only records the copy.
+ 
++mod face;
+ mod font;
+ pub mod perf;
+ 
+@@ -37,6 +38,10 @@ pub enum Tone {
+     Later,
+     /// A colour of its own (the performance panel's memory pools).
+     Rgb([u8; 3]),
++    /// On a filled plate: the page shown, the value being chosen.
++    Plate,
++    /// In an outlined plate: a key to press.
++    Key,
+ }
+ 
+ /// What a row is, which sets its height and its background.
+@@ -173,15 +178,12 @@ pub(crate) fn shown() -> bool {
+     SHOWN.load(Ordering::Acquire)
+ }
+ 
+-/// A cell of the grid before scaling: the smoothed glyph (10 x 18) and a
+-/// pixel of space on either side and below it.
++/// A column of the grid before scaling. The letters are narrower (they are
++/// set as they come, not one to a column), so a span ends inside its own.
+ const CELL_W: u32 = 12;
+-const GLYPH_H: u32 = 18;
+-/// Rows' heights before scaling, and the panel's margin.
+-const ROW_H: u32 = 26;
+-const TITLE_H: u32 = 34;
+-const RULE_H: u32 = 12;
+-const MARGIN: u32 = 20;
++/// The text's em before scaling.
++const TEXT_EM: u32 = 20;
++const RULE_H: u32 = 14;
+ 
+ /// How a panel is drawn: the scale of its pixels, and its spacing before
+ /// scaling.
+@@ -193,19 +195,22 @@ struct Look {
+     margin: u32,
+     /// A plain row's height.
+     row: u32,
+-    /// A line around the panel.
+-    border: bool,
++    /// The title row's height, and its name's em.
++    title: u32,
++    title_em: u32,
++    /// How much of the top right and bottom left corners is cut away.
++    cut: u32,
+ }
+ 
+ impl Look {
+     /// The settings menu's, at a whole scale.
+     fn menu(scale: u32) -> Look {
+-        Look { scale: scale as f32, margin: MARGIN, row: ROW_H, border: true }
++        Look { scale: scale as f32, margin: 24, row: 27, title: 58, title_em: 32, cut: 22 }
+     }
+ 
+-    /// The corner and top banner panels: closer set, with a crisp launcher card border.
++    /// The corner and top banner panels: closer set.
+     fn corner(scale: f32) -> Look {
+-        Look { scale, margin: 12, row: 22, border: true }
++        Look { scale, margin: 14, row: 23, title: 36, title_em: 22, cut: 12 }
+     }
+ 
+     /// A length before scaling, in the picture's pixels.
+@@ -216,8 +221,8 @@ impl Look {
+ 
+ /// Theme palette for all in-game overlays (F9 performance HUD, F10 settings
+ /// menu, and pipeline compilation banner). Mirrors the VODKA launcher's CSS
+-/// design tokens (`launcher/src/theme.css`), defaulting to **Ember** (dark
+-/// volcanic charcoal & orange) and overridable via `LARP_OVERLAY_THEME`.
++/// design tokens (`launcher/src/theme.css`), defaulting to **Violet** (our
++/// own: night violet & neon) and overridable via `LARP_OVERLAY_THEME`.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ struct OverlayPalette {
+     bg: [u8; 3],
+@@ -251,6 +256,22 @@ fn parse_hex_rgb(value: &str) -> Option<[u8; 3]> {
+ }
+ 
+ impl OverlayPalette {
++    const VIOLET: Self = Self {
++        bg: [0x0b, 0x07, 0x16],
++        bg_elevated: [0x2a, 0x12, 0x54],
++        surface: [0x22, 0x16, 0x3d],
++        surface_hover: [0x3a, 0x27, 0x66],
++        border: [0x3b, 0x25, 0x6b],
++        border_strong: [0x5b, 0x3a, 0xa0],
++        fg: [0xf7, 0xf3, 0xff],
++        fg_muted: [0xa8, 0x9a, 0xcc],
++        fg_subtle: [0x7a, 0x6c, 0xa3],
++        accent: [0xb2, 0x6b, 0xff],
++        ok: [0x6f, 0xe7, 0xd2],
++        warn: [0xff, 0xb8, 0x4d],
++        danger: [0xff, 0x5c, 0x8a],
++    };
++
+     const EMBER: Self = Self {
+         bg: [0x0c, 0x0b, 0x0a],
+         bg_elevated: [0x14, 0x12, 0x10],
+@@ -349,6 +370,7 @@ impl OverlayPalette {
+ 
+     fn from_preset(name: &str) -> Option<Self> {
+         match name.trim().to_ascii_lowercase().as_str() {
++            "violet" => Some(Self::VIOLET),
+             "ember" => Some(Self::EMBER),
+             "obsidian" => Some(Self::OBSIDIAN),
+             "paper" => Some(Self::PAPER),
+@@ -360,7 +382,7 @@ impl OverlayPalette {
+     }
+ 
+     fn parse(spec: &str) -> Self {
+-        let mut p = Self::EMBER;
++        let mut p = Self::VIOLET;
+         for part in spec.split(';').map(str::trim).filter(|s| !s.is_empty()) {
+             if let Some((key, val)) = part.split_once('=') {
+                 if key.eq_ignore_ascii_case("preset") {
+@@ -393,10 +415,6 @@ impl OverlayPalette {
+         p
+     }
+ 
+-    fn selected_band(&self) -> [u8; 3] {
+-        blend(self.surface, self.accent, 0.20)
+-    }
+-
+     fn text(&self) -> [u8; 3] {
+         blend(self.fg, self.fg_muted, 0.12)
+     }
+@@ -409,7 +427,7 @@ fn palette() -> &'static OverlayPalette {
+             .ok()
+             .filter(|s| !s.trim().is_empty())
+             .map(|s| OverlayPalette::parse(&s))
+-            .unwrap_or(OverlayPalette::EMBER)
++            .unwrap_or(OverlayPalette::VIOLET)
+     })
+ }
+ 
+@@ -439,17 +457,20 @@ fn tone(t: Tone) -> [u8; 3] {
+         Tone::Heading => p.fg,
+         Tone::Text => p.text(),
+         Tone::Dim => p.fg_muted,
+-        Tone::Value => p.accent,
++        // Lighter than the lines' accent: small letters in it stay readable.
++        Tone::Value => blend(p.accent, p.fg, 0.35),
+         Tone::Fixed => p.warn,
+         Tone::Now => p.ok,
+         Tone::Later => p.warn,
+         Tone::Rgb(colour) => colour,
++        Tone::Plate => p.fg,
++        Tone::Key => blend(p.accent, p.fg, 0.55),
+     }
+ }
+ 
+ fn row_height(band: &Band, look: &Look) -> u32 {
+     match band {
+-        Band::Title => TITLE_H,
++        Band::Title => look.title + look.margin / 3,
+         Band::Rule => RULE_H,
+         Band::Bars(_) | Band::Head => 2 * look.row,
+         Band::Meter { thick, .. } => u32::from(*thick) + 3,
+@@ -460,7 +481,7 @@ fn row_height(band: &Band, look: &Look) -> u32 {
+ /// Where the first row starts before scaling: a title row against the
+ /// border, any other a margin below it.
+ fn top(panel: &Panel, look: &Look) -> u32 {
+-    if panel.rows.first().is_some_and(|r| r.band == Band::Title) { 1 } else { look.margin }
++    if panel.rows.first().is_some_and(|r| r.band == Band::Title) { 0 } else { look.margin }
+ }
+ 
+ /// The panel's size in pixels before scaling.
+@@ -483,162 +504,304 @@ fn scale(panel: &Panel, width: u32, height: u32) -> u32 {
+ 
+ /// A panel drawn: `width` x `height` pixels, RGB, rows top to bottom.
+ pub(crate) struct Picture {
++    /// The sides of the triangles at the top right and bottom left that are
++    /// not the panel's: the frame is left as it is there.
++    pub(crate) cut: u32,
+     pub(crate) width: u32,
+     pub(crate) height: u32,
+     pub(crate) pixels: Vec<[u8; 3]>,
+ }
+ 
+-/// Draws `panel` as `look` has it. An edge is its place before scaling
+-/// times the look's scale, rounded to a pixel. A glyph's pixels are laid
+-/// over the picture by how much of each of the picture's they cover, so
+-/// text keeps its shape at a scale that is not whole; at a whole scale
+-/// every pixel is covered wholly or not at all.
++/// The columns of row `y` that are the panel's, once its corners are cut.
++fn inside(width: u32, height: u32, cut: u32, y: u32) -> (u32, u32) {
++    let from = (y + 1 + cut).saturating_sub(height);
++    (from, width - cut.saturating_sub(y))
++}
++
++/// The panel as rectangles (left, top, right, bottom): a row each along the
++/// cut corners, one for all the rows between.
++fn pieces(width: u32, height: u32, cut: u32) -> impl Iterator<Item = (u32, u32, u32, u32)> {
++    let cut = cut.min(height / 2).min(width / 2);
++    let row = move |y: u32| {
++        let (from, to) = inside(width, height, cut, y);
++        (from, y, to, y + 1)
++    };
++    (0..cut).map(row).chain([(0, cut, width, height - cut)]).chain((height - cut..height).map(row))
++}
++
++/// The picture being drawn.
++struct Canvas {
++    width: u32,
++    height: u32,
++    pixels: Vec<[u8; 3]>,
++}
++
++impl Canvas {
++    fn row(&mut self, y: u32, x0: u32, x1: u32) -> &mut [[u8; 3]] {
++        let (x0, x1) = (x0.min(self.width), x1.min(self.width));
++        let at = (y * self.width) as usize;
++        &mut self.pixels[at + x0 as usize..at + x1.max(x0) as usize]
++    }
++
++    fn fill(&mut self, x0: u32, y0: u32, x1: u32, y1: u32, colour: [u8; 3]) {
++        for y in y0..y1.min(self.height) {
++            self.row(y, x0, x1).fill(colour);
++        }
++    }
++
++    /// Lays `colour` over the rectangle, as strongly as `strength` says at
++    /// each way across it (0 at the left, 1 at the right).
++    fn sweep(&mut self, x0: u32, y0: u32, x1: u32, y1: u32, colour: [u8; 3], strength: impl Fn(f32) -> f32) {
++        let across = x1.saturating_sub(x0).max(1) as f32;
++        let by: Vec<f32> = (x0..x1.max(x0)).map(|x| strength((x - x0) as f32 / across)).collect();
++        for y in y0..y1.min(self.height) {
++            for (pixel, &t) in self.row(y, x0, x1).iter_mut().zip(&by) {
++                *pixel = blend(*pixel, colour, t);
++            }
++        }
++    }
++
++    /// Text from `x` on the line at `base`, cut at `end`. Returns where the
++    /// next letter would stand.
++    fn text(&mut self, face: &face::Face, x: i32, base: i32, end: i32, text: &str, colour: [u8; 3]) -> i32 {
++        let end = end.min(self.width as i32);
++        let mut pen = x;
++        for c in text.chars() {
++            let l = face.letter(c);
++            for row in 0..l.height {
++                let y = base - l.rise + row;
++                if y < 0 || y >= self.height as i32 {
++                    continue;
++                }
++                for column in 0..l.width {
++                    let cover = l.cover[(row * l.width + column) as usize];
++                    let x = pen + l.left + column;
++                    if cover > 0 && x >= 0 && x < end {
++                        let at = (y as u32 * self.width + x as u32) as usize;
++                        self.pixels[at] = blend(self.pixels[at], colour, f32::from(cover) / 255.0);
++                    }
++                }
++            }
++            pen += l.advance;
++        }
++        pen
++    }
++}
++
++/// Draws `panel` as `look` has it: night violet under a lit title band, the
++/// right top and left bottom corners cut, a neon line around. An edge is
++/// its place before scaling times the look's scale, rounded to a pixel. A
++/// span starts at its column; one that ends at the grid's last column ends
++/// at the panel's right margin.
+ fn raster(panel: &Panel, look: Look) -> Picture {
+     let p = palette();
+     let (w, h) = size(panel, &look);
+     let px = |v: u32| look.px(v);
+     let (width, height) = (px(w).max(1), px(h).max(1));
+     let one = px(1).max(1);
+-    let mut pixels = vec![p.bg; (width * height) as usize];
+-    let mut fill = |x0: u32, y0: u32, x1: u32, y1: u32, colour: [u8; 3]| {
+-        let (x0, x1) = (x0.min(width), x1.min(width));
+-        for y in y0..y1.min(height) {
+-            let row = (y * width) as usize;
+-            if x0 < x1 {
+-                pixels[row + x0 as usize..row + x1 as usize].fill(colour);
+-            }
++    let cut = px(look.cut).min(width / 2).min(height / 2);
++    let mut canvas = Canvas { width, height, pixels: vec![p.bg; (width * height) as usize] };
++    // The ground: a little lighter at the top, and every fourth line of the
++    // picture before scaling faintly lit.
++    for y in 0..height {
++        let down = y as f32 / height as f32;
++        let mut ground = blend(p.bg, p.bg_elevated, 0.34 * (1.0 - down).powi(2));
++        if (y / one).is_multiple_of(4) {
++            ground = blend(ground, p.accent, 0.022);
+         }
+-    };
+-    if look.border {
+-        fill(0, 0, width, one, p.border_strong);
+-        fill(0, height - one, width, height, p.border_strong);
+-        fill(0, 0, one, height, p.border_strong);
+-        fill(width - one, 0, width, height, p.border_strong);
++        canvas.fill(0, y, width, y + 1, ground);
+     }
++    let (left, right) = (px(look.margin), width - px(look.margin));
++    let text_face = face::face(px(TEXT_EM).max(6), false);
++    let strong_face = face::face(px(TEXT_EM).max(6), true);
+     let mut y = top(panel, &look);
+-    // Text, drawn once the bands are down: column, top before scaling, the
+-    // glyphs' size (1, or 2 for a head row's first span), text, colour.
+-    let mut texts: Vec<(u32, u32, u32, &str, [u8; 3])> = Vec::new();
+     for row in &panel.rows {
+         let rh = row_height(&row.band, &look);
+-        let (y0, y1) = (px(y), px(y + rh));
++        let (y0, mut y1) = (px(y), px(y + rh));
++        y += rh;
+         match &row.band {
+             Band::Title => {
+-                fill(one, y0, width - one, y1, p.bg_elevated);
+-                fill(one, y1.saturating_sub(one), width - one, y1, p.border);
++                // The room under the band is the rows' below it.
++                y1 = px(y - look.margin / 3);
++                for line in y0..y1 {
++                    let down = (line - y0) as f32 / (y1 - y0) as f32;
++                    canvas.sweep(0, line, width, line + 1, p.bg_elevated, |t| (1.0 - 0.75 * t) * (0.55 + 0.45 * down));
++                }
++                canvas.fill(0, y1 - one, width, y1, p.border);
++                canvas.sweep(0, y1 - px(2).max(1), width, y1, p.accent, |t| (1.0 - t).powf(1.6));
++                // Three slanted strokes before the name, each dimmer.
++                let tall = px(look.title_em * 7 / 10);
++                let stroke_top = y0 + (y1 - y0 - tall) / 2;
++                for (n, strength) in [1.0, 0.6, 0.3].into_iter().enumerate() {
++                    let at = left + px(look.title_em * 5 / 16 * n as u32);
++                    for line in 0..tall {
++                        let lean = (tall - 1 - line) * 2 / 5;
++                        let across = px(look.title_em / 7).max(1);
++                        canvas.sweep(at + lean, stroke_top + line, at + lean + across, stroke_top + line + 1, p.accent, |_| strength);
++                    }
++                }
+             }
+             Band::Selected => {
+-                let left = px(look.margin / 2);
+-                let right = width.saturating_sub(left);
+-                fill(left, y0, right, y1, p.selected_band());
+-                fill(left, y0, left + px(3).max(1), y1, p.accent);
++                let (from, to) = (px(look.margin / 2), width - px(look.margin / 2));
++                canvas.sweep(from, y0, to, y1, p.accent, |t| 0.40 - 0.32 * t);
++                canvas.sweep(from, y0, to, y0 + one, p.accent, |t| 0.55 * (1.0 - t));
++                canvas.sweep(from, y1 - one, to, y1, p.accent, |t| 0.55 * (1.0 - t));
++                canvas.fill(from, y0, from + px(3).max(1), y1, blend(p.accent, p.fg, 0.25));
+             }
+             Band::Rule => {
+-                let line = px(y + rh / 2);
+-                fill(px(look.margin), line, width - px(look.margin), line + one, p.border);
++                let line = (y0 + y1) / 2;
++                canvas.sweep(left, line, right, line + one, p.border_strong, |t| 1.0 - 0.8 * t);
++                canvas.fill(left, line - one, left + px(18), line + one, p.accent);
++                continue;
+             }
+             Band::Bars(bars) => {
+                 // A baseline, and the bars standing on it in slots of three
+-                // (two of bar, one of gap) before scaling.
+-                let (left, right) = (look.margin, w - look.margin);
+-                let base = y + rh - 1;
+-                fill(px(left), px(base), px(right), y1, p.border);
+-                let shown = bars.len().min(((right - left) / 3) as usize);
+-                let mut x = right - shown as u32 * 3;
++                // (two of bar, one of gap) before scaling, brighter upwards.
++                let (from, to) = (look.margin, w - look.margin);
++                let base = y - 2;
++                for part in 1..4 {
++                    let line = px(y - rh + (rh - 2) * part / 4);
++                    canvas.fill(left, line, right, line + one, blend(p.bg, p.border, 0.5));
++                }
++                canvas.fill(left, px(base), right, px(base) + one, p.border_strong);
++                let shown = bars.len().min(((to - from) / 3) as usize);
++                let mut x = to - shown as u32 * 3;
+                 for &(tall, tone_of) in &bars[bars.len() - shown..] {
+-                    let bar = (u32::from(tall) * (rh - 2) / 255).max(u32::from(tall > 0));
+-                    fill(px(x), px(base - bar), px(x + 2), px(base), tone(tone_of));
++                    let bar = (u32::from(tall) * (rh - 4) / 255).max(u32::from(tall > 0));
++                    let colour = if tone_of == Tone::Value { p.accent } else { tone(tone_of) };
++                    let (bar_top, bar_base) = (px(base - bar), px(base));
++                    for line in bar_top..bar_base {
++                        let up = (bar_base - line) as f32 / (bar_base - bar_top) as f32;
++                        canvas.fill(px(x), line, px(x + 2), line + 1, blend(p.surface, colour, 0.35 + 0.65 * up));
++                    }
+                     x += 3;
+                 }
+-                y += rh;
+                 continue;
+             }
+             Band::Meter { parts, mark, thick } => {
+-                let (left, right) = (px(look.margin), px(w - look.margin));
+-                let (top, bottom) = (px(y + 1), px(y + 1 + u32::from(*thick)));
+-                let bottom = bottom.max(top + 1);
+-                fill(left, top, right, bottom, p.surface);
++                let (bar_top, bar_base) = (px(y - rh + 1), px(y - rh + 1 + u32::from(*thick)));
++                let bar_base = bar_base.max(bar_top + 1);
++                canvas.fill(left, bar_top, right, bar_base, p.surface);
+                 let along = |at: u64| left + (at * u64::from(right - left) / u64::from(u16::MAX)) as u32;
+                 let mut at = 0u64;
+                 for &(len, colour) in parts {
+                     let next = (at + u64::from(len)).min(u64::from(u16::MAX));
+-                    fill(along(at), top, along(next), bottom, colour);
++                    let (x0, x1) = (along(at), along(next));
++                    canvas.fill(x0, bar_top, x1, bar_base, blend(p.bg, colour, 0.5));
++                    canvas.sweep(x0, bar_top, x1, bar_base, colour, |t| 0.2 + 0.8 * t);
+                     at = next;
+                 }
+                 if let Some(mark) = mark {
+                     let x = along(u64::from(*mark)).min(right - one);
+-                    fill(x, y0, x + one, y1, p.fg);
++                    canvas.fill(x, y0, x + one, y1, p.fg);
+                 }
+-                y += rh;
+                 continue;
+             }
+             Band::Plain | Band::Head => {}
+         }
+-        // Glyphs sit in the middle of their row. In a head row the first
+-        // span's are twice the size and the others stand on its baseline (a
+-        // glyph's is 14 of its 18 rows down).
+-        let head = row.band == Band::Head;
+-        let first = y + rh.saturating_sub(GLYPH_H * if head { 2 } else { 1 }) / 2;
++        // Capitals sit in the middle of their row. The first span of a
++        // title or head row is larger; the others stand on its line.
++        let large = match row.band {
++            Band::Title => Some(face::face(px(look.title_em).max(8), true)),
++            Band::Head => Some(face::face(px(TEXT_EM * 2).max(8), true)),
++            _ => None,
++        };
++        let cap = large.as_ref().map_or(text_face.cap, |f| f.cap);
++        let base = (y0 + y1) as i32 / 2 + cap / 2;
++        // Where the span before ended, if this one is to follow it closely:
++        // a head row's after its figure, what a key does after the key.
++        let mut follow = None;
+         for (n, span) in row.spans.iter().enumerate() {
+-            let (big, at) = match (head, n) {
+-                (true, 0) => (2, first),
+-                (true, _) => (1, first + 14),
+-                (false, _) => (1, first),
+-            };
+-            texts.push((u32::from(span.column), at, big, span.text.as_str(), tone(span.tone)));
+-        }
+-        y += rh;
+-    }
+-    if look.border {
+-        let stripe = px(2).max(1);
+-        fill(one, one, width.saturating_sub(one), (one + stripe).min(height), p.accent);
+-    }
+-    for (column, top, big, text, colour) in texts {
+-        for (i, c) in text.chars().enumerate() {
+-            let column = column + i as u32 * big;
+-            if column + big > u32::from(panel.columns) {
+-                break;
+-            }
+-            if c == ' ' {
++            let colour = tone(span.tone);
++            let end = right as i32;
++            let mut x = (left + px(u32::from(span.column) * CELL_W)) as i32;
++            if let (Some(face), 0) = (&large, n) {
++                if row.band == Band::Title {
++                    // After the strokes, the figures at the name's end lit.
++                    x += px(look.title_em * 21 / 16) as i32;
++                    let name = span.text.trim_end_matches(|c: char| c.is_ascii_digit());
++                    let pen = canvas.text(face, x, base, end, name, colour);
++                    canvas.text(face, pen, base, end, &span.text[name.len()..], p.accent);
++                } else {
++                    follow = Some(canvas.text(face, x, base, end, &span.text, colour) + px(9) as i32);
++                }
+                 continue;
+             }
+-            let glyph = font::glyph(c);
+-            let left = look.margin + column * CELL_W + big;
+-            // The picture's pixels for one of the glyph's.
+-            let k = look.scale * big as f32;
+-            let (x0, y0) = (px(left), px(top));
+-            let x1 = px(left + glyph[0].len() as u32 * big).min(width);
+-            let y1 = px(top + GLYPH_H * big).min(height);
+-            for y in y0..y1 {
+-                let (v0, v1) = ((y - y0) as f32 / k, (y + 1 - y0) as f32 / k);
+-                for x in x0..x1 {
+-                    let (u0, u1) = ((x - x0) as f32 / k, (x + 1 - x0) as f32 / k);
+-                    let mut cover = 0.0f32;
+-                    for gy in (v0 as usize)..glyph.len().min(v1.ceil() as usize) {
+-                        let tall = v1.min(gy as f32 + 1.0) - v0.max(gy as f32);
+-                        for gx in (u0 as usize)..glyph[gy].len().min(u1.ceil() as usize) {
+-                            if glyph[gy][gx] {
+-                                cover += tall * (u1.min(gx as f32 + 1.0) - u0.max(gx as f32));
+-                            }
+-                        }
+-                    }
+-                    let cover = (cover / ((u1 - u0) * (v1 - v0))).clamp(0.0, 1.0);
+-                    if cover > 0.0 {
+-                        let at = (y * width + x) as usize;
+-                        let under = pixels[at];
+-                        pixels[at] = std::array::from_fn(|n| {
+-                            (f32::from(under[n]) + (f32::from(colour[n]) - f32::from(under[n])) * cover).round() as u8
+-                        });
+-                    }
++            let plate = matches!(span.tone, Tone::Plate | Tone::Key);
++            let face = if plate || span.tone == Tone::Heading { &strong_face } else { &text_face };
++            let wide = face.width(&span.text);
++            if usize::from(span.column) + span.text.chars().count() == usize::from(panel.columns) {
++                x = end - wide - if plate { px(8) as i32 } else { 0 };
++            } else if let Some(after) = follow.take() {
++                x = after;
++            }
++            // The small spans of a title stand in its middle.
++            let base = if row.band == Band::Title { (y0 + y1) as i32 / 2 + face.cap / 2 } else { base };
++            if plate {
++                let pad = px(if span.tone == Tone::Plate { 9 } else { 6 }) as i32;
++                let lift = px(if span.tone == Tone::Plate { 6 } else { 4 }) as i32;
++                let (x0, x1) = ((x - pad).max(0) as u32, (x + wide + pad).max(0) as u32);
++                let (t, b) = ((base - face.cap - lift).max(0) as u32, (base + lift).max(0) as u32);
++                if span.tone == Tone::Plate {
++                    canvas.fill(x0, t, x1, b, blend(p.bg_elevated, p.accent, 0.45));
++                    canvas.fill(x0, b - px(2).max(1), x1, b, blend(p.accent, p.fg, 0.35));
++                } else {
++                    canvas.fill(x0, t, x1, b, p.border_strong);
++                    canvas.fill(x0 + one, t + one, x1 - one, b - one, p.surface);
+                 }
+             }
++            let pen = canvas.text(face, x, base, end, &span.text, colour);
++            if span.tone == Tone::Key {
++                follow = Some(pen + px(14) as i32);
++            } else if row.band == Band::Head {
++                follow = Some(pen + px(8) as i32);
++            }
+         }
+     }
+-    Picture {
+-        width,
+-        height,
+-        pixels,
++    edge(&mut canvas, cut, one, px(9).max(2), px(look.cut * 2));
++    Picture { cut, width, height, pixels: canvas.pixels }
++}
++
++/// The neon line around the panel, its light on the inside (`reach` pixels)
++/// and the thicker strokes of `stroke` pixels at the two whole corners.
++fn edge(canvas: &mut Canvas, cut: u32, one: u32, reach: u32, stroke: u32) {
++    let p = palette();
++    let (width, height) = (canvas.width, canvas.height);
++    let line = blend(p.border_strong, p.accent, 0.55);
++    for y in 0..height {
++        let (from, to) = inside(width, height, cut, y);
++        // A slanted side is nearer than its row says.
++        let slant = std::f32::consts::FRAC_1_SQRT_2;
++        let (by_left, by_right) = (if from > 0 { slant } else { 1.0 }, if to < width { slant } else { 1.0 });
++        let upright = y.min(height - 1 - y);
++        let near = reach + cut;
++        let mut light = |x: u32| {
++            let mut away = (upright as f32).min((x - from) as f32 * by_left).min((to - 1 - x) as f32 * by_right);
++            // Near a cut the slanted side may be the closest though the row
++            // itself is past it.
++            away = away.min((f32::from(u16::MAX)).min(((width - 1 - x) + y) as f32 - cut as f32) * slant);
++            away = away.min(((x + height - 1 - y) as f32 - cut as f32) * slant).max(0.0);
++            let at = (y * width + x) as usize;
++            if away < one as f32 {
++                canvas.pixels[at] = line;
++            } else if away < reach as f32 {
++                let t = 1.0 - away / reach as f32;
++                canvas.pixels[at] = blend(canvas.pixels[at], p.accent, 0.30 * t * t);
++            }
++        };
++        if upright < reach {
++            (from..to).for_each(&mut light);
++        } else {
++            (from..to.min(from + near)).for_each(&mut light);
++            (to.saturating_sub(near).max(from + near).min(to)..to).for_each(&mut light);
++        }
+     }
++    let bright = blend(p.accent, p.fg, 0.3);
++    let thick = 3 * one;
++    canvas.fill(0, 0, stroke, thick, bright);
++    canvas.fill(0, 0, thick, stroke, bright);
++    canvas.fill(width - stroke.min(width), height - thick.min(height), width, height, bright);
++    canvas.fill(width - thick.min(width), height - stroke.min(height), width, height, bright);
+ }
+ 
+ /// How a back buffer's texel is laid out.
+@@ -681,6 +844,8 @@ fn half(v: f32) -> u16 {
+ pub(crate) unsafe fn encode(picture: &Picture, texel: Texel, to: *mut u8, pitch: usize) {
+     let pq = (texel == Texel::Rgb10a2 && crate::hdr::hdr_active()).then(crate::hdr::paper_white);
+     let mut pq_cache: std::collections::HashMap<[u8; 3], u32> = std::collections::HashMap::new();
++    // The colour before and its word: most pixels repeat the one before them.
++    let mut last: Option<([u8; 3], u32)> = None;
+     let linear = |v: u8| {
+         let c = f32::from(v) / 255.0;
+         if c <= 0.04045 {
+@@ -708,9 +873,16 @@ pub(crate) unsafe fn encode(picture: &Picture, texel: Texel, to: *mut u8, pitch:
+                     Texel::Rgb10a2 => {
+                         let ten = |v: u8| u32::from(v) * 1023 / 255;
+                         let v = match pq {
+-                            Some(white) => *pq_cache
+-                                .entry([r, g, b])
+-                                .or_insert_with(|| crate::hdr::pq_word([r, g, b], white)),
++                            Some(white) => match last {
++                                Some((colour, word)) if colour == [r, g, b] => word,
++                                _ => {
++                                    let word = *pq_cache
++                                        .entry([r, g, b])
++                                        .or_insert_with(|| crate::hdr::pq_word([r, g, b], white));
++                                    last = Some(([r, g, b], word));
++                                    word
++                                }
++                            },
+                             None => ten(r) | ten(g) << 10 | ten(b) << 20 | 3 << 30,
+                         };
+                         out.add(4 * x).cast::<u32>().write_unaligned(v);
+@@ -771,6 +943,7 @@ mod copy {
+         buffer: ID3D12Resource,
+         footprint: D3D12_PLACED_SUBRESOURCE_FOOTPRINT,
+         inset: u32,
++        cut: u32,
+     }
+ 
+     /// Between the corner's panel and the output's edges, before scaling.
+@@ -829,7 +1002,7 @@ mod copy {
+         };
+         // SAFETY: the new mapped buffer holds pitch bytes for each row.
+         unsafe { encode(picture, texel, data, pitch as usize) };
+-        Some(Prepared { buffer, footprint, inset })
++        Some(Prepared { buffer, footprint, inset, cut: picture.cut })
+     }
+ 
+     pub(super) fn prepare_corner(panel: &Panel, (width, height, format): CornerOutput) -> Option<Prepared> {
+@@ -906,8 +1079,8 @@ mod copy {
+         place: Place,
+         panel: &Prepared,
+     ) -> Option<ID3D12Resource> {
+-        let Prepared { buffer, footprint, inset } = panel;
+-        let inset = *inset;
++        let Prepared { buffer, footprint, inset, cut } = panel;
++        let (inset, cut) = (*inset, *cut);
+         let f = footprint.Footprint;
+         if f.Width + inset > width || f.Height + inset > height {
+             return None;
+@@ -932,7 +1105,12 @@ mod copy {
+         // SAFETY: an open list; the back buffer is a copy destination and
+         // holds the footprint at (x, y); the caller keeps the buffer until
+         // the list has run.
+-        unsafe { list.CopyTextureRegion(&to, x, y, 0, &from, None) };
++        // The rows of a cut corner go one by one, each as long as the panel
++        // is there; those between in one copy.
++        for (left, top, right, bottom) in super::pieces(f.Width, f.Height, cut) {
++            let part = D3D12_BOX { left, top, front: 0, right, bottom, back: 1 };
++            unsafe { list.CopyTextureRegion(&to, x + left, y + top, 0, &from, Some(&part)) };
++        }
+         Some(buffer.clone())
+     }
+ }
+@@ -946,7 +1124,7 @@ mod theme_tests {
+         assert_eq!(OverlayPalette::parse("ember"), OverlayPalette::EMBER);
+         assert_eq!(OverlayPalette::parse("paper"), OverlayPalette::PAPER);
+         assert_eq!(OverlayPalette::parse("ink"), OverlayPalette::INK);
+-        assert_eq!(OverlayPalette::parse("unknown"), OverlayPalette::EMBER);
++        assert_eq!(OverlayPalette::parse("unknown"), OverlayPalette::VIOLET);
+ 
+         let custom = OverlayPalette::parse("obsidian;accent=#ff5500;bg=#101010;ok=#00ff88");
+         assert_eq!(custom.bg, [0x10, 0x10, 0x10]);
+@@ -955,3 +1133,109 @@ mod theme_tests {
+         assert_eq!(custom.fg, OverlayPalette::OBSIDIAN.fg);
+     }
+ }
++
++#[cfg(test)]
++mod picture_tests {
++    use super::*;
++
++    fn row(band: Band, spans: &[(u16, &str, Tone)]) -> Row {
++        let spans = spans.iter().map(|&(column, text, tone)| Span { column, text: text.into(), tone }).collect();
++        Row { band, spans }
++    }
++
++    fn menu() -> Panel {
++        use Tone::*;
++        let mut rows = vec![
++            row(Band::Title, &[(0, "Moutier69", Heading), (18, "Settings", Dim), (46, "Picture", Plate), (57, "Untested", Dim), (68, "Controls", Dim)]),
++            row(Band::Plain, &[(1, "Read in the title's code.", Dim), (70, "4 / 25", Dim)]),
++            row(Band::Rule, &[]),
++        ];
++        let list = [
++            ("Upscaler", "DLSS", "next start", Later), ("Render resolution", "Performance (50%)", "now, resets", Now),
++            ("Frame generation", "2x", "now", Now), ("Ray tracing", "<  High  >", "next start", Later),
++            ("Shadow quality", "High", "now", Now), ("Reflections", "Game default", "now", Now),
++            ("Vertical sync", "off", "environment", Fixed), ("Depth of field", "on", "now", Now),
++            ("Motion blur", "off", "now", Now), ("Vignette", "on", "now", Now), ("Film grain", "off", "now", Now),
++            ("Draw distance", "1.00", "now, resets", Now), ("Crowd density", "Game default", "next start", Later),
++            ("HDR", "off", "next start", Later),
++        ];
++        for (n, (label, value, when, tone)) in list.into_iter().enumerate() {
++            let on = n == 3;
++            let value_tone = if on { Plate } else if tone == Fixed { Fixed } else { Value };
++            let spans = [(2, label, if on { Heading } else { Text }), (34, value, value_tone), (60, when, tone)];
++            rows.push(row(if on { Band::Selected } else { Band::Plain }, &spans));
++        }
++        rows.extend([
++            row(Band::Rule, &[]),
++            row(Band::Plain, &[(1, "How much of the light is traced: reflections, shadows and the light that bounces.", Text)]),
++            row(Band::Plain, &[(1, "Lower is faster.", Text)]),
++            row(Band::Plain, &[(1, "Takes effect at the next start.", Later)]),
++            row(Band::Plain, &[]),
++            row(Band::Plain, &[(1, "This run: Medium.", Later)]),
++            row(Band::Rule, &[]),
++            row(Band::Plain, &[(1, "Left/Right", Key), (12, "choose", Dim), (20, "A/Enter", Key), (28, "set", Dim), (33, "B/Esc", Key), (39, "cancel", Dim), (47, "F10", Key), (51, "hide", Dim)]),
++        ]);
++        Panel { columns: 76, rows }
++    }
++
++    /// The pieces copied are the panel without its two corners, each pixel once.
++    #[test]
++    fn the_pieces_cover_the_panel_but_its_cut_corners() {
++        let (width, height, cut) = (50, 40, 9);
++        let mut times = vec![0u8; (width * height) as usize];
++        for (left, top, right, bottom) in pieces(width, height, cut) {
++            assert!(left < right && right <= width && top < bottom && bottom <= height);
++            for y in top..bottom {
++                for x in left..right {
++                    times[(y * width + x) as usize] += 1;
++                }
++            }
++        }
++        for y in 0..height {
++            for x in 0..width {
++                let out = width - 1 - x + y < cut || x + height - 1 - y < cut;
++                assert_eq!(times[(y * width + x) as usize], u8::from(!out), "{x},{y}");
++            }
++        }
++        assert_eq!(pieces(50, 40, 0).filter(|p| p.1 < p.3).collect::<Vec<_>>(), [(0, 0, 50, 40)]);
++    }
++
++    /// Writes the panels into LARP_OVERLAY_PREVIEW as PPM pictures.
++    #[test]
++    fn panels_are_drawn() {
++        let into = std::env::var_os("LARP_OVERLAY_PREVIEW").map(std::path::PathBuf::from);
++        let started = std::time::Instant::now();
++        let made = raster(&menu(), Look::menu(2));
++        println!("menu at 2: {}x{} in {:?}", made.width, made.height, started.elapsed());
++        let [full, small] = perf::sample_panels();
++        let top = Panel {
++            columns: 40,
++            rows: vec![
++                row(Band::Plain, &[(0, "Compiling pipelines", Tone::Text), (30, "812 / 2040", Tone::Value)]),
++                row(Band::Meter { parts: vec![(26_000, accent_rgb())], mark: None, thick: 4 }, &[]),
++            ],
++        };
++        let pictures = [
++            ("menu", made),
++            ("menu1", raster(&menu(), Look::menu(1))),
++            ("perf", raster(&full, Look::corner(1.5))),
++            ("perf075", raster(&full, Look::corner(0.75))),
++            ("mini", raster(&small, Look::corner(1.5))),
++            ("top", raster(&top, Look::corner(1.5))),
++        ];
++        for (name, picture) in pictures {
++            assert_eq!(picture.pixels.len(), (picture.width * picture.height) as usize);
++            if let Some(into) = &into {
++                let mut bytes = format!("P6\n{} {}\n255\n", picture.width, picture.height).into_bytes();
++                for y in 0..picture.height {
++                    let (from, to) = inside(picture.width, picture.height, picture.cut, y);
++                    for x in 0..picture.width {
++                        let pixel = picture.pixels[(y * picture.width + x) as usize];
++                        bytes.extend(if (from..to).contains(&x) { pixel } else { [90, 110, 120] });
++                    }
++                }
++                std::fs::write(into.join(format!("{name}.ppm")), bytes).expect("preview");
++            }
++        }
++    }
++}
+diff --git a/crates/larp-gpu/src/overlay/face.rs b/crates/larp-gpu/src/overlay/face.rs
+new file mode 100644
+index 0000000..a9ea122
+--- /dev/null
++++ b/crates/larp-gpu/src/overlay/face.rs
+@@ -0,0 +1,203 @@
++//! The panels' letters: Windows' own Bahnschrift, smoothed, drawn once per
++//! size into coverage masks and kept. Without it (or without GDI) the
++//! overlay's hand-drawn font ([`super::font`]) stands in.
++
++use std::collections::HashMap;
++use std::sync::{Arc, Mutex};
++
++use windows::Win32::Graphics::Gdi::*;
++use windows::core::w;
++
++/// One letter: how much of each pixel it covers (0 to 255), where the mask
++/// stands from the pen and the baseline, and how far the pen moves.
++pub(super) struct Letter {
++    pub(super) width: i32,
++    pub(super) height: i32,
++    pub(super) left: i32,
++    /// Rows from the mask's top down to the baseline.
++    pub(super) rise: i32,
++    pub(super) advance: i32,
++    pub(super) cover: Vec<u8>,
++}
++
++/// The printable ASCII letters at one size, and a box for any other.
++pub(super) struct Face {
++    letters: Vec<Letter>,
++    /// A capital's height.
++    pub(super) cap: i32,
++}
++
++const FIRST: u32 = 0x20;
++const LAST: u32 = 0x7E;
++
++impl Face {
++    pub(super) fn letter(&self, c: char) -> &Letter {
++        let code = c as u32;
++        let at = if (FIRST..=LAST).contains(&code) { code - FIRST } else { LAST + 1 - FIRST };
++        &self.letters[at as usize]
++    }
++
++    pub(super) fn width(&self, text: &str) -> i32 {
++        text.chars().map(|c| self.letter(c).advance).sum()
++    }
++}
++
++/// The face whose em is `em` pixels, in the bold cut or the plain one.
++pub(super) fn face(em: u32, bold: bool) -> Arc<Face> {
++    static FACES: Mutex<Option<HashMap<(u32, bool), Arc<Face>>>> = Mutex::new(None);
++    let mut held = FACES.lock().unwrap_or_else(|e| e.into_inner());
++    let faces = held.get_or_insert_with(HashMap::new);
++    if let Some(face) = faces.get(&(em, bold)) {
++        return face.clone();
++    }
++    let made = Arc::new(system(em, bold).unwrap_or_else(|| drawn(em)));
++    faces.insert((em, bold), made.clone());
++    made
++}
++
++/// The box drawn for a letter no font here has.
++fn unknown(em: u32) -> Letter {
++    let (w, h) = ((em as i32 / 2).max(3), (em as i32 * 7 / 10).max(3));
++    let cover = (0..w * h)
++        .map(|i| if i % w == 0 || i % w == w - 1 || i / w == 0 || i / w == h - 1 { 160 } else { 0 })
++        .collect();
++    Letter { width: w, height: h, left: 1, rise: h, advance: w + 2, cover }
++}
++
++fn system(em: u32, bold: bool) -> Option<Face> {
++    let weight = if bold { 600 } else { 400 };
++    // SAFETY: a memory DC and a font of our own, both freed below.
++    unsafe {
++        let dc = CreateCompatibleDC(None);
++        if dc.is_invalid() {
++            return None;
++        }
++        let font = CreateFontW(
++            -(em as i32), 0, 0, 0, weight, 0, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
++            ANTIALIASED_QUALITY, 0, w!("Bahnschrift"),
++        );
++        let face = if font.is_invalid() {
++            None
++        } else {
++            let before = SelectObject(dc, font.into());
++            let face = letters(dc, em);
++            SelectObject(dc, before);
++            let _ = DeleteObject(font.into());
++            face
++        };
++        let _ = DeleteDC(dc);
++        face
++    }
++}
++
++/// # Safety
++/// `dc` must be a live device context with the font selected.
++unsafe fn letters(dc: HDC, em: u32) -> Option<Face> {
++    let mut name = [0u16; 64];
++    // SAFETY: the caller's; the name's buffer is ours.
++    let n = unsafe { GetTextFaceW(dc, Some(&mut name)) };
++    let name = String::from_utf16_lossy(&name[..(n.max(0) as usize).min(name.len())]);
++    if !name.starts_with("Bahnschrift") {
++        return None;
++    }
++    let one = FIXED { fract: 0, value: 1 };
++    let none = FIXED { fract: 0, value: 0 };
++    let upright = MAT2 { eM11: one, eM12: none, eM21: none, eM22: one };
++    let mut letters = Vec::with_capacity((LAST - FIRST + 2) as usize);
++    for code in FIRST..=LAST {
++        let mut m = GLYPHMETRICS::default();
++        // SAFETY: the caller's; asks only for the mask's size.
++        let bytes = unsafe { GetGlyphOutlineW(dc, code, GGO_GRAY8_BITMAP, &mut m, 0, None, &upright) };
++        if bytes == GDI_ERROR as u32 {
++            return None;
++        }
++        let (width, height) = (m.gmBlackBoxX as usize, m.gmBlackBoxY as usize);
++        let mut cover = Vec::new();
++        if bytes > 0 {
++            let mut mask = vec![0u8; bytes as usize];
++            // SAFETY: the caller's; the mask holds the bytes just asked for.
++            let got = unsafe {
++                GetGlyphOutlineW(dc, code, GGO_GRAY8_BITMAP, &mut m, bytes, Some(mask.as_mut_ptr().cast()), &upright)
++            };
++            // Rows of 65 levels, each on a multiple of four bytes.
++            let pitch = width.next_multiple_of(4);
++            if got == GDI_ERROR as u32 || mask.len() < pitch * height {
++                return None;
++            }
++            cover.reserve(width * height);
++            for row in mask.chunks_exact(pitch).take(height) {
++                cover.extend(row[..width].iter().map(|&v| (u32::from(v.min(64)) * 255 / 64) as u8));
++            }
++        }
++        let blank = cover.is_empty();
++        letters.push(Letter {
++            width: if blank { 0 } else { width as i32 },
++            height: if blank { 0 } else { height as i32 },
++            left: m.gmptGlyphOrigin.x,
++            rise: m.gmptGlyphOrigin.y,
++            advance: i32::from(m.gmCellIncX),
++            cover,
++        });
++    }
++    // Digits share one width, so that a changing figure does not shake.
++    let digits = (b'0' - FIRST as u8) as usize..=(b'9' - FIRST as u8) as usize;
++    let widest = letters[digits.clone()].iter().map(|l| l.advance).max().unwrap_or(0);
++    for l in &mut letters[digits] {
++        l.left += (widest - l.advance) / 2;
++        l.advance = widest;
++    }
++    let cap = letters[(b'H' - FIRST as u8) as usize].rise;
++    letters.push(unknown(em));
++    Some(Face { letters, cap })
++}
++
++/// The hand-drawn font at this size: its capitals are 14 rows of 18, its
++/// letters 10 columns of a cell of 12.
++fn drawn(em: u32) -> Face {
++    let k = em as f32 / 20.0;
++    let (width, height) = (((10.0 * k).ceil() as i32).max(1), ((18.0 * k).ceil() as i32).max(1));
++    let mut letters: Vec<Letter> = (FIRST..=LAST)
++        .map(|code| {
++            let glyph = super::font::glyph(char::from_u32(code).unwrap_or(' '));
++            let mut cover = Vec::with_capacity((width * height) as usize);
++            for y in 0..height {
++                let (v0, v1) = (y as f32 / k, (y + 1) as f32 / k);
++                for x in 0..width {
++                    let (u0, u1) = (x as f32 / k, (x + 1) as f32 / k);
++                    let mut sum = 0.0f32;
++                    for gy in (v0 as usize)..glyph.len().min(v1.ceil() as usize) {
++                        let tall = v1.min(gy as f32 + 1.0) - v0.max(gy as f32);
++                        for gx in (u0 as usize)..glyph[gy].len().min(u1.ceil() as usize) {
++                            if glyph[gy][gx] {
++                                sum += tall * (u1.min(gx as f32 + 1.0) - u0.max(gx as f32));
++                            }
++                        }
++                    }
++                    cover.push((sum * k * k * 255.0).clamp(0.0, 255.0) as u8);
++                }
++            }
++            let rise = (14.0 * k).round() as i32;
++            Letter { width, height, left: k as i32, rise, advance: (12.0 * k).round() as i32, cover }
++        })
++        .collect();
++    letters.push(unknown(em));
++    Face { letters, cap: (14.0 * k).round() as i32 }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn both_fonts_have_every_letter_with_its_mask() {
++        for face in [face(20, false), face(40, true), Arc::new(drawn(20)), Arc::new(drawn(23))] {
++            assert_eq!(face.letters.len(), 96);
++            assert!(face.cap > 0);
++            for l in &face.letters {
++                assert_eq!(l.cover.len(), (l.width * l.height) as usize);
++                assert!(l.advance > 0);
++            }
++            assert!(face.letter('\u{e9}').cover.iter().any(|&c| c > 0));
++        }
++    }
++}
+diff --git a/crates/larp-gpu/src/overlay/perf.rs b/crates/larp-gpu/src/overlay/perf.rs
+index 0619dac..444c9e5 100644
+--- a/crates/larp-gpu/src/overlay/perf.rs
++++ b/crates/larp-gpu/src/overlay/perf.rs
+@@ -334,6 +334,12 @@ fn frame_lows_match_the_sorted_tail_across_cutoffs_and_ties() {
+     }
+ }
+ 
++/// The panel in its two sizes with made-up figures, for the drawing's tests.
++#[cfg(test)]
++pub(super) fn sample_panels() -> [super::Panel; 2] {
++    sampler::sample_panels()
++}
++
+ mod sampler {
+     use std::collections::VecDeque;
+     use std::sync::{Condvar, Mutex, MutexGuard, OnceLock};
+@@ -628,23 +634,23 @@ mod sampler {
+         if bytes >= 1 << 30 { format!("{:.1} GB", gb(bytes)) } else { format!("{} MB", bytes >> 20) }
+     }
+ 
+-    /// A pool's colour, harmonized with the VODKA launcher theme palette.
++    /// A pool's colour, around the panels' violet.
+     fn colour(pool: Pool) -> [u8; 3] {
+         match pool {
+-            Pool::Streamed => [0xf9, 0x73, 0x16],   // Ember orange
+-            Pool::Textures => [0xfb, 0xbf, 0x24],   // Warm amber
+-            Pool::Copies => [0x4a, 0xde, 0x80],     // Ready green
+-            Pool::FedHeap => [0x38, 0xbd, 0xf8],    // Crisp sky
+-            Pool::Geometry => [0xc0, 0x84, 0xfc],   // Soft violet
+-            Pool::RayTracing => [0xf8, 0x71, 0x71], // Coral red
++            Pool::Streamed => [0xb2, 0x6b, 0xff],   // Violet
++            Pool::Textures => [0xe8, 0x79, 0xf9],   // Fuchsia
++            Pool::Copies => [0x60, 0xa5, 0xfa],     // Blue
++            Pool::FedHeap => [0x22, 0xd3, 0xee],    // Cyan
++            Pool::Geometry => [0x81, 0x8c, 0xf8],   // Indigo
++            Pool::RayTracing => [0xfb, 0x71, 0x85], // Rose red
+             Pool::Bind => [0x2d, 0xd4, 0xbf],       // Teal
+             Pool::FrameGen => [0xf4, 0x72, 0xb6],   // Rose
+-            Pool::Sharpen => [0x86, 0xef, 0xac],    // Mint
+-            Pool::RayReconstruction => [0x81, 0x8c, 0xf8], // Periwinkle
+-            Pool::Upload => [0xa3, 0xe6, 0x35],     // Lime
+-            Pool::ReadBack => [0xd6, 0xb2, 0x8a],   // Sand
+-            Pool::Diagnostics => [0xa8, 0x9f, 0x96],// Warm stone
+-            Pool::AliasPool => [0xfd, 0xe0, 0x47],  // Bright gold
++            Pool::Sharpen => [0xa5, 0xf3, 0xfc],    // Pale cyan
++            Pool::RayReconstruction => [0xc4, 0xb5, 0xfd], // Lavender
++            Pool::Upload => [0x93, 0xc5, 0xfd],     // Pale blue
++            Pool::ReadBack => [0xf0, 0xab, 0xfc],   // Pale fuchsia
++            Pool::Diagnostics => [0xa8, 0x9a, 0xcc],// Grey violet
++            Pool::AliasPool => [0xff, 0xd0, 0x80],  // Gold
+         }
+     }
+ 
+@@ -741,7 +747,8 @@ mod sampler {
+                 head.push(span(0, "-", Tone::Dim));
+                 head.push(span(3, "fps", Tone::Dim));
+             }
+-            let mut rows = vec![Row { band: Band::Head, spans: head }];
++            let name = vec![span(0, "Moutier69", Tone::Heading), right("F9", Tone::Key)];
++            let mut rows = vec![Row { band: Band::Title, spans: name }, Row { band: Band::Head, spans: head }];
+             if let Some([rw, rh, ow, oh]) = crate::dlss::dispatch_sizes() {
+                 rows.push(line("Render", format!("{rw}x{rh} > {ow}x{oh}"), Tone::Value));
+             }
+@@ -835,6 +842,35 @@ mod sampler {
+         }
+     }
+ 
++    #[cfg(test)]
++    pub(super) fn sample_panels() -> [Panel; 2] {
++        let now = Instant::now();
++        let mut s = Sampler::new(0, now);
++        s.times = (0..GRAPH).map(|i| 23.0 + (i * 7 % 11) as f32 * 0.4 + if i % 41 == 30 { 24.0 } else { 0.0 }).collect();
++        s.minute = s.times.clone();
++        let mut full = None;
++        let mut small = None;
++        for toggles in 0..8 {
++            s.toggles = toggles;
++            match Size::of(toggles) {
++                Size::Off => {}
++                Size::Simple => small = Some(s.panel()),
++                _ => full = Some(s.panel()),
++            }
++        }
++        let mut full = full.expect("a full size");
++        full.rows.insert(2, line("Render", "1920x1088 > 3840x2160", Tone::Value));
++        full.rows.extend(vram_rows(11 << 30, Some(13 << 30), 14 << 30));
++        let pools = [(Pool::Streamed, 22_000u16, "6.2 GB"), (Pool::Textures, 9_000, "2.1 GB"), (Pool::RayTracing, 6_000, "1.4 GB"), (Pool::Geometry, 3_000, "610 MB")];
++        let meter = |parts, mark, thick| Row { band: Band::Meter { parts, mark, thick }, spans: Vec::new() };
++        full.rows.push(meter(pools.iter().map(|&(p, n, _)| (n, colour(p))).collect(), Some(60_000), 4));
++        for (p, n, size) in pools {
++            full.rows.push(Row { band: Band::Plain, spans: vec![span(0, p.name(), Tone::Rgb(colour(p))), right(size, Tone::Text)] });
++            full.rows.push(meter(vec![(n, colour(p))], None, 2));
++        }
++        [full, small.expect("a small size")]
++    }
++
+     /// Formats 1–2 compact Reflex 2 Frame Warp rows guaranteed to fit in [`COLUMNS`] (30).
+     fn framewarp_rows(fw: crate::framewarp::OverlayStats) -> Vec<(&'static str, String, Tone)> {
+         let mut out = Vec::with_capacity(2);
+diff --git a/crates/larp-hle/src/settings/menu.rs b/crates/larp-hle/src/settings/menu.rs
+index d6cb6a3..8638e41 100644
+--- a/crates/larp-hle/src/settings/menu.rs
++++ b/crates/larp-hle/src/settings/menu.rs
+@@ -43,6 +43,10 @@ const WHEN_AT: u16 = 60;
+ const ABOUT_ROWS: usize = 2;
+ /// Rows of when its change takes effect.
+ const EFFECT_ROWS: usize = 2;
++/// The keys while a value is being chosen, and while none is.
++const CHOOSING: [(&str, &str); 3] = [("Left/Right", "choose"), ("A/Enter", "set"), ("B/Esc", "cancel")];
++const MOVING: [(&str, &str); 5] =
++    [("Up/Down", "move"), ("Left/Right", "page"), ("A/Enter", "change"), ("B/Esc", "close"), ("F10", "hide")];
+ 
+ const PAGES: [Page; 2] = [Page::Picture, Page::Untested];
+ const CONTROLS_PAGE: usize = 2;
+@@ -662,23 +666,34 @@ fn when_text(when: When) -> (&'static str, Tone) {
+     }
+ }
+ 
++/// The cursor's place in its list, against the right margin.
++fn count(at: usize, of: usize) -> Span {
++    let text = format!("{at} / {of}");
++    span(COLUMNS - text.len() as u16, text, Tone::Dim)
++}
++
++/// The title row: the name, and the pages with the one shown on a plate.
+ fn title_bar(page: usize) -> Row {
+-    let mut title = vec![span(1, "Settings", Tone::Heading)];
+-    let mut column = 42;
+-    for (i, name) in ["Picture", "Untested", "Controls"].iter().enumerate() {
+-        let tone = if i == page { Tone::Value } else { Tone::Dim };
+-        let text = if i == page {
+-            format!("[{name}]")
+-        } else {
+-            format!(" {name} ")
+-        };
+-        let width = text.len() as u16 + 1;
+-        title.push(span(column, text, tone));
+-        column += width;
++    let mut title = vec![span(0, "Moutier69", Tone::Heading), span(18, "Settings", Tone::Dim)];
++    for (i, (column, name)) in [(46, "Picture"), (57, "Untested"), (68, "Controls")].into_iter().enumerate() {
++        title.push(span(column, name, if i == page { Tone::Plate } else { Tone::Dim }));
+     }
+     row(Band::Title, title)
+ }
+ 
++/// The keys' row: each key in its plate, what it does after it.
++fn hints(list: &[(&str, &str)]) -> Row {
++    let mut spans = Vec::new();
++    let mut column = 1;
++    for &(key, does) in list {
++        spans.push(span(column, key, Tone::Key));
++        column += key.len() as u16 + 1;
++        spans.push(span(column, does, Tone::Dim));
++        column += does.len() as u16 + 2;
++    }
++    row(Band::Plain, spans)
++}
++
+ fn control_row_view(r: ControlRow) -> (&'static str, String, &'static str, &'static str) {
+     match r {
+         ControlRow::AimSensitivity => (
+@@ -763,7 +778,7 @@ fn show_controls(s: &State) {
+         Band::Plain,
+         vec![
+             span(1, "Live Mouse & Keyboard (set in-game Controls preset to Classic).", Tone::Dim),
+-            span(WHEN_AT + 6, format!("{}/{}", at + 1, list.len()), Tone::Dim),
++            count(at + 1, list.len()),
+         ],
+     ));
+     rows.push(rule());
+@@ -783,10 +798,10 @@ fn show_controls(s: &State) {
+         };
+         let mut spans = vec![span(LABEL_AT, label, label_tone)];
+         if selected && s.menu.rebind.is_some() {
+-            spans.push(span(VALUE_AT, "[ Press key... ]", Tone::Later));
++            spans.push(span(VALUE_AT, "Press a key...", Tone::Plate));
+             spans.push(span(WHEN_AT, "listening", Tone::Later));
+         } else if let Some(e) = s.menu.edit.filter(|_| selected) {
+-            spans.push(span(VALUE_AT, format!("< {} >", control_choice_text(item, e)), Tone::Value));
++            spans.push(span(VALUE_AT, format!("<  {}  >", control_choice_text(item, e)), Tone::Plate));
+             spans.push(span(WHEN_AT, when, when_tone));
+         } else {
+             spans.push(span(VALUE_AT, value, Tone::Value));
+@@ -839,14 +854,13 @@ fn show_controls(s: &State) {
+     };
+     rows.push(row(Band::Plain, vec![span(1, status, Tone::Later)]));
+     rows.push(rule());
+-    let hints = if s.menu.rebind.is_some() {
+-        "Press key or Mouse1-5   Esc cancel   Delete clear"
++    rows.push(if s.menu.rebind.is_some() {
++        hints(&[("Key", "or Mouse1-5"), ("Esc", "cancel"), ("Delete", "clear")])
+     } else if s.menu.edit.is_some() {
+-        "Left/Right choose   A/Enter set   B/Esc cancel"
++        hints(&CHOOSING)
+     } else {
+-        "Up/Down move  Left/Right tab  Enter edit/rebind  Esc close  F10 hide"
+-    };
+-    rows.push(row(Band::Plain, vec![span(1, hints, Tone::Dim)]));
++        hints(&[("Up/Down", "move"), ("Left/Right", "tab"), ("Enter", "edit/rebind"), ("Esc", "close"), ("F10", "hide")])
++    });
+     overlay::show(Panel { columns: COLUMNS, rows });
+ }
+ 
+@@ -870,7 +884,7 @@ fn show(s: &State) {
+         Band::Plain,
+         vec![
+             span(1, about_page, Tone::Dim),
+-            span(WHEN_AT + 6, format!("{}/{}", at + 1, list.len()), Tone::Dim),
++            count(at + 1, list.len()),
+         ],
+     ));
+     rows.push(rule());
+@@ -891,8 +905,8 @@ fn show(s: &State) {
+             (None, Some(e)) => {
+                 spans.push(span(
+                     VALUE_AT,
+-                    format!("< {} >", opt.text(pick(e))),
+-                    Tone::Value,
++                    format!("<  {}  >", opt.text(pick(e))),
++                    Tone::Plate,
+                 ));
+                 let (w, t) = when_text(opt.when(s.live));
+                 spans.push(span(WHEN_AT, w, t));
+@@ -966,12 +980,7 @@ fn show(s: &State) {
+         );
+     }
+     rows.push(rule());
+-    let hints = if s.menu.edit.is_some() {
+-        "Left/Right choose   A/Enter set   B/Esc cancel"
+-    } else {
+-        "Up/Down move   Left/Right page   A/Enter change   B/Esc close   F10 hide"
+-    };
+-    rows.push(row(Band::Plain, vec![span(1, hints, Tone::Dim)]));
++    rows.push(if s.menu.edit.is_some() { hints(&CHOOSING) } else { hints(&MOVING) });
+     overlay::show(Panel {
+         columns: COLUMNS,
+         rows,
+-- 
+2.53.0.windows.1
+

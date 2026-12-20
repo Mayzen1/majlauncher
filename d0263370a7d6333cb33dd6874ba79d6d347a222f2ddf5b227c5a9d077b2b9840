@@ -1,0 +1,73 @@
+From efcd34f901f448ab5420b28d14be93149815d401 Mon Sep 17 00:00:00 2001
+From: Moutier69 <moutier69@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 12:25:20 +0100
+Subject: [PATCH 6/6] Larp17: owners-only warning on the Ultimate Edition and
+ Vice City Pack toggles
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ launcher/src/controls.ts            | 4 ++--
+ launcher/src/locales/fr.ts          | 4 +++-
+ launcher/src/pages/settings/copy.ts | 4 ++--
+ 3 files changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/launcher/src/controls.ts b/launcher/src/controls.ts
+index 8ff35c3..630a992 100644
+--- a/launcher/src/controls.ts
++++ b/launcher/src/controls.ts
+@@ -336,13 +336,13 @@ export const launchFields: LaunchFieldMeta[] = [
+   {
+     key: 'ultimateEdition',
+     label: 'Ultimate Edition',
+-    description: 'Enable if you own this edition.',
++    description: 'Owner only: turn on ONLY if you bought the Ultimate Edition on your own Xbox account.',
+     control: 'toggle',
+   },
+   {
+     key: 'viceCityPack',
+     label: 'Vice City Pack',
+-    description: 'Enable if you own this pack.',
++    description: 'Owner only: turn on ONLY if you bought the Vice City Pack on your own Xbox account.',
+     control: 'toggle',
+   },
+ ]
+diff --git a/launcher/src/locales/fr.ts b/launcher/src/locales/fr.ts
+index 0ed891f..006edc0 100644
+--- a/launcher/src/locales/fr.ts
++++ b/launcher/src/locales/fr.ts
+@@ -111,7 +111,7 @@ export default {
+   "Keyboard": "Clavier",
+   "General": "Général",
+   "Fixes": "Correctifs",
+-  "Owned content": "Contenu possédé",
++  "Owned content": "Contenu acheté : réservé aux propriétaires",
+   "Behavior": "Comportement",
+   "Rendering": "Rendu",
+   "Memory": "Mémoire",
+@@ -184,6 +184,8 @@ export default {
+   "Turn on if the weather stops changing.": "Essayez cette option si la météo ne change plus.",
+   "Restores missing rain in free roam. Mission weather is not changed. The F10 menu can change this in game.": "Rétablit la pluie en mode libre sans modifier la météo des missions.",
+   "Turn on if you own it.": "Activez cette option si vous possédez ce pack.",
++  "Owner only: turn on ONLY if you bought the Ultimate Edition on your own Xbox account.": "Réservé aux propriétaires : à activer UNIQUEMENT si tu as acheté l’Ultimate Edition sur ton propre compte Xbox.",
++  "Owner only: turn on ONLY if you bought the Vice City Pack on your own Xbox account.": "Réservé aux propriétaires : à activer UNIQUEMENT si tu as acheté le Vice City Pack sur ton propre compte Xbox.",
+   "The launcher comes back when you quit the game.": "Rétablit la fenêtre du lanceur quand vous quittez le jeu.",
+   "Starts the game directly, without opening the launcher.": "Crée un raccourci pour lancer directement le jeu.",
+   "Check for updates, or install an earlier version.": "Recherchez des mises à jour ou installez une version antérieure.",
+diff --git a/launcher/src/pages/settings/copy.ts b/launcher/src/pages/settings/copy.ts
+index 43bd432..c973c89 100644
+--- a/launcher/src/pages/settings/copy.ts
++++ b/launcher/src/pages/settings/copy.ts
+@@ -236,8 +236,8 @@ export const settingCopy: Record<string, SettingCopy> = {
+       'Restores missing rain in free roam. Mission weather is not changed. The F10 menu can change this in game.',
+     tag: 'Beta',
+   },
+-  ultimateEdition: { label: 'Ultimate Edition', description: 'Turn on if you own it.' },
+-  viceCityPack: { label: 'Vice City Pack', description: 'Turn on if you own it.' },
++  ultimateEdition: { label: 'Ultimate Edition', description: 'Owner only: turn on ONLY if you bought the Ultimate Edition on your own Xbox account.' },
++  viceCityPack: { label: 'Vice City Pack', description: 'Owner only: turn on ONLY if you bought the Vice City Pack on your own Xbox account.' },
+   language: { label: 'Language' },
+   uiScale: { label: 'Interface size' },
+   theme: { label: 'Theme' },
+-- 
+2.53.0.windows.1
+

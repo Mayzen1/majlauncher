@@ -1,0 +1,751 @@
+# Chiev VI menu, ar. English<TAB>translation
+Settings	الإعدادات
+Language	اللغة
+The menu's language. Vehicle names follow it in English; in other languages they are the game's own.	لغة القائمة. أسماء المركبات كما في اللعبة.
+Menu size	حجم القائمة
+0.6 to 1.6 times the normal size. Kept for the next sessions.	من 0.6 إلى 1.6 من الحجم العادي. يُحفظ للجلسات القادمة.
+Keyboard while the menu is open	لوحة المفاتيح أثناء فتح القائمة
+The game gets every key	اللعبة تستقبل كل المفاتيح
+Menu keys stay in the menu	مفاتيح القائمة تبقى للقائمة
+Whole keyboard stays in the menu	كل لوحة المفاتيح تبقى للقائمة
+Menu keys: the numpad no longer works the car (turn signals) while the menu is open. A controller is never blocked.	مفاتيح القائمة: لوحة الأرقام لا تتحكم بالسيارة (الإشارات) أثناء فتح القائمة. يد التحكم لا تُحظر أبداً.
+Type to search vehicle lists	اكتب للبحث في قوائم المركبات
+Off: the numpad only moves. On: letters and digits search the list (and may move you).	إيقاف: لوحة الأرقام للتنقل فقط. تشغيل: الحروف والأرقام تبحث في القائمة (وقد تحرّكك).
+Re-apply interval (ms)	فترة إعادة التطبيق (مللي ثانية)
+How often held toggles are applied again	كم مرة تُطبَّق الخيارات المفعّلة من جديد
+Status line	سطر الحالة
+Position, heading and speed at the top left	الموقع والاتجاه والسرعة أعلى اليسار
+Log feature availability	تسجيل توفّر الميزات
+Writes every feature's state to shvi.log	يكتب حالة كل ميزة في shvi.log
+Menu size, re-apply interval, status line	حجم القائمة، فترة إعادة التطبيق، سطر الحالة
+Player	اللاعب
+Appearance	المظهر
+Weapons	الأسلحة
+Vehicle	المركبة
+Vehicles	المركبات
+Spawn vehicle	استدعاء مركبة
+Teleport	الانتقال
+Time	الوقت
+Weather	الطقس
+World	العالم
+Misc	متفرقات
+PLAYER	اللاعب
+APPEARANCE	المظهر
+WEAPONS	الأسلحة
+VEHICLE	المركبة
+SPAWN	الاستدعاء
+TELEPORT	الانتقال
+TIME	الوقت
+WEATHER	الطقس
+WORLD	العالم
+MISC	متفرقات
+SETTINGS	الإعدادات
+EXPERIMENTAL	تجريبي
+Experimental	تجريبي
+Health, wanted level, abilities, movement	الصحة، مستوى المطاردة، القدرات، الحركة
+Change your look: people around you, the other character, saved looks	غيّر مظهرك: الناس حولك، الشخصية الأخرى، المظاهر المحفوظة
+Ammo, weapon collections, equip	الذخيرة، مجموعات الأسلحة، التجهيز
+The vehicle you are in: repair, driving, lights, doors	المركبة التي أنت فيها: إصلاح، قيادة، أضواء، أبواب
+Story characters, models, nearby entities	شخصيات القصة، النماذج، الكيانات القريبة
+Waypoint, slots, coordinates, no-clip	نقطة الطريق، الخانات، الإحداثيات، اختراق الجدران
+Clock, presets, game speed	الساعة، الإعدادات المسبقة، سرعة اللعبة
+Weather type, rain and wind	نوع الطقس، المطر والرياح
+Traffic, pedestrians, nearby actions, gravity	المرور، المشاة، أفعال قريبة، الجاذبية
+Camera, screen effects, radio, logging	الكاميرا، تأثيرات الشاشة، الراديو، السجل
+Health	الصحة
+Invincible	لا يُقهر
+Cannot be damaged	لا يتلقى ضرراً
+Heal	علاج
+Keep health full	إبقاء الصحة ممتلئة
+Max health	الصحة القصوى
+Health recharge multiplier	مضاعف استعادة الصحة
+Restore all vitals (health, armour, ...)	استعادة كل المؤشرات (الصحة، الدرع...)
+Keep all vitals full	إبقاء كل المؤشرات ممتلئة
+Vital index	رقم المؤشر
+Set that vital (fraction of max)	ضبط هذا المؤشر (نسبة من الأقصى)
+Wanted level	مستوى المطاردة
+Never wanted	غير مطلوب أبداً
+Clear wanted level	مسح مستوى المطاردة
+Set wanted level	تحديد مستوى المطاردة
+Max wanted level	أقصى مستوى مطاردة
+Disable wanted system	تعطيل نظام المطاردة
+Police ignore player	الشرطة تتجاهل اللاعب
+Everyone ignores player	الجميع يتجاهل اللاعب
+Everyone flees from player	الجميع يهرب من اللاعب
+Abilities	القدرات
+Charge special ability	شحن القدرة الخاصة
+Keep special ability charged	إبقاء القدرة الخاصة مشحونة
+Reset special ability	إعادة ضبط القدرة الخاصة
+Infinite stamina	قدرة تحمّل لا نهائية
+Unlimited breath underwater	تنفّس غير محدود تحت الماء
+Movement	الحركة
+Move rate	سرعة الحركة
+Hold move rate	تثبيت سرعة الحركة
+Jump	القفز
+No ragdoll	بدون سقوط
+Never fall off or fly out	لا يسقط ولا يُقذف أبداً
+Invisible	غير مرئي
+Freeze position	تثبيت الموقع
+Put out fire on player	إطفاء النار عن اللاعب
+Clean blood and water	تنظيف الدم والماء
+Sweat	العرق
+Suicide	انتحار
+All damage proofs	مناعة من كل الأضرار
+Only damaged by player	يتضرر من اللاعب فقط
+Keep weapons when dead	الاحتفاظ بالأسلحة عند الموت
+Auto-walk forward	المشي التلقائي للأمام
+Story	القصة
+current character	الشخصية الحالية
+character	الشخصية
+Log current character	تسجيل الشخصية الحالية
+Bring the second character here	إحضار الشخصية الثانية إلى هنا
+Teleport to the second character	الانتقال إلى الشخصية الثانية
+Money	المال
+Cash: fill up to 20 000 $ (Jason)	النقود: ملء حتى 20 000 $ (Jason)
+Cash: fill up to 20 000 $ (Lucia)	النقود: ملء حتى 20 000 $ (Lucia)
+Bank: your BuckMe limit	البنك: حدّك في BuckMe
+Bank: fill up to that limit	البنك: الملء حتى هذا الحد
+At 0 $ the game removes cash: then this fills the bank. Withdraw at an ATM, then fill cash again.	عند 0 $ تزيل اللعبة النقود: فيملأ هذا البنك. اسحب من صراف آلي ثم املأ النقود مجدداً.
+Cash to put on nearby peds	نقود لوضعها مع المارّة القريبين
+Log cash carried (me and nearest ped)	تسجيل النقود المحمولة (أنا وأقرب شخص)
+Outfit	الزي
+Outfits	الأزياء
+Show my current outfit	عرض زيّي الحالي
+Save my current outfit	حفظ زيّي الحالي
+Collect outfits of story characters	جمع أزياء شخصيات القصة
+Wear that outfit	ارتداء هذا الزي
+(save or collect outfits first)	(احفظ أو اجمع أزياء أولاً)
+Appearance only, not a switch. Go back to your own look before you save.	المظهر فقط وليس تبديلاً. عُد إلى مظهرك قبل الحفظ.
+Pistols	المسدسات
+Revolvers	المسدسات الدوارة
+SMGs	الرشاشات الصغيرة
+Rifles	البنادق
+Shotguns	بنادق الخرطوش
+Snipers	بنادق القنص
+Heavy	الثقيلة
+Launchers	القاذفات
+Thrown	المقذوفات
+Special	خاصة
+Melee	القتال القريب
+Tools and sports	أدوات ورياضة
+Unknown	غير معروف
+Handguns.	أسلحة يدوية.
+Submachine guns.	رشاشات صغيرة.
+Assault, battle and marksman rifles.	بنادق هجومية وقتالية ودقيقة.
+Long range rifles.	بنادق بعيدة المدى.
+Machine guns.	رشاشات.
+Rocket and grenade launchers.	قاذفات صواريخ وقنابل.
+Grenades, molotovs, sticky bombs, flash grenades.	قنابل يدوية، مولوتوف، قنابل لاصقة، قنابل ضوئية.
+Stun gun and flare gun.	مسدس صاعق ومسدس إشارة.
+Knives, bats, machete, hammer...	سكاكين، مضارب، ساطور، مطرقة...
+Golf clubs, flashlight, camera, metal detector.	مضارب غولف، مصباح، كاميرا، كاشف معادن.
+Hashes the game's scripts give that are not weapon specs. Tell us what you get.	رموز من سكربتات اللعبة ليست أسلحة معروفة. أخبرنا بما تحصل عليه.
+Enter: open the list.	Enter: فتح القائمة.
+Enter: gives it to you, in your hands and loaded.	Enter: يعطيك إياه في يدك ومحشواً.
+Give every weapon	إعطاء كل الأسلحة
+Empty my weapon slots	إفراغ خانات أسلحتي
+Ammo	الذخيرة
+Ammo type	نوع الذخيرة
+Raise ammo of that type to	رفع ذخيرة هذا النوع إلى
+Refill all ammo	إعادة ملء كل الذخيرة
+Keep all ammo full	إبقاء الذخيرة ممتلئة
+Remove all ammo	إزالة كل الذخيرة
+Infinite ammo (no reload)	ذخيرة لا نهائية (بدون إعادة تعبئة)
+Hide carried weapons	إخفاء الأسلحة المحمولة
+Accuracy	الدقة
+Baseball Bat	مضرب بيسبول
+Brass Knuckles	قبضة حديدية
+Flash Grenade	قنبلة ضوئية
+Frag Grenade	قنبلة شظايا
+Hammer	مطرقة
+Hunting Knife	سكين صيد
+Machete	ساطور
+Metal Detector	كاشف معادن
+Molotov	مولوتوف
+Pipewrench	مفتاح أنابيب
+Pool Cue	عصا بلياردو
+Sticky Bomb	قنبلة لاصقة
+Switchblade	مطواة
+Flashlight	مصباح يدوي
+Camera	الكاميرا
+Stun gun	مسدس صاعق
+Flare gun	مسدس إشارة
+Mini golf putter	مضرب غولف مصغّر
+Golfclub	مضرب غولف
+Golf Club (golf driver)	مضرب غولف (درايفر)
+Golf Club (golf iron)	مضرب غولف (حديد)
+Golf Club (golf putter)	مضرب غولف (بوتر)
+Golf Club (golf wedge)	مضرب غولف (ودج)
+Repair	إصلاح
+Auto repair	إصلاح تلقائي
+Wash	غسيل
+Condition	الحالة
+Indestructible	غير قابل للتدمير
+Fix tyres	إصلاح الإطارات
+Burst tyres	ثقب الإطارات
+Break off doors	خلع الأبواب
+Explode	انفجار
+Driving	القيادة
+Boost	تعزيز
+Boost speed (m/s)	سرعة التعزيز (م/ث)
+Engine power boost	زيادة قوة المحرك
+Top speed limit (m/s)	حد السرعة القصوى (م/ث)
+Steering bias	انحراف التوجيه
+Handbrake	فرامل اليد
+Burnout	حرق الإطارات
+Stop dead	توقف فوري
+Set on wheels	إعادة على العجلات
+Launch upwards	إطلاق للأعلى
+Engine running	المحرك يعمل
+Invisible vehicle	مركبة غير مرئية
+No collision	بدون تصادم
+No gravity	بدون جاذبية
+No gravity (entity)	بدون جاذبية (كيان)
+Physics	الفيزياء
+Opacity	العتامة
+Visibility and state	الظهور والحالة
+Put out fire on vehicle	إطفاء النار عن المركبة
+Lights and doors	الأضواء والأبواب
+Headlights on	تشغيل المصابيح
+Headlights off	إطفاء المصابيح
+Headlights back to the game's control	المصابيح تعود لتحكم اللعبة
+Full beam	الضوء العالي
+Hazard lights	أضواء التحذير
+Interior light on	تشغيل الضوء الداخلي
+Interior light off	إطفاء الضوء الداخلي
+Open all doors	فتح كل الأبواب
+Close all doors	إغلاق كل الأبواب
+Door locks	أقفال الأبواب
+Locked	مقفل
+Unlocked	مفتوح
+Locked for player	مقفل أمام اللاعب
+Locked (player inside)	مقفل (اللاعب بالداخل)
+Delete	حذف
+Enter nearest vehicle	ركوب أقرب مركبة
+Personal vehicle	المركبة الشخصية
+Replace Jason's personal vehicle	استبدال مركبة Jason الشخصية
+Replacing Jason's vehicle can remove his previous car from the garage.	استبدال مركبة Jason قد يزيل سيارته السابقة من المرآب.
+Enter the vehicle you want to register as Jason.	اركب المركبة التي تريد تسجيلها باسم Jason.
+Checking Jason's personal vehicle...	جارٍ فحص مركبة Jason الشخصية...
+Mark the vehicle I'm in as mine	تسجيل المركبة التي أنا فيها باسمي
+Reading the game's vehicle list...	جارٍ قراءة قائمة مركبات اللعبة...
+It appears once the game has loaded.	تظهر بعد تحميل اللعبة.
+Every vehicle of the game: cars, bikes, boats, aircraft...	كل مركبات اللعبة: سيارات، دراجات، قوارب، طائرات...
+Favorites	المفضلة
+Your favourite vehicles. Right on any vehicle adds or removes it.	مركباتك المفضلة. زر اليمين على أي مركبة يضيفها أو يزيلها.
+No favourites yet	لا توجد مفضلة بعد
+On a vehicle, press Right (D-pad right on a controller) to add it here.	على مركبة، اضغط يمين (الأسهم يميناً في يد التحكم) لإضافتها هنا.
+All vehicles	كل المركبات
+Every vehicle, by make. Type to search.	كل المركبات حسب الشركة. اكتب للبحث.
+Cars by class	السيارات حسب الفئة
+Super, sports, muscle, classics, SUVs, vans...	خارقة، رياضية، عضلية، كلاسيكية، دفع رباعي، فانات...
+By make.	حسب الشركة.
+Cars the menu could not sort yet.	سيارات لم تستطع القائمة تصنيفها بعد.
+Trailers and vehicles of a type the trainer does not know.	مقطورات ومركبات من نوع لا يعرفه المدرب.
+Enter: spawns it.  Right: favourite.  Type to search, Backspace erases.	Enter: استدعاء.  يمين: مفضلة.  اكتب للبحث، Backspace للمسح.
+Enter: spawns it.  Right: removes it from the favourites.	Enter: استدعاء.  يمين: إزالة من المفضلة.
+Spawning	الاستدعاء
+Get in after spawning	الركوب بعد الاستدعاء
+Puts you in the driver's seat once the vehicle appears. From another vehicle, it is left next to you.	يضعك في مقعد السائق عند ظهور المركبة. إن كنت في مركبة أخرى، تُترك بجانبك.
+Keep the previous vehicle	الاحتفاظ بالمركبة السابقة
+Bring it to me, on its wheels	إحضارها إليّ على عجلاتها
+Spawned on foot: the vehicle comes to where you stood (in it) or in front of you (further for big ones: trucks, planes), on the ground.	عند الاستدعاء سيراً: تأتي المركبة إلى مكانك (وأنت فيها) أو أمامك (أبعد للكبيرة: شاحنات، طائرات)، على الأرض.
+Mark it as mine (no tracker, not stolen)	تسجيلها باسمي (بلا تتبع، غير مسروقة)
+Cars	السيارات
+Motorbikes	الدراجات النارية
+Bicycles	الدراجات الهوائية
+Quad bikes	دراجات رباعية
+Helicopters	المروحيات
+Planes	الطائرات
+Boats	القوارب
+Trains	القطارات
+Other	أخرى
+Unnamed models	نماذج بلا اسم
+Super	خارقة
+Sports	رياضية
+Muscle	عضلية
+Classics	كلاسيكية
+Coupes	كوبيه
+Sedans	سيدان
+Compacts	مدمجة
+SUVs	دفع رباعي
+Off-road	طرق وعرة
+Vans	فانات
+Trucks and work	شاحنات ومركبات عمل
+Emergency	الطوارئ
+Buses and taxis	حافلات وسيارات أجرة
+Military	عسكرية
+Trailers	مقطورات
+Other cars	سيارات أخرى
+Saved positions	المواقع المحفوظة
+To map waypoint	إلى نقطة الطريق
+Remove map waypoint	إزالة نقطة الطريق
+Cancel engine teleport	إلغاء انتقال المحرك
+Slot	الخانة
+Save position to slot	حفظ الموقع في خانة
+Go to slot	الذهاب إلى الخانة
+Coordinates	الإحداثيات
+Copy current position to X Y Z	نسخ الموقع الحالي إلى X Y Z
+Heading (degrees)	الاتجاه (درجات)
+Go to X Y Z	الذهاب إلى X Y Z
+Go to X Y Z (engine teleport, loads the area)	الذهاب إلى X Y Z (انتقال المحرك، يحمّل المنطقة)
+No-clip (walk direction, frozen)	اختراق الجدران (اتجاه المشي، مجمّد)
+Step (m)	الخطوة (م)
+Step forward	خطوة للأمام
+Step up	خطوة للأعلى
+Step down	خطوة للأسفل
+Hour	الساعة
+Minute	الدقيقة
+Preset	إعداد مسبق
+Dawn 06:00	الفجر 06:00
+Morning 09:00	الصباح 09:00
+Noon 12:00	الظهر 12:00
+Afternoon 16:00	العصر 16:00
+Dusk 19:30	الغروب 19:30
+Midnight 00:00	منتصف الليل 00:00
+Forward one hour	تقديم ساعة
+Back one hour	تأخير ساعة
+Freeze clock	تجميد الساعة
+Follow system clock	اتباع ساعة النظام
+Game speed	سرعة اللعبة
+Hold game speed	تثبيت سرعة اللعبة
+Pause game	إيقاف اللعبة مؤقتاً
+Weather type	نوع الطقس
+Hold selected weather	تثبيت الطقس المختار
+Random weather	طقس عشوائي
+Clear weather override	إلغاء تثبيت الطقس
+SUNNY	مشمس
+OVERCAST	غائم
+FOG	ضباب
+HURRICANE	إعصار
+THUNDERSTORM	عاصفة رعدية
+Population	السكان
+Traffic density	كثافة المرور
+Pedestrian density	كثافة المشاة
+Apply traffic density	تطبيق كثافة المرور
+Apply pedestrian density	تطبيق كثافة المشاة
+Apply pedestrian density to ambient peds too	تطبيقها على المارّة المحيطين أيضاً
+No random police	بدون شرطة عشوائية
+No random boats	بدون قوارب عشوائية
+No random trains	بدون قطارات عشوائية
+Nearby	القريبون
+Radius (m)	نصف القطر (م)
+Clear area	تنظيف المنطقة
+Repair nearby vehicles	إصلاح المركبات القريبة
+Explode nearby vehicles	تفجير المركبات القريبة
+Launch nearby vehicles	إطلاق المركبات القريبة
+Kill nearby pedestrians	قتل المشاة القريبين
+Stop nearby pedestrians	إيقاف المشاة القريبين
+Put out fires nearby	إطفاء الحرائق القريبة
+Explosion ahead	انفجار أمامك
+Explosion type	نوع الانفجار
+Map	الخريطة
+Reveal the whole map (fog)	كشف الخريطة كاملة (الضباب)
+Map reveal: fog id to try	كشف الخريطة: رقم الضباب للتجربة
+Screen and sound	الشاشة والصوت
+Camera shake	اهتزاز الكاميرا
+Stop camera shake	إيقاف اهتزاز الكاميرا
+Clear screen effects	إزالة تأثيرات الشاشة
+Colour filter strength	قوة مرشح الألوان
+Next radio station	محطة الراديو التالية
+Logging	السجل
+Log position	تسجيل الموقع
+Log entity counts	تسجيل عدد الكيانات
+Log model of player and vehicle	تسجيل نموذج اللاعب والمركبة
+Log a read-only probe of the player	تسجيل فحص للقراءة فقط للاعب
+Quick	سريع
+More	المزيد
+None	لا شيء
+Not confirmed in this game: may do nothing. The result shows at the bottom left.	غير مؤكد في هذه اللعبة: قد لا يفعل شيئاً. تظهر النتيجة أسفل اليسار.
+Experimental: an argument is assumed	تجريبي: إحدى القيم مفترضة
+Experimental: native names are unconfirmed	تجريبي: أسماء الدوال غير مؤكدة
+Experimental: switched off for this run	تجريبي: معطّل في هذه الجلسة
+Not available in this build	غير متوفر في هذا الإصدار
+Needs %s	يحتاج %s
+Blocked: %s	محظور: %s
+[blocked] %s	[محظور] %s
+[locked] %s	[مقفل] %s
+[exp] %s	[تجريبي] %s
+[n/a] %s	[غير متاح] %s
+%s: on	%s: مفعّل
+%s: off	%s: معطّل
+%s: set	%s: تم الضبط
+Done: %s	تم: %s
+%s (experimental: check that it changed)	%s (تجريبي: تحقق من حدوث التغيير)
+No player character right now	لا توجد شخصية لاعب حالياً
+Got the %s	حصلت على %s
+You already have the %s	لديك بالفعل %s
+The game refused the %s (see shvi.log)	رفضت اللعبة %s (راجع shvi.log)
+The game did not give the %s: your slots may be full. Use Empty my weapon slots, then try again	لم تعطِ اللعبة %s: قد تكون خاناتك ممتلئة. استخدم إفراغ خانات أسلحتي ثم حاول مجدداً
+Weapons given: %d of %d	الأسلحة المعطاة: %d من %d
+Giving %d weapons...	جارٍ إعطاء %d سلاحاً...
+Still giving the last weapon	ما زال إعطاء السلاح الأخير جارياً
+Weapons need SHVI_EXPERIMENTAL_ITEM=1 in the launcher	الأسلحة تحتاج SHVI_EXPERIMENTAL_ITEM=1 في المشغّل
+Weapons need ScriptHook VI 1.7 (task pin)	الأسلحة تحتاج ScriptHook VI 1.7 (task pin)
+Weapon slots emptied (melee only): now give the weapons you want	أُفرغت خانات الأسلحة (قتال قريب فقط): أعطِ الآن الأسلحة التي تريدها
+Outfit saved: %s	تم حفظ الزي: %s
+This outfit is already saved	هذا الزي محفوظ مسبقاً
+Save or collect an outfit first	احفظ أو اجمع زياً أولاً
+The game did not say which outfit you wear	لم تذكر اللعبة أي زي ترتديه
+%d new outfit(s), %d saved	%d زي جديد، %d محفوظ
+SEARCH	بحث
+Type a name or a make	اكتب اسماً أو شركة
+No match	لا نتائج
+Enter  switch on / off	Enter  تشغيل / إيقاف
+Left / Right  change	يسار / يمين  تغيير
+Enter  open      Backspace  back	Enter  فتح      Backspace  رجوع
+Enter  run	Enter  تنفيذ
+%s, saved %d	%s، محفوظ %d
+For a vehicle you took or spawned before: not stolen, no tracker, no police for it. Kept that way while you drive it.	لمركبة أخذتها أو استدعيتها سابقاً: غير مسروقة، بلا تتبع، ولا شرطة بسببها. تبقى كذلك ما دمت تقودها.
+Delete my last spawned vehicle	حذف آخر مركبة استدعيتها
+Removes the last vehicle the menu spawned, if you are not in it.	يزيل آخر مركبة استدعتها القائمة، إن لم تكن فيها.
+Off: a new vehicle replaces the last one the menu spawned (unless you sit in it). On: they all stay; too many can stop new ones appearing.	إيقاف: المركبة الجديدة تحل محل آخر مركبة استدعتها القائمة (إلا إن كنت فيها). تشغيل: تبقى كلها؛ كثرتها قد تمنع ظهور مركبات جديدة.
+A spawned vehicle is yours: no wanted level for taking it, no tracker, alarm off. Kept that way while you drive it.	المركبة المستدعاة لك: لا مطاردة لأخذها، بلا تتبع، والإنذار مطفأ. تبقى كذلك ما دمت تقودها.
+No spawned vehicle to delete	لا توجد مركبة مستدعاة لحذفها
+Get out of it first, or use Vehicle > Delete	انزل منها أولاً، أو استخدم المركبة > حذف
+Deleting your last spawned vehicle	جارٍ حذف آخر مركبة استدعيتها
+Your look changed	تغيّر مظهرك
+The game did not change your look (see shvi.log)	لم تغيّر اللعبة مظهرك (راجع shvi.log)
+The game refused the new look (see shvi.log)	رفضت اللعبة المظهر الجديد (راجع shvi.log)
+Look like the nearest person	تقمّص مظهر أقرب شخص
+Look like the other character	تقمّص مظهر الشخصية الأخرى
+Back to my own look	العودة إلى مظهري
+Save looks of people around me	حفظ مظاهر الناس حولي
+Saved look (shvi\\trainer_looks.txt)	مظهر محفوظ (shvi\\trainer_looks.txt)
+Wear the saved look	ارتداء المظهر المحفوظ
+(walk near people, then save)	(اقترب من الناس ثم احفظ)
+Look like	تقمّص مظهر
+Saved looks	المظاهر المحفوظة
+Become someone	كن شخصاً آخر
+Any person or animal of the game. Your look only: you stay yourself for the story.	أي شخص أو حيوان في اللعبة. المظهر فقط: تبقى أنت في القصة.
+Enter: you take this look. Appearance > Back to my own look undoes it.	Enter: تأخذ هذا المظهر. المظهر > العودة إلى مظهري يلغيه.
+Type to search.	اكتب للبحث.
+Story characters	الشخصيات الرئيسية
+Characters	الشخصيات
+Men	رجال
+Women	نساء
+Mammals	ثدييات
+Birds	طيور
+Fish and sea life	أسماك وكائنات بحرية
+Reptiles and frogs	زواحف وضفادع
+Insects	حشرات
+Story character A	الشخصية الرئيسية A
+Story character B	الشخصية الرئيسية B
+Become the nearest person	تقمّص أقرب شخص
+Go back to my character	العودة إلى شخصيتي
+Nobody within 30 m	لا أحد ضمن 30 م
+You are already your own character	أنت بالفعل شخصيتك
+You are someone else now	أنت شخص آخر الآن
+The game refused the switch (see shvi.log)	رفضت اللعبة التبديل (انظر shvi.log)
+The switch did not happen (see shvi.log)	لم يحدث التبديل (انظر shvi.log)
+Switching is off (SHVI_EXPERIMENTAL_BECOME)	التبديل متوقف (SHVI_EXPERIMENTAL_BECOME)
+Wet clothes	ملابس مبللة
+Drunk	سكران
+Dirt level	مستوى الاتساخ
+Bulletproof tyres	إطارات مضادة للرصاص
+Revive dead pedestrians nearby	إحياء المارة الموتى القريبين
+Revived nearby people	تم إحياء الأشخاص القريبين
+Nobody dead nearby	لا يوجد موتى بالقرب
+Paint and neon	الطلاء والنيون
+Gun modes	أوضاع السلاح
+Mission	المهمة
+One-shot kills (what you shoot at)	قتل بطلقة واحدة (ما تطلق عليه)
+Explosive bullets (what you shoot at)	رصاص متفجر (ما تطلق عليه)
+Remove tracker	إزالة جهاز التتبع
+Primary colour	اللون الأساسي
+Secondary colour	اللون الثانوي
+Apply paint	تطبيق الطلاء
+Neon lights	أضواء النيون
+Neon colour	لون النيون
+Skip this mission stage	تخطي مرحلة المهمة هذه
+Restart this mission stage	إعادة هذه المرحلة
+Restart the mission	إعادة المهمة
+Quit the mission	الخروج من المهمة
+Unchanged	بدون تغيير
+Black	أسود
+Graphite	رمادي غامق
+Silver	فضي
+White	أبيض
+Red	أحمر
+Orange	برتقالي
+Yellow	أصفر
+Green	أخضر
+Blue	أزرق
+Navy	كحلي
+Purple	بنفسجي
+Pink	وردي
+Get in the car first.	اركب السيارة أولاً.
+No tracker on this car.	لا يوجد جهاز تتبع في هذه السيارة.
+Pick a primary or a secondary colour first.	اختر لوناً أساسياً أو ثانوياً أولاً.
+Paint written (read back). If the car keeps its old look, it changes once the game loads the car again.	تمت كتابة الطلاء (تم التحقق). إذا بقي شكل السيارة القديم فسيتغير عندما تعيد اللعبة تحميلها.
+Tracker removed (read back: none left). Back up your save before you save the game.	تمت إزالة جهاز التتبع (تم التحقق: لا شيء متبقٍ). انسخ حفظك احتياطياً قبل الحفظ.
+Changes the car for good: a car you keep is saved without its tracker. Back up your save first.	يغيّر السيارة نهائياً: تُحفظ بدون جهاز تتبع. انسخ حفظك احتياطياً أولاً.
+Writes the car's colours directly; the next save may keep them. Back up your save first.	يكتب ألوان السيارة مباشرة؛ قد يحتفظ بها الحفظ القادم. انسخ حفظك احتياطياً أولاً.
+Sends the pause menu's own mission command; the mission may checkpoint or autosave.	يرسل أمر المهمة من قائمة الإيقاف؛ قد تحفظ المهمة نقطة تفتيش أو تحفظ تلقائياً.
+Writes the car's paint (third colour); the next save may keep it.	يكتب طلاء السيارة (اللون الثالث)؛ قد يحتفظ به الحفظ القادم.
+This person can't be played: the game only lets you play its own characters	لا يمكن اللعب بهذا الشخص: اللعبة تسمح فقط بشخصياتها
+Outfits by name	الملابس بالاسم
+Body	الجسم
+Size	الحجم
+Scenery	المشهد
+Random outfit	ملابس عشوائية
+Wear this outfit	ارتدِ هذه الملابس
+Body part	جزء من الجسم
+Value	القيمة
+Apply to that part	طبّق على هذا الجزء
+Reset the body (the model's own shape)	إعادة الجسم (الشكل الأصلي)
+Height (cm)	الطول (سم)
+Size (scale, visual only)	الحجم (المقياس، شكلي فقط)
+Apply size	طبّق الحجم
+Unlimited ammo (never goes down)	ذخيرة لا نهائية (لا تنقص أبداً)
+Jam everyone else's guns	تعطيل أسلحة الآخرين
+Day cycle speed	سرعة دورة النهار والليل
+Game's own	الافتراضي للعبة
+Slow (15 s a minute)	بطيء (15 ث للدقيقة)
+Real time (60 s a minute)	الوقت الحقيقي (60 ث للدقيقة)
+Fast (1 s a minute)	سريع (1 ث للدقيقة)
+Timelapse (0.15 s a minute)	تسريع (0.15 ث للدقيقة)
+Draw distance (detail scale)	مسافة العرض (مقياس التفاصيل)
+Apply draw distance	طبّق مسافة العرض
+Reveal the whole map (no fog)	كشف الخريطة كاملة (بدون ضباب)
+Outfit on.	تم ارتداء الملابس.
+Random outfit on.	تم ارتداء ملابس عشوائية.
+Wait a second between two outfits.	انتظر ثانية بين تغييرين للملابس.
+That outfit is not one of this character's.	هذه الملابس ليست لهذه الشخصية.
+No outfit found for this character.	لم يتم العثور على ملابس لهذه الشخصية.
+Body reset.	تمت إعادة الجسم.
+Changes clothes; the next save may keep them.	يغيّر الملابس؛ قد يحتفظ بها الحفظ القادم.
+Unlimited ammo: the clip and reserve of your own weapons no longer go down	ذخيرة لا نهائية: مخزن واحتياط أسلحتك لا ينقصان بعد الآن
+Jam their guns: every other gun runs dry at its next shot, mission allies' too	تعطيل الأسلحة: كل الأسلحة الأخرى تفرغ عند الطلقة التالية، حتى أسلحة الحلفاء
+Map fog revealed.	تم كشف ضباب الخريطة.
+Map fog put back.	تمت إعادة ضباب الخريطة.
+Jason's outfits	ملابس جيسون
+Lucia's outfits	ملابس لوسيا
+Jason's outfit	ملابس جيسون
+Lucia's outfit	ملابس لوسيا
+Wear it (as Jason)	ارتدها (بشخصية جيسون)
+Wear it (as Lucia)	ارتدها (بشخصية لوسيا)
+Random outfit (the character you play)	ملابس عشوائية (الشخصية التي تلعبها)
+Switch to Jason to wear Jason's outfits.	انتقل إلى جيسون لارتداء ملابسه.
+Switch to Lucia to wear Lucia's outfits.	انتقل إلى لوسيا لارتداء ملابسها.
+Chest	الصدر
+Belly	البطن
+Hips and waist	الوركان والخصر
+Buttocks	الأرداف
+Back and shoulders	الظهر والكتفان
+Neck	الرقبة
+Arms	الذراعان
+Legs	الساقان
+Clear area works up to 80 m: cleared 80 m around you.	تنظيف المنطقة يعمل حتى 80 م: تم تنظيف 80 م حولك.
+Gym	النادي الرياضي
+Body shape: muscle and weight, part by part	شكل الجسم: العضلات والوزن، جزءاً جزءاً
+Skill ranks	مستويات المهارة
+Max health rank	مستوى الصحة القصوى
+Max stamina rank	مستوى التحمل الأقصى
+Max melee stamina rank	مستوى تحمل القتال القريب الأقصى
+Max focus rank	مستوى التركيز الأقصى
+Apply skill ranks (changes the save)	طبّق المستويات (يغيّر الحفظ)
+Skill ranks: play as Jason or Lucia.	المستويات: العب بجيسون أو لوسيا.
+Skill ranks: the game refused a stat; see the log.	المستويات: رفضت اللعبة إحصائية؛ راجع السجل.
+Changes the save: the skill ranks of the character you play. Back up your save first.	يغيّر الحفظ: مستويات الشخصية التي تلعبها. انسخ حفظك احتياطياً أولاً.
+Hands up (15 s)	ارفع يديك (15 ث)
+Stop the emote	إيقاف الحركة
+Cower (10 s)	الانكماش خوفاً (10 ث)
+Use the nearest scenario (sit, lean...)	استخدام أقرب مشهد (جلوس، اتكاء...)
+Skydive (180 m up)	سقوط حر (180 م)
+Shockwave (push everything away)	موجة صدمية (تدفع كل شيء)
+Force field	حقل قوة
+No key needed (immobilizers off)	لا حاجة لمفتاح (إيقاف مانع التشغيل)
+Uses no fuel	لا يستهلك وقوداً
+Hop	قفزة
+Dash forward	اندفاع للأمام
+Big jump	قفزة كبيرة
+Side jump	قفزة جانبية
+Autopilot speed (m/s)	سرعة القيادة الآلية (م/ث)
+Autopilot: drive to the map waypoint	القيادة الآلية: إلى نقطة الخريطة
+Autopilot: drive around	القيادة الآلية: تجوّل
+Autopilot: stop	القيادة الآلية: توقف
+Handcuff the nearest pedestrian	تكبيل أقرب مارّ
+Release the handcuffed pedestrian	إطلاق المارّ المكبّل
+Nearby pedestrians surrender	المارّة القريبون يستسلمون
+Launch nearby pedestrians	قذف المارّة القريبين
+Orbital strike ahead (explosion type above)	ضربة مدارية أمامك (نوع الانفجار أعلاه)
+Sea state	حالة البحر
+Night vision	رؤية ليلية
+Thermal vision	رؤية حرارية
+Squad model	نموذج الفرقة
+Bodyguards cannot be killed	الحراس لا يُقتلون
+Spawn a bodyguard	استدعاء حارس شخصي
+Spawn an attacker	استدعاء مهاجم
+Gang war (3 bodyguards against 3 attackers)	حرب عصابات (3 حراس ضد 3 مهاجمين)
+Zombie horde (5)	حشد زومبي (5)
+Survival waves	موجات البقاء
+Bodyguards attack the attackers	الحراس يهاجمون المهاجمين
+Delete the squad (bodyguards, attackers, zombies)	حذف الفرقة (حراس، مهاجمون، زومبي)
+Gym: body weight level (1 to 5)	النادي: مستوى الوزن (1 إلى 5)
+Gym: muscle level (1 to 5)	النادي: مستوى العضلات (1 إلى 5)
+Gym: cardio level (1 to 5)	النادي: مستوى اللياقة القلبية (1 إلى 5)
+Gym: focus level (1 to 5)	النادي: مستوى التركيز (1 إلى 5)
+Read the gym levels	قراءة مستويات النادي
+Apply gym levels (changes the save)	تطبيق مستويات النادي (يغيّر الحفظ)
+Wardrobe slot	خانة الخزانة
+Item	القطعة
+List this slot's items for the character played	عرض قطع هذه الخانة للشخصية الحالية
+Wear this item	ارتداء هذه القطعة
+Tattoo zone	منطقة الوشم
+Tattoo	الوشم
+List this zone's tattoos	عرض أوشام هذه المنطقة
+Add this tattoo	إضافة هذا الوشم
+Remove all tattoos	إزالة كل الأوشام
+Bag	الحقيبة
+Wear this bag	حمل هذه الحقيبة
+Take the bags off	خلع الحقائب
+Lock criminal record (keeps its level)	قفل السجل الجنائي (يبقي مستواه)
+Fun gun	سلاح المرح
+Off	إيقاف
+Delete what you shoot	حذف ما تطلق عليه
+Freeze what you shoot	تجميد ما تطلق عليه
+Slingshot what you shoot	قذف ما تطلق عليه
+Teleport to what you shoot	الانتقال إلى ما تطلق عليه
+Gravity gun (aim to grab, shoot to throw)	مسدس الجاذبية (صوّب للإمساك، أطلق للرمي)
+Sea level (m, 0 normal)	مستوى البحر (م، 0 طبيعي)
+Apply sea level	تطبيق مستوى البحر
+Siren (any vehicle)	صفارة (أي مركبة)
+Lights brightness	سطوع الأضواء
+Apply lights brightness	تطبيق سطوع الأضواء
+Vehicle gravity (m/s2, 9.8 normal)	جاذبية المركبة (م/ث²، 9.8 طبيعي)
+Apply vehicle gravity	تطبيق جاذبية المركبة
+Max upgrade (engine, brakes, gearbox, suspension, body)	ترقية قصوى (محرك، فرامل، ناقل حركة، تعليق، هيكل)
+Part category	فئة القطعة
+List this car's parts in that category	عرض قطع هذه السيارة في تلك الفئة
+Part	القطعة
+Fit that part	تركيب تلك القطعة
+Remove that part	إزالة تلك القطعة
+Extra (1 to 13)	إضافة (1 إلى 13)
+Extra on	تشغيل الإضافة
+Extra off	إيقاف الإضافة
+Tyre smoke colour	لون دخان الإطارات
+Underwear	ملابس داخلية
+Default outfit	الزي الافتراضي
+Undress	خلع الملابس
+Undress nearby pedestrians	خلع ملابس المارّة القريبين
+Kind of place	نوع المكان
+Place	المكان
+Go there	اذهب إلى هناك
+Weapon in hand never wears out	السلاح في اليد لا يبلى
+Clean the weapon in hand (soot, dirt, rust)	تنظيف السلاح في اليد (سخام، أوساخ، صدأ)
+Set the map waypoint there	وضع نقطة الخريطة هناك
+Set the map waypoint 500 m ahead	وضع نقطة الخريطة على بعد 500 م أمامك
+Set the map waypoint at X Y Z above	وضع نقطة الخريطة عند X Y Z أعلاه
+Freeze the world around you	تجميد العالم من حولك
+Calm	هادئ
+Light	خفيف
+Choppy	متلاطم
+Storm	عاصفة
+Hurricane	إعصار
+A copy of you	نسخة منك
+The model listed above	النموذج المذكور أعلاه
+(none)	(لا شيء)
+(list the parts first)	(اعرض القطع أولاً)
+Basics and undress	الأساسيات وخلع الملابس
+Wardrobe	الخزانة
+Tattoos	الأوشام
+Bags	الحقائب
+Gym levels	مستويات النادي
+Emotes	الحركات
+Fun	مرح
+Criminal record	السجل الجنائي
+Wear	البِلى
+Customs	التخصيص
+Stunts	الحركات البهلوانية
+Lights and gravity	الأضواء والجاذبية
+Tuning	التعديل
+Autopilot	القيادة الآلية
+Squad	الفرقة
+Places	الأماكن
+Waypoint	نقطة المسار
+Water	الماء
+Vision	الرؤية
+Apply size (on foot)	تطبيق الحجم (سيراً)
+Bullet time while aiming	إبطاء الوقت أثناء التصويب
+TUNING	التعديل
+Parts, upgrades, extras and tyre smoke for the car you are in	القطع والترقيات والإضافات ودخان الإطارات للسيارة التي أنت فيها
+Upgrades	الترقيات
+Parts	القطع
+Extras	الإضافات
+(spoilers are blocked for now)	(الجناح الخلفي محظور حالياً)
+Spoilers are blocked for now: fitting one crashed the game.	الجناح الخلفي محظور حالياً: تركيبه أدى إلى تعطل اللعبة.
+(blocked: it made the character disappear)	(محظور: كان يجعل الشخصية تختفي)
+Performance parts, paint, extras and tyre smoke for the car you are in	قطع الأداء والطلاء والإضافات ودخان الإطارات للسيارة التي أنت فيها
+Performance	الأداء
+Max engine	المحرك بأقصى ترقية
+Max brakes	المكابح بأقصى ترقية
+Max gearbox	علبة التروس بأقصى ترقية
+Max suspension	التعليق بأقصى ترقية
+Tyre smoke and lights	دخان الإطارات والأضواء
+POLICE	الشرطة
+Never wanted, wanted level, the police	بلا مطاردة، مستوى المطاردة، الشرطة
+Health, abilities, movement	الصحة، القدرات، الحركة
+BODY AND GYM	الجسم والنادي الرياضي
+Body and gym	الجسم والنادي الرياضي
+Rain, snow and storms	المطر والثلج والعواصف
+Nothing left to take off.	لم يبقَ شيء لخلعه.
+Map blips	علامات الخريطة
+Map blips on nearby people	علامات للأشخاص القريبين
+Map blips on nearby vehicles	علامات للمركبات القريبة
+Blip colour	لون العلامات
+Sky	السماء
+Sky colour	لون السماء
+Sunset red	أحمر الغروب
+Deep blue	أزرق داكن
+Toxic green	أخضر سام
+Gold	ذهبي
+Grey	رمادي
+Sky colour is not available (shvi.log says why).	لون السماء غير متاح (السبب في shvi.log).
+Rainbomizer	Rainbomizer
+Random traffic	حركة مرور عشوائية
+Random people	أشخاص عشوائيون
+Rainbomizer is not available (shvi.log says why).	Rainbomizer غير متاح (السبب في shvi.log).
+ANIMATIONS	الحركات
+Sit, smoke, dance and more: on you or the people near you	الجلوس، التدخين، الرقص والمزيد: عليك أو على من حولك
+Police & military	الشرطة والجيش
+Police, service and army vehicles.	مركبات الشرطة والخدمة والجيش.
+Police and service	الشرطة والخدمات
+Military	الجيش
+Military vehicles	المركبات العسكرية
+Each spawn takes the next version (livery, lightbar).	كل استدعاء يأخذ النسخة التالية (الطلاء، الأضواء).
+Police / service version	نسخة الشرطة / الخدمة
+Spawn it	استدعِها
+Police and service version	نسخة الشرطة والخدمة
+Factory versions	نسخ المصنع
+Search every option	ابحث في كل الخيارات
+Every option of the menu in one list: type a word, then use it right there.	كل خيارات القائمة في قائمة واحدة: اكتب كلمة ثم استخدمها مباشرة.
+Play as an animal	العب كحيوان
+Animal controls	التحكم بالحيوان
+Animal: attack the one in front (R)	الحيوان: هاجم من أمامك (R)
+Animal: jump (Space)	الحيوان: اقفز (مسافة)
+Animal: bark, growl or cry (E)	الحيوان: انبح أو زمجر أو اصرخ (E)
+Bird: take off / land	طائر: أقلع / اهبط
+Only birds fly	الطيور فقط تطير
+Become an animal first	تحول إلى حيوان أولاً
+Animal controls: off	التحكم بالحيوان: متوقف
+Animal controls: on. Become an animal: R / pad B attack, Space / pad A jump (birds fly), E / pad X call	التحكم بالحيوان: يعمل. تحول إلى حيوان: R / زر B للهجوم، مسافة / زر A للقفز (الطيور تطير)، E / زر X للنداء
+Animal controls: R attack, Space jump, E call. Pad: B attack, A jump, X call	التحكم بالحيوان: R هجوم، مسافة قفز، E نداء. اليد: B هجوم، A قفز، X نداء
+Animal controls: R attack, Space take off / land, E call. Pad: B, A, X. In the air: W forward, Space / Ctrl up and down	التحكم بالحيوان: R هجوم، مسافة إقلاع / هبوط، E نداء. اليد: B، A، X. في الجو: W للأمام، مسافة / Ctrl صعود ونزول
+The game won't fly this bird: No-clip moves it through the air instead	اللعبة لا تجعل هذا الطائر يطير: استخدم وضع الاختراق لتحريكه في الجو
+Menu style	نمط القائمة
+How the menu looks: five different styles. Kept for the next sessions.	شكل القائمة: خمسة أنماط مختلفة. يُحفظ للجلسات القادمة.
+Sidebar (experimental)	شريط جانبي (تجريبي)
+Prone	الانبطاح
+Prone key (F3: lie down / get up)	مفتاح الانبطاح (F3: انبطح / انهض)
+Lie down / get up	انبطح / انهض
+Prone: F3 lies down and gets up	الانبطاح: F3 للانبطاح والنهوض
+Prone key: off	مفتاح الانبطاح: متوقف
+Prone: not possible right now	الانبطاح: غير ممكن الآن
+Prone: the game did not allow it here	الانبطاح: اللعبة لم تسمح به هنا
+Prone ended by the game	أنهت اللعبة الانبطاح
+Stash	المخبأ
+Stash amount	مبلغ المخبأ
+Set the stash to that amount	اجعل المخبأ بهذا المبلغ
+Show wallet, bank and stash	اعرض المحفظة والبنك والمخبأ
+Balances can't be read right now	لا يمكن قراءة الأرصدة الآن
